@@ -7,11 +7,9 @@ type Price = Record<Vehicle, number | null> & { enabled?: boolean; note?: string
 const area = (value: string, en: string, zh: string): Option => ({ value, en, zh });
 const hub = (value: string, en: string, zh: string, kind: Hub["kind"]): Hub => ({ value, en, zh, kind });
 const other = area("other", "Other area", "其他区域");
-const blank: Price = { five: null, seven: null };
 const sameBothWays = (five: number, seven: number) => ({
   pickup: { five, seven }, dropoff: { five, seven },
 });
-const pending = { pickup: blank, dropoff: blank };
 
 const configurableDirection = (five: number | null = null, seven: number | null = null, enabled = true, note = "") =>
   ({ five, seven, enabled, note });
@@ -32,9 +30,9 @@ export const airportTransferCatalog: Record<string, TransferCatalog | undefined>
     ],
     areas: [area("central", "Kunming city centre", "昆明市中心"), area("dianchi", "Dianchi / Haigeng", "滇池 / 海埂片区"), area("chenggong", "Chenggong", "呈贡片区"), other],
     routes: {
-      kmg: { central: sameBothWays(180, 280), dianchi: pending, chenggong: pending, south: pending },
-      railway: { central: pending },
-      south: { central: pending, dianchi: pending },
+      kmg: { central: sameBothWays(180, 280), dianchi: sameBothWays(180, 280), chenggong: sameBothWays(180, 280), south: sameBothWays(180, 280) },
+      railway: { central: sameBothWays(180, 280), dianchi: sameBothWays(180, 280), chenggong: sameBothWays(180, 280) },
+      south: { central: sameBothWays(180, 280), dianchi: sameBothWays(180, 280), chenggong: sameBothWays(180, 280) },
     },
   },
   "dali-arrival": {
