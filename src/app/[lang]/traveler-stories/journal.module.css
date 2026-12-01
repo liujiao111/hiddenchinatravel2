@@ -76,7 +76,7 @@
 .page { background:#fff; }
 
 /* Evidence and guest reviews: preserve portrait screenshots without cropping. */
-.evidence { width: min(100%, 420px); margin: var(--space-6) auto; }
+.evidence { width: min(82%, 300px); margin: var(--space-6) auto; }
 .evidence a { display:block; }
 .evidence img { display:block; width:100%; height:auto; object-fit:contain; }
 .evidence figcaption { margin-top:var(--space-2); color:var(--color-muted); font-size:.85rem; line-height:1.5; }
@@ -96,3 +96,7 @@
   .documentaryHero .heroCopy { padding:var(--space-6) 0; }
   .documentaryHero h1 { font-size:clamp(1.8rem, 7vw, 2.7rem); line-height:1.15; }
 }
+
+.landscapePhoto { margin:var(--space-6) 0; }
+.landscapePhoto img { display:block; width:100%; height:auto; }
+.landscapePhoto figcaption { margin-top:var(--space-2); color:var(--color-muted); font-size:.85rem; line-height:1.5; }
