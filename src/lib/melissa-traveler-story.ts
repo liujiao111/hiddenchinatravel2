@@ -38,6 +38,7 @@ const common = {
   slug: "singapore-family-yunnan-private-tour",
   featured: true,
   traveler: "Melissa",
+  matching: { country: "singapore", services: ["trip-planning", "private-driver", "ticket-booking", "on-trip-support"], styles: ["family", "independent"], destinations: ["yunnan", "kunming", "stone-forest", "dali", "shaxi", "lijiang", "tiger-leaping-gorge", "shangri-la"] },
   heroImage: media + "/family-and-driver.webp",
   author: "Joy Liu",
   documentaryHero: true,
