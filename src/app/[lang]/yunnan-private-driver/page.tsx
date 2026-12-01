@@ -1,3 +1,4 @@
+import { MelissaStoryLink } from "@/components/melissa-story-link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { DriverVehicleGallery } from "@/components/driver-vehicle-gallery";
@@ -140,6 +141,7 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
       <a href="#driver-quote-form" data-custom-driver-quote>{T("Tell Us About Your Trip", "告诉我们你的行程")} →</a>
     </JourneyFactCards>
     <Testimonials firstReview="lijiang-family" />
+    <MelissaStoryLink locale={lang} focus="driver" />
 
     <section id="multi-day-driver">
       <div className="driver-editorial-close">
