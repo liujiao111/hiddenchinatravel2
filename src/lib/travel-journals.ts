@@ -30,6 +30,7 @@ export type TravelJournal = {
   slug: string;
   category: string;
   featured: boolean;
+  matching?: { country: string; services: string[]; styles: string[]; destinations: string[] };
   traveler: string;
   country: string;
   travelStyle: string;
@@ -58,6 +59,7 @@ export const travelJournals: TravelJournal[] = [
     category: "Travel Journal",
     featured: true,
     traveler: "Matthew",
+    matching: { country: "canada", services: ["trip-planning"], styles: ["independent"], destinations: ["yunnan", "kunming", "stone-forest", "dali", "lijiang"] },
     country: "Canada",
     travelStyle: "Independent Explorer",
     theme: "First Visit to China",
