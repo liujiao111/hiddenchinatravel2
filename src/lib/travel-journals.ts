@@ -6,6 +6,7 @@ export type JournalBlock =
   | { type: "quote"; text: string }
   | { type: "emphasis"; text: string }
   | { type: "list"; items: string[] }
+  | { type: "photo"; src: string; alt: string; caption: string; width: number; height: number }
   | { type: "evidence"; src: string; alt: string; caption: string }
   | { type: "review"; title: string; paragraphs: string[]; screenshot: string; caption: string };
 
