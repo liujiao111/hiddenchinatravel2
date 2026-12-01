@@ -1,10 +1,13 @@
+import { melissaJournalEn } from "@/lib/melissa-traveler-story";
 import { travelJournalsZh } from "@/lib/travel-journals-zh";
 
 export type JournalBlock =
   | { type: "paragraph"; text: string }
   | { type: "quote"; text: string }
   | { type: "emphasis"; text: string }
-  | { type: "list"; items: string[] };
+  | { type: "list"; items: string[] }
+  | { type: "evidence"; src: string; alt: string; caption: string }
+  | { type: "review"; title: string; paragraphs: string[]; screenshot: string; caption: string };
 
 export type JournalSection = {
   id: string;
@@ -31,6 +34,8 @@ export type TravelJournal = {
   travelStyle: string;
   theme: string;
   readingTime: string;
+  seoTitle?: string;
+  author?: string;
   title: string;
   subtitle: string;
   description: string;
@@ -44,6 +49,7 @@ export type TravelJournal = {
 const stoneForest = "/assets/blog/kunming-travel-guide/cover-stone-forest.webp";
 
 export const travelJournals: TravelJournal[] = [
+  melissaJournalEn,
   {
     slug: "from-chinas-cities-to-yunnans-landscapes",
     category: "Travel Journal",
