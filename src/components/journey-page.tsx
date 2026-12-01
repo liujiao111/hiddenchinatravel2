@@ -17,6 +17,8 @@ import { JourneyTrustSection } from "@/components/journey-trust-section";
 import { JourneyPractical } from "@/components/journey-practical";
 import { SignatureGallery, SignatureStories, SignatureRoute, SignatureSeasons, SignatureComfort, SignaturePhoto } from "@/components/signature-journey";
 import { JourneyWhy } from "@/components/journey-why";
+import { RelatedTravelerStories } from "@/components/related-traveler-stories";
+import { journeyStoryContext } from "@/lib/traveler-story-recommendations";
 import { Testimonials } from "@/components/testimonials";
 import { licensedOperator } from "@/lib/journey-trust";
 import { YunnanTravelNotes } from "@/components/yunnan-travel-notes";
@@ -38,6 +40,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
   const t = useTranslations("journey");
   const tMobile = useTranslations("mobileCta");
   const lang = useLocale() as "en" | "zh";
+  const storyContext = journeyStoryContext(journey.slug);
   const isSignature = journey.slug === "southern-yunnan-cultural-photography-tour";
   const isSixDayYunnanJourney = journey.slug === "kunming-dali-shaxi-lijiang-6-days";
   const isEightDayYunnanJourney = journey.slug === "kunming-dali-lijiang-shangri-la-private-tour";
@@ -172,6 +175,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
 
     {isSignature ? <><SignatureSeasons zh={lang === "zh"} /><SignatureComfort zh={lang === "zh"} /><section className="section section-sand"><div className="shell"><div className="journey-editorial-heading"><h2>{lang === "zh" ? "定制你的旅行" : "Make this journey your own"}</h2></div><div className="grid gap-6 md:grid-cols-2">{frontmatter.bookingNotes?.map(note=><article key={note.title} className="bg-white p-6"><h3 className="text-2xl mb-2">{note.title}</h3><p>{note.detail}</p><HashLink className="underline" href="#ask-joy">{lang==="zh"?"咨询此选项":"Ask about this option"}</HashLink></article>)}</div></div></section></> : null}
     <Testimonials />
+    {storyContext && <RelatedTravelerStories locale={lang} context={storyContext} limit={1} similarRoute />}
 
     <section className="journey-price-module" id="pricing">
       {frontmatter.tiers.length ? <section className="journey-pricing section section-sand"><div className="shell"><div className="journey-editorial-heading"><span>{t("priceKicker")}</span><h2>{frontmatter.pricingHeading || t("pricingHeadingDefault")}</h2><p>{frontmatter.pricingIntro || t("pricingIntroDefault")}</p></div>

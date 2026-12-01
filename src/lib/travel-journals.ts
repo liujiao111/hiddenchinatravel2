@@ -1,10 +1,14 @@
+import { melissaJournalEn } from "@/lib/melissa-traveler-story";
 import { travelJournalsZh } from "@/lib/travel-journals-zh";
 
 export type JournalBlock =
   | { type: "paragraph"; text: string }
   | { type: "quote"; text: string }
   | { type: "emphasis"; text: string }
-  | { type: "list"; items: string[] };
+  | { type: "list"; items: string[] }
+  | { type: "photo"; src: string; alt: string; caption: string; width: number; height: number }
+  | { type: "evidence"; src: string; alt: string; caption: string }
+  | { type: "review"; title: string; paragraphs: string[]; screenshot: string; caption: string };
 
 export type JournalSection = {
   id: string;
@@ -26,11 +30,16 @@ export type TravelJournal = {
   slug: string;
   category: string;
   featured: boolean;
+  matching?: { country: string; services: string[]; styles: string[]; destinations: string[] };
   traveler: string;
   country: string;
   travelStyle: string;
   theme: string;
   readingTime: string;
+  seoTitle?: string;
+  author?: string;
+  documentaryHero?: boolean;
+  heroBackdrop?: { src: string; alt: string; caption: string };
   title: string;
   subtitle: string;
   description: string;
@@ -44,11 +53,13 @@ export type TravelJournal = {
 const stoneForest = "/assets/blog/kunming-travel-guide/cover-stone-forest.webp";
 
 export const travelJournals: TravelJournal[] = [
+  melissaJournalEn,
   {
     slug: "from-chinas-cities-to-yunnans-landscapes",
     category: "Travel Journal",
     featured: true,
     traveler: "Matthew",
+    matching: { country: "canada", services: ["trip-planning"], styles: ["independent"], destinations: ["yunnan", "kunming", "stone-forest", "dali", "lijiang"] },
     country: "Canada",
     travelStyle: "Independent Explorer",
     theme: "First Visit to China",

@@ -39,10 +39,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       })),
     localizedEntry("/", isZhLive("/"), { lastModified: coreUpdated, changeFrequency: "weekly", priority: 1 }),
     localizedEntry("/about-us", isZhLive("/about-us"), { lastModified: coreUpdated, changeFrequency: "monthly", priority: 0.6 }),
-    localizedEntry("/traveler-stories", isZhLive("/traveler-stories"), { lastModified: new Date("2026-10-26"), changeFrequency: "monthly", priority: 0.7 }),
+    localizedEntry("/traveler-stories", isZhLive("/traveler-stories"), { lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.7 }),
     ...getTravelJournals().map((journal) =>
       localizedEntry(`/traveler-stories/${journal.slug}`, Boolean(getTravelJournal(journal.slug, "zh")), {
-        lastModified: new Date("2026-10-26"),
+        lastModified: journal.slug === "singapore-family-yunnan-private-tour" ? new Date("2026-12-01") : new Date("2026-10-26"),
         changeFrequency: "monthly" as const,
         priority: 0.7,
       }),

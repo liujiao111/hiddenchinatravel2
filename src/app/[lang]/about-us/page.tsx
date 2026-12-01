@@ -7,6 +7,7 @@ import { localizedStaticMetadata, type AppLocale } from "@/lib/i18n-seo";
 import { ContentFooter } from "@/components/content-footer";
 import { OperatorCredentials } from "@/components/operator-credentials";
 import { SiteHeader } from "@/components/site-header";
+import { RelatedTravelerStories } from "@/components/related-traveler-stories";
 import { Testimonials } from "@/components/testimonials";
 import { getOperatorPaymentCopy } from "@/lib/booking-terms-i18n";
 import { licensedOperator } from "@/lib/journey-trust";
@@ -99,6 +100,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: Ap
     <div id="local-partners"><OperatorCredentials /></div></div></section>
 
     <Testimonials />
+    <RelatedTravelerStories locale={lang} context={{ featured: true }} />
 
     <section className={styles.faq}><div className={`shell ${styles.faqGrid}`}><div><h2>{t("faqHeading")}</h2><p>{t("faqSub")}</p></div><div>{questions.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
     <section className={styles.cta}><div className="shell"><h2>{t("ctaHeading")}</h2><p>{t("ctaText")}</p><Link href={whatsapp} className="button button-light">{tj("startPlanning")}</Link><Link href="/contact">{t("ctaEmail")}</Link><span>{t("ctaNote")}</span></div></section>

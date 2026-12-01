@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const journal = getTravelJournal(slug, lang);
   if (!journal) return {};
   const path = `/traveler-stories/${journal.slug}`;
-  const title = journal.title;
+  const title = journal.seoTitle ?? journal.title;
   const alternates = alternatesFor(lang, path, ["en", "zh"]);
   return {
     title,

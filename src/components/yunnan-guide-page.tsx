@@ -17,6 +17,7 @@ import { getYunnanGuideContent } from "@/lib/yunnan-guide-content";
 import { getContentBySlug } from "@/lib/content";
 import { EditorialSeasonGuide } from "@/components/editorial-season-guide";
 import { experiences } from "@/lib/experiences";
+import { RelatedTravelerStories } from "@/components/related-traveler-stories";
 import { RelatedExperienceProducts } from "@/components/related-experience-products";
 
 const seasonImages = [
@@ -87,6 +88,7 @@ export function YunnanGuidePage({ journey }: { journey: Journey }) {
 
     <section className="yunnan-featured section" id="route"><div className="shell yunnan-featured-layout"><div><span>{copy.routeKicker}</span><h2>{copy.routeTitle}</h2><p>{copy.routeP1}</p><p>{copy.routeP2}</p><Link href={journeyHref}>{copy.routeLink}</Link><CustomJourneyLink prompt={copy.customPrompt} location="yunnan_hub_route" /></div><JourneyCard journey={{title:copy.journeyTitle,subtitle:copy.journeySubtitle,href:journeyHref,image:frontmatter.coverImage,imageAlt:frontmatter.coverAlt || frontmatter.title,duration:frontmatter.duration,fromPrice:price,features:copy.journeyFeatures}} /></div></section>
 
+    <RelatedTravelerStories locale={locale} context={{ destinations: ["yunnan"] }} />
     <section className="yunnan-from-abroad section" id="from-abroad">
       <div className="shell">
         <div className="yunnan-section-heading"><span>{copy.abroadKicker}</span><h2>{copy.abroadTitle}</h2><p>{copy.abroadIntro}</p></div>

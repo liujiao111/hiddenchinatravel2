@@ -6,6 +6,7 @@ import { LocaleLink as Link } from "@/components/locale-link";
 import { SiteHeader } from "@/components/site-header";
 import { JourneyFactCards, JourneyHero } from "@/components/journey-landing";
 import { ContentFooter } from "@/components/content-footer";
+import { RelatedTravelerStories } from "@/components/related-traveler-stories";
 import { Testimonials } from "@/components/testimonials";
 import { getDriverLiveTestPaymentLink, getDriverStripeTestMode } from "@/lib/stripe-test";
 import { JsonLd } from "@/components/json-ld";
@@ -139,7 +140,8 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
     ]}>
       <a href="#driver-quote-form" data-custom-driver-quote>{T("Tell Us About Your Trip", "告诉我们你的行程")} →</a>
     </JourneyFactCards>
-    <Testimonials firstReview="lijiang-family" />
+    <Testimonials firstReview="melissa-driver" />
+    <RelatedTravelerStories locale={lang} context={{ services: ["private-driver"] }} focus="driver" limit={1} />
 
     <section id="multi-day-driver">
       <div className="driver-editorial-close">

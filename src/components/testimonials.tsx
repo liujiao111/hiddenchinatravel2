@@ -91,11 +91,13 @@ export function Testimonials({ firstReview, showArchiveLink = true }: { firstRev
             <figcaption>
               <b>— {item.topic[zh ? 1 : 0]}</b>
               <span>
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                <a href={zh ? item.hrefZh ?? item.href : item.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                   {item.source === "Trustpilot" ? "★★★★★ · Trustpilot" : item.source === "Email" && zh ? "邮件" : item.source}
                   {item.source === "Trustpilot" ? (zh ? " · 查看原评" : " · Read review") : (zh ? " · 查看截图" : " · View screenshot")}
                 </a>
               </span>
+              {item.receivedBeforeDeparture && <small>{zh ? "返程送机前收到的反馈" : "Feedback received before the final airport transfer"}</small>}
+              {item.storySlug && <Link href={"/traveler-stories/" + item.storySlug} className="traveler-story-action">{zh ? "阅读完整旅行故事 →" : "Read their full story →"}</Link>}
             </figcaption>
           </figure>
         ))}
@@ -121,7 +123,7 @@ export function Testimonials({ firstReview, showArchiveLink = true }: { firstRev
       </div>
       <button type="button" className="testimonials-arrow" aria-label={zh ? "下一条评价" : "Next review"} onClick={() => go(1)}>›</button>
     </div>
-    {zh && <p className="testimonials-note">评价由英文原文翻译，点击卡片中的来源可查看原文。</p>}
+    {zh && <p className="testimonials-note">点击卡片中的来源可查看原始评价；部分评价提供中文译文。</p>}
     {showArchiveLink && <p className="testimonials-archive"><Link href="/traveler-stories">{zh ? "查看更多旅客故事" : "Read more traveler stories"}</Link></p>}
   </section>;
 }

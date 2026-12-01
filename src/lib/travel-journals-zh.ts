@@ -1,13 +1,16 @@
+import { melissaJournalZh } from "@/lib/melissa-traveler-story";
 import type { TravelJournal } from "@/lib/travel-journals";
 
 const stoneForest = "/assets/blog/kunming-travel-guide/cover-stone-forest.webp";
 
 export const travelJournalsZh: TravelJournal[] = [
+  melissaJournalZh,
   {
     slug: "from-chinas-cities-to-yunnans-landscapes",
     category: "旅行手记",
     featured: true,
     traveler: "Matthew",
+    matching: { country: "canada", services: ["trip-planning"], styles: ["independent"], destinations: ["yunnan", "kunming", "stone-forest", "dali", "lijiang"] },
     country: "加拿大",
     travelStyle: "独立探索者",
     theme: "第一次来中国",

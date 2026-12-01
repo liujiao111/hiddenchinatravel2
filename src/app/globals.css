@@ -2889,3 +2889,32 @@ body:has([role="dialog"][aria-modal="true"]) .wa-float {display:none!important}
  .signature-day-thumb{width:76px;height:58px}
  .signature-journey .journey-days summary{grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px}
 }
+
+/* Shared traveler story cards: editorial photos remain free of text overlays. */
+.traveler-story-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-6); margin-top:var(--space-6); }
+.traveler-story-grid.traveler-story-single { grid-template-columns:minmax(0,1fr); max-width:900px; margin-inline:auto; }
+.traveler-story-card { display:flex; min-width:0; flex-direction:column; overflow:hidden; border:1px solid var(--color-border); border-radius:var(--radius-card); background:var(--color-surface-soft); box-shadow:var(--shadow-card); color:var(--color-ink); }
+.traveler-story-card:hover { box-shadow:var(--shadow-card-hover); }
+.traveler-story-card:focus-visible { outline:3px solid var(--color-focus); outline-offset:4px; }
+.traveler-story-media { position:relative; aspect-ratio:4/3; overflow:hidden; margin:0; background:var(--color-surface-soft); }
+.traveler-story-copy { display:flex; flex:1; flex-direction:column; justify-content:center; gap:var(--space-2); padding:var(--space-6); }
+.traveler-story-copy h3 { margin:0; font-size:clamp(1.35rem,2.2vw,1.85rem); line-height:1.2; }
+.traveler-story-copy p,.traveler-story-copy small { margin:0; color:var(--color-muted); line-height:1.6; }
+.traveler-story-action { align-self:flex-start; margin-top:var(--space-2); color:var(--color-action-text); font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.traveler-story-archive { margin:var(--space-6) 0 0; text-align:center; }
+.traveler-story-single .traveler-story-card { display:grid; grid-template-columns:minmax(0, 42%) minmax(0,1fr); align-items:center; }
+.traveler-story-inline { margin:var(--space-8) 0; }
+.traveler-story-inline .section-heading { text-align:left; }
+.traveler-story-inline .section-heading h2 { font-size:clamp(1.5rem,2.5vw,2.15rem); margin:var(--space-2) 0; }
+.traveler-story-inline .traveler-story-card { color:var(--color-ink); border:1px solid var(--color-border); font-weight:400; }
+.traveler-story-inline .traveler-story-copy h3 { margin:0; font-size:1.35rem; }
+.traveler-story-inline .traveler-story-copy p { margin:0; }
+@media(max-width:700px) {
+  .traveler-story-grid,.traveler-story-single .traveler-story-card { grid-template-columns:minmax(0,1fr); }
+  .traveler-story-copy { padding:var(--space-4); }
+}
+
+.traveler-story-inline .traveler-story-card .traveler-story-copy p { margin:0; }
+.traveler-story-inline .traveler-story-copy .traveler-story-action { font-size:.9rem; }
+.testimonials-card .traveler-story-action { font-size:.82rem; }
+.testimonials-card figcaption small { color:var(--color-muted); font-size:.75rem; line-height:1.4; }

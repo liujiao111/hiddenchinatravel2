@@ -4,7 +4,6 @@ import { useLocale } from "next-intl";
 import { LocaleLink as Link } from "@/components/locale-link";
 import { ContentFooter } from "@/components/content-footer";
 import { EnquireLink } from "@/components/enquire-link";
-import { JournalChrome } from "@/components/journal-chrome";
 import { JsonLd, breadcrumbList } from "@/components/json-ld";
 import { SiteHeader } from "@/components/site-header";
 import { localeUrl, type AppLocale } from "@/lib/i18n-seo";
@@ -33,7 +32,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
         inLanguage: zh ? "zh-Hans" : "en",
         image: `${siteConfig.url}${journal.heroImage}`,
         articleSection: journal.category,
-        author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
+        author: journal.author ? { "@type": "Person", name: journal.author, url: localeUrl(locale, "/about-us") } : { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
         publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
         mainEntityOfPage: url,
         about: journal.theme,
@@ -43,25 +42,28 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
 
   return <>
     <SiteHeader alternate={{ en: path, zh: path }} />
-    <JournalChrome title={journal.title} url={url} />
     <main className={`${styles.page} journal-page`}>
-      <header className={styles.hero}>
-        <Image src={journal.heroImage} alt={journal.heroAlt} fill preload sizes="100vw" />
-        <div className={styles.shade} />
-        <div className={styles.heroCopy}>
-          <nav className={styles.crumbs} aria-label="Breadcrumb">
-            <Link href="/">{zh ? "首页" : "Home"}</Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/traveler-stories">{zh ? "游客故事" : "Traveler stories"}</Link>
-            <span aria-hidden="true">/</span>
-            <span>{journal.category}</span>
-          </nav>
-          <p className={styles.kicker}>{journal.category}</p>
+      <header className="article-hero has-image">
+        <Image src={journal.heroBackdrop?.src ?? journal.heroImage} alt={journal.heroBackdrop?.alt ?? journal.heroAlt} fill priority unoptimized sizes="100vw" />
+        <div className="article-hero-shade" />
+        <nav className="breadcrumbs article-breadcrumbs shell" aria-label="Breadcrumb">
+          <Link href="/">{zh ? "首页" : "Home"}</Link><span aria-hidden="true">›</span>
+          <Link href="/traveler-stories">{zh ? "游客故事" : "Traveler stories"}</Link><span aria-hidden="true">›</span>
+          <span>{journal.title}</span>
+        </nav>
+        <div className="article-hero-copy shell">
           <h1>{journal.title}</h1>
-          <p className={styles.dek}>{journal.subtitle}</p>
+          <div className="article-byline"><span>{zh ? "作者：" : "By "}{journal.author ?? "Hidden China Travel"}</span><span>{journal.traveler}, {journal.country}</span></div>
         </div>
       </header>
-
+      {journal.heroBackdrop ? <p className={styles.backdropCaption}>{journal.heroBackdrop.caption}</p> : null}
+      <div className="article-intro shell"><p>{journal.subtitle}</p></div>
+      {journal.documentaryHero && journal.heroBackdrop ? (
+        <figure className={styles.documentaryPhoto}>
+          <Image src={journal.heroImage} alt={journal.heroAlt} width={1600} height={1200} sizes="(max-width: 800px) calc(100vw - 48px), 760px" />
+          <figcaption>{journal.heroAlt}</figcaption>
+        </figure>
+      ) : null}
       <p className={styles.meta}>
         <span>{journal.traveler}, {journal.country}</span>
         <span>{journal.travelStyle}</span>
@@ -70,10 +72,9 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
       </p>
       <p className={styles.route}><span>{zh ? "Hidden China 设计的云南之旅" : "Yunnan journey designed by Hidden China"}</span>{journal.route}</p>
 
-      <article id="journal-article">
-        {journal.sections.map((section, index) => (
+      <article id="journal-article" className="markdown-content">
+        {journal.sections.map((section) => (
           <section className={`${styles.article} ${styles.section}`} id={section.id} aria-labelledby={`${section.id}-title`} key={section.id}>
-            {index > 0 ? <hr className={styles.rule} /> : null}
             <h2 id={`${section.id}-title`}>{section.title}</h2>
             {section.image ? (
               <figure className={styles.figure}>
@@ -81,13 +82,44 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
               </figure>
             ) : null}
             {section.blocks.map((block) => {
+              if (block.type === "photo") return (
+                <figure className={styles.landscapePhoto} key={block.src}>
+                  <Image src={block.src} alt={block.alt} width={block.width} height={block.height} sizes="(max-width: 800px) calc(100vw - 48px), 760px" />
+                  <figcaption>{block.caption}</figcaption>
+                </figure>
+              );
+              if (block.type === "evidence") return (
+                <figure className={styles.evidence} key={block.src}>
+                  <a href={block.src} target="_blank" rel="noopener noreferrer" aria-label={zh ? "查看完整聊天截图（新窗口）" : "Open full conversation screenshot (new tab)"}>
+                    <Image src={block.src} alt={block.alt} width={640} height={1000} sizes="(max-width: 700px) 90vw, 420px" />
+                  </a>
+                  <figcaption>{block.caption} · {zh ? "点击放大" : "Tap to enlarge"}</figcaption>
+                </figure>
+              );
+              if (block.type === "review") return (
+                <div className={styles.review} key={block.title}>
+                  <h3>{block.title}</h3>
+                  <p>{block.paragraphs[0]}</p>
+                  <details>
+                    <summary>{zh ? "阅读完整评价及原始截图" : "Read the full review and original message"}</summary>
+                    {block.paragraphs.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    <figure className={styles.evidence}>
+                      <a href={block.screenshot} target="_blank" rel="noopener noreferrer">
+                        <Image src={block.screenshot} alt={block.title} width={640} height={1000} sizes="(max-width: 700px) 90vw, 420px" />
+                      </a>
+                      <figcaption>{block.caption}</figcaption>
+                    </figure>
+                  </details>
+                  <p className={styles.reviewByline}>{zh ? "— Melissa，新加坡 · 2026年11月，返程送机前" : "— Melissa, Singapore · November 2026, before the final airport transfer"}</p>
+                </div>
+              );
               if (block.type === "paragraph") return <p key={block.text}>{block.text}</p>;
               if (block.type === "emphasis") return <p className={styles.emphasis} key={block.text}>{block.text}</p>;
               if (block.type === "list") {
                 return <ul key={block.items.join("|")}>{block.items.map((item) => <li key={item}>{item}</li>)}</ul>;
               }
               return (
-                <blockquote className={styles.pull} key={block.text}>
+                <blockquote key={block.text}>
                   {block.text.split("\n").map((line) => <p key={line}>{line}</p>)}
                 </blockquote>
               );

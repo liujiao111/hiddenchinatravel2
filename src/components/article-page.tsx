@@ -7,6 +7,8 @@ import { experiences } from "@/lib/experiences";
 import { recommendExperiences } from "@/lib/experience-recommendations";
 import type { LocaleAlternate } from "@/lib/i18n-seo";
 import type { AppLocale } from "@/lib/i18n-seo";
+import { TravelerStoryInline } from "@/components/related-traveler-stories";
+import { articleStoryContext } from "@/lib/traveler-story-recommendations";
 import { ArticleDiscoveryFlow } from "@/components/article-discovery-flow";
 import { ArticleGuideAside } from "@/components/article-guide-aside";
 import { ContentFooter } from "@/components/content-footer";
@@ -84,7 +86,7 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
       </header>
       {frontmatter.excerpt && <div className="article-intro shell"><p>{frontmatter.excerpt}</p></div>}
       <div className="article-layout shell">
-        <div className="article-body"><MarkdownContent>{item.body}</MarkdownContent></div>
+        <div className="article-body"><MarkdownContent>{item.body}</MarkdownContent><TravelerStoryInline locale={lang} context={articleStoryContext(item.slug)} /></div>
         <ArticleGuideAside section={frontmatter.section} isTransport={isTransport} lang={lang} experience={asideExperience} />
       </div>
     </article>
