@@ -13,6 +13,7 @@ import { JsonLd, breadcrumbList } from "@/components/json-ld";
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/lib/site-config";
 import { getTravelerStoryPage, type TravelerStory } from "@/lib/traveler-stories";
+import { TravelerStoryCard } from "@/components/related-traveler-stories";
 import { getFeaturedJournals } from "@/lib/travel-journals";
 import styles from "./stories.module.css";
 
@@ -119,19 +120,11 @@ export default function TravelerStoriesPage() {
             <p>{t("featuredIntro")}</p>
           </header>
         </div>
-        {getFeaturedJournals(locale).map((journal) => (
-          <Link className={styles.journalBand} href={`/traveler-stories/${journal.slug}`} key={journal.slug}>
-            <figure>
-              <Image src={journal.heroImage} alt={journal.heroAlt} fill sizes="(max-width: 800px) 100vw, 58vw" />
-            </figure>
-            <div>
-              <p>{journal.category} · {journal.traveler}, {journal.country} · {journal.readingTime}</p>
-              <h3>{journal.title}</h3>
-              <span>{journal.subtitle}</span>
-              <b>{t("readJournal")}</b>
-            </div>
-          </Link>
-        ))}
+        <div className="shell">
+          <div className="traveler-story-grid">
+            {getFeaturedJournals(locale).map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={locale} />)}
+          </div>
+        </div>
         {featured.map((story, index) => (
           <article className={index % 2 === 1 ? `${styles.feature} ${styles.featureReverse}` : styles.feature} id={`story-${story.id}`} key={story.id}>
             <figure className={styles.featureMedia}>
