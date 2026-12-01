@@ -47,6 +47,7 @@ export const zhLivePaths = new Set<string>([
   "/china-visa-checker",
   "/china-currency-converter",
   "/traveler-stories",
+  "/traveler-stories/singapore-family-yunnan-private-tour",
 
   // — Blog posts (_posts-zh/) —
   "/alipay-for-foreigners-china",
