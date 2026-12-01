@@ -33,7 +33,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
         inLanguage: zh ? "zh-Hans" : "en",
         image: `${siteConfig.url}${journal.heroImage}`,
         articleSection: journal.category,
-        author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
+        author: journal.author ? { "@type": "Person", name: journal.author, url: localeUrl(locale, "/about-us") } : { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
         publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
         mainEntityOfPage: url,
         about: journal.theme,
@@ -64,6 +64,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
 
       <p className={styles.meta}>
         <span>{journal.traveler}, {journal.country}</span>
+        {journal.author ? <span>{zh ? "作者：" : "By "}{journal.author}</span> : null}
         <span>{journal.travelStyle}</span>
         <span>{journal.theme}</span>
         <span>{zh ? `约 ${journal.readingTime}读完` : `${journal.readingTime} read`}</span>
@@ -81,6 +82,31 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
               </figure>
             ) : null}
             {section.blocks.map((block) => {
+              if (block.type === "evidence") return (
+                <figure className={styles.evidence} key={block.src}>
+                  <a href={block.src} target="_blank" rel="noopener noreferrer">
+                    <Image src={block.src} alt={block.alt} width={640} height={1000} sizes="(max-width: 700px) 90vw, 420px" />
+                  </a>
+                  <figcaption>{block.caption}</figcaption>
+                </figure>
+              );
+              if (block.type === "review") return (
+                <div className={styles.review} key={block.title}>
+                  <h3>{block.title}</h3>
+                  <p>{block.paragraphs[0]}</p>
+                  <details>
+                    <summary>{zh ? "阅读完整评价及原始截图" : "Read the full review and original message"}</summary>
+                    {block.paragraphs.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    <figure className={styles.evidence}>
+                      <a href={block.screenshot} target="_blank" rel="noopener noreferrer">
+                        <Image src={block.screenshot} alt={block.title} width={640} height={1000} sizes="(max-width: 700px) 90vw, 420px" />
+                      </a>
+                      <figcaption>{block.caption}</figcaption>
+                    </figure>
+                  </details>
+                  <p className={styles.reviewByline}>{zh ? "— Melissa，新加坡 · 2026年11月，返程送机前" : "— Melissa, Singapore · November 2026, before the final airport transfer"}</p>
+                </div>
+              );
               if (block.type === "paragraph") return <p key={block.text}>{block.text}</p>;
               if (block.type === "emphasis") return <p className={styles.emphasis} key={block.text}>{block.text}</p>;
               if (block.type === "list") {
