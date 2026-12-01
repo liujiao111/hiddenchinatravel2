@@ -45,8 +45,10 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
     <SiteHeader alternate={{ en: path, zh: path }} />
     <JournalChrome title={journal.title} url={url} />
     <main className={`${styles.page} journal-page`}>
-      <header className={styles.hero}>
-        <Image src={journal.heroImage} alt={journal.heroAlt} fill preload sizes="100vw" />
+      <header className={journal.documentaryHero ? `${styles.hero} ${styles.documentaryHero}` : styles.hero}>
+        {journal.documentaryHero
+          ? <Image src={journal.heroImage} alt={journal.heroAlt} width={1600} height={1200} preload sizes="100vw" />
+          : <Image src={journal.heroImage} alt={journal.heroAlt} fill preload sizes="100vw" />}
         <div className={styles.shade} />
         <div className={styles.heroCopy}>
           <nav className={styles.crumbs} aria-label="Breadcrumb">
