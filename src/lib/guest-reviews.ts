@@ -7,12 +7,15 @@ type GuestReview = {
   href: string;
   hrefZh?: string;
   storySlug?: string;
+  storyFocus?: "driver" | "planning";
+  storyAnchor?: string;
   receivedBeforeDeparture?: boolean;
 };
 
 export const guestReviews: GuestReview[] = [
   {
     id: "melissa-planning",
+    storyFocus: "planning",
     topic: ["Melissa, Singapore · Trip planning", "Melissa，新加坡 · 行程规划"],
     quote: "What truly set Mr. Joy Liu and Hidden China apart was their attentive, responsive support throughout the trip.",
     translation: "真正让 Joy Liu 先生和 Hidden China 脱颖而出的，是他们在整个旅程中细心周到、及时响应的服务支持。",
@@ -24,6 +27,8 @@ export const guestReviews: GuestReview[] = [
   },
   {
     id: "melissa-driver",
+    storyFocus: "driver",
+    storyAnchor: "mr-zi",
     topic: ["Melissa, Singapore · Private driver", "Melissa，新加坡 · 私人司机"],
     quote: "What touched us most, however, was his genuine patience, warmth, and sense of responsibility.",
     translation: "最令我们感动的是他真诚的耐心、温暖以及高度的责任感。",
