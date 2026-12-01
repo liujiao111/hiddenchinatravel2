@@ -141,10 +141,6 @@ Have more than a week, or prefer fewer stops? We can [design a private Yunnan to
 - **Maps and connectivity:** save your hotel names in Chinese and check which apps you need on local Wi-Fi. See the [navigation guide](/google-maps-china-not-working) and [VPN guide](/best-vpn-for-china).
 - **A single checklist:** use the [China Survival Kit](/survival-kit) for entry, bookings, payments and arrival tasks.
 
-## A real Singapore family's Yunnan journey
-
-Melissa and her family traveled across Yunnan for 12 days in November 2026, combining independently booked hotels with a private driver, rail and attraction reservations, and local support. [Read their traveler story and original feedback](/traveler-stories/singapore-family-yunnan-private-tour).
-
 ## Planning Yunnan from Singapore?
 
 If you already have dates and are unsure whether to spend the extra night in Dali, Shaxi or Lijiang, send Joy your arrival flight, departure flight, group size and preferred pace. He can help shape the route and connect you with the licensed local partner who arranges the journey.
