@@ -6,6 +6,7 @@ const q = (text: string) => ({ type: "quote" as const, text });
 const list = (items: string[]) => ({ type: "list" as const, items });
 const evidence = (name: string, alt: string, caption: string) => ({ type: "evidence" as const, src: media + "/" + name + ".webp", alt, caption });
 const review = (title: string, paragraphs: string[], screenshot: string, caption: string) => ({ type: "review" as const, title, paragraphs, screenshot: media + "/" + screenshot + ".webp", caption });
+const photo = (src: string, alt: string, caption: string, width: number, height: number) => ({ type: "photo" as const, src, alt, caption, width, height });
 const section = (id: string, title: string, blocks: JournalSection["blocks"]): JournalSection => ({ id, title, blocks });
 
 const driverEn = [
@@ -60,6 +61,7 @@ export const melissaJournalEn: TravelJournal = {
       q("Cannot use passport. Luckily you sent us the website link which helped us enter the Stone forest."),
       p("It was 2:11 in the afternoon on November 18 when Melissa sent us this message."),
       p("Her family had arrived in Yunnan the previous evening and were exploring the Stone Forest near Kunming on their own. Although their tickets had been arranged in advance, the entrance staff required a QR code rather than simply accepting their passports, as we had originally expected. Fortunately, we had shared the booking link the day before."),
+      photo("/assets/blog/kunming-travel-guide/cover-stone-forest.webp", "Limestone pinnacles reflected in a lake at the Stone Forest", "Stone Forest, Kunming · Destination reference photo from the Hidden China Travel website, not from this family's trip.", 1800, 1013),
       p("Two minutes later, another message appeared in our WhatsApp group."),
       q("Stone forest is so beautiful. Everything went so smoothly and well 😄👍🏻👍🏻👍🏻🎉💕"),
       evidence("stone-forest-messages", "WhatsApp conversation about the Stone Forest ticket QR code", "November 18, 2026 · Original WhatsApp exchange, cropped for privacy."),
@@ -68,6 +70,7 @@ export const melissaJournalEn: TravelJournal = {
     section("their-own-way", "A Family Who Wanted to Travel Their Own Way", [
       p("Our conversation with Melissa began on October 1, several weeks before their departure from Singapore. She and her husband were planning a 12-day Yunnan holiday with their son, taking in Kunming, Dali, Lijiang and Shangri-La."),
       p("They had already done a considerable amount of research, had their own ideas about where to stay and knew many of the places they wanted to visit. They spoke Mandarin and didn't feel they needed a separate tour guide throughout the journey."),
+      photo("/assets/destinations/yunnan/erhai.webp", "A small boat on Erhai Lake beneath the Cangshan mountains", "Erhai Lake, Dali · Destination reference photo from the Hidden China Travel website, not from this family's trip.", 800, 534),
       p("What they wanted was something more flexible: the independence to explore at their own pace, combined with reliable transportation, assistance with reservations and someone they could contact when things became complicated. So rather than replacing their plans with a standard tour package, we worked around the holiday they were already creating."),
     ]),
     section("trip-snapshot", "Their Journey at a Glance", [
@@ -79,6 +82,7 @@ export const melissaJournalEn: TravelJournal = {
       p("The itinerary went through several revisions, too. At one stage, the family considered traveling further north to Meili Snow Mountain. However, they were concerned about the additional hours of mountain driving. The final itinerary left out Meili and gave them more time around Shangri-La."),
       p("They also decided to travel by private car between Dali and Lijiang rather than taking the train, making room for sightseeing along the way. When reviewing their updated itinerary, we noticed that Dukezong Ancient Town appeared twice, including on the day they needed to catch their return train. We suggested removing the duplicate visit to avoid rushing."),
       q("Please feel free to adjust the schedule based on your professional experience and local expertise. Thanks again for your helpful suggestions! 😊"),
+      photo("/assets/blog/yunnan-travel-from-uk/lijiang-old-town.webp", "Stone-paved lane lined with traditional wooden buildings and red lanterns in Lijiang Old Town", "Lijiang Old Town · Destination reference photo from the Hidden China Travel website, not from this family's trip.", 1600, 1067),
       p("It was a collaborative process. They knew what they enjoyed; we brought our understanding of the distances, transport arrangements and practical realities of traveling through Yunnan."),
     ]),
     section("building-trust", "Building Trust Before the First Day", [
@@ -102,8 +106,10 @@ export const melissaJournalEn: TravelJournal = {
     ]),
     section("mr-zi", "Six Days on the Road with Mr. Zi", [
       p("From Dali through Lijiang, Tiger Leaping Gorge and onward to Shangri-La, the family traveled with their local driver, Mr. Zi (子师傅). In her written feedback, Melissa described how he arrived early each morning, with the vehicle ready for the day. She particularly appreciated his steady driving on winding mountain roads and his patience when their plans changed or they needed more time."),
+      photo("/assets/destinations/yunnan/tiger-leaping.webp", "Rushing Jinsha River below the rocky cliffs of Tiger Leaping Gorge", "Tiger Leaping Gorge · Destination reference photo from the Hidden China Travel website, not from this family's trip.", 800, 533),
       q("What touched us most, however, was his genuine patience, warmth, and sense of responsibility."),
       p("That patience matters on a route like this. A family may need extra time to get ready in the morning. They may want to linger somewhere, change their lunch plans or slow down as they reach higher elevations. A thoughtful driver understands that the itinerary is there to serve the travelers, not the other way around."),
+      photo("/assets/destinations/yunnan/shangri-la.webp", "Blue highland lake reflecting forested hills and clouds near Shangri-La", "Shangri-La highlands · Destination reference photo from the Hidden China Travel website, not from this family's trip.", 800, 530),
       p("Our cover photograph from their journey captures the family dressed in traditional-style clothing, standing together with their driver under a clear blue sky. Of all the photographs from a trip, sometimes it is the simplest ones that tell us the most about the people who made the journey special."),
     ]),
     section("their-own-words", "In Their Own Words", [
@@ -153,6 +159,7 @@ export const melissaJournalZh: TravelJournal = {
     section("stone-forest", "来自石林的一条消息", [
       q("不能使用护照入场。幸好你提前发给我们网站链接，让我们顺利进入了石林。"),
       p("11月18日下午2点11分，Melissa 在 WhatsApp 群里发来这条消息。他们一家前一天刚抵达云南，正在自行游览昆明石林。虽然门票已经提前预订，但现场工作人员要求出示二维码，并不能像我们原先预期的那样直接使用护照入场。幸好我们前一天已经将门票链接发给了他们。"),
+      photo("/assets/blog/kunming-travel-guide/cover-stone-forest.webp", "昆明石林的石峰倒映在水面上", "昆明石林 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。", 1800, 1013),
       p("两分钟后，Melissa 又发来一条消息："),
       q("石林太美了。一切都进行得非常顺利！😄👍🏻👍🏻👍🏻🎉💕"),
       evidence("stone-forest-messages", "石林入场二维码的 WhatsApp 沟通记录", "2026年11月18日 · 原始聊天截图，已裁切脱敏。"),
@@ -161,6 +168,7 @@ export const melissaJournalZh: TravelJournal = {
     section("their-own-way", "一个希望按照自己方式旅行的家庭", [
       p("我们与 Melissa 的第一次沟通始于10月1日。她和丈夫计划带着儿子从新加坡前往云南，展开为期12天的家庭旅行，目的地包括昆明、大理、丽江和香格里拉。"),
       p("他们已经做了大量功课，对酒店和景点都有自己的想法，也会说中文，因此不需要全程配备独立导游。他们真正需要的是可靠的交通、门票预订支持，以及遇到问题时可以联系的当地协调人。"),
+      photo("/assets/destinations/yunnan/erhai.webp", "苍山脚下的洱海与湖面上的小船", "大理洱海 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。", 800, 534),
       p("所以，我们没有用一个标准旅游产品替代他们原有的计划，而是围绕他们已经在规划的旅行提供服务。"),
     ]),
     section("trip-snapshot", "旅行档案", [
@@ -171,6 +179,7 @@ export const melissaJournalZh: TravelJournal = {
       p("行程也经历了多轮调整。他们曾考虑前往梅里雪山，但对额外的长时间山路驾驶有所顾虑。最终方案取消了梅里雪山，给香格里拉留下了更多时间。大理至丽江也从最初考虑的高铁方案改为私人用车，方便沿途游览。"),
       p("在审核最新行程时，我们还发现独克宗古城被安排了两次，其中一次在返程高铁当天。为了避免赶时间，我们建议取消重复安排。"),
       q("请根据您的专业经验和当地知识调整行程安排。再次感谢您提供的有用建议！😊"),
+      photo("/assets/blog/yunnan-travel-from-uk/lijiang-old-town.webp", "丽江古城石板街、传统木建筑与红灯笼", "丽江古城 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。", 1600, 1067),
       p("这不是单方面设计行程的过程。他们了解自己的旅行偏好，而我们提供对当地交通、距离和实际旅行条件的理解。"),
     ]),
     section("building-trust", "在出发之前，建立彼此的信任", [
@@ -192,8 +201,10 @@ export const melissaJournalZh: TravelJournal = {
     ]),
     section("mr-zi", "与子师傅同行的六天", [
       p("从大理经过丽江、虎跳峡，一路前往香格里拉，陪伴他们的是当地司机子师傅。Melissa 在评价中提到，子师傅每天都会提前到达，做好出发准备。在蜿蜒的山路上，他谨慎、平稳地驾驶，并且能够耐心配合他们临时调整行程。"),
+      photo("/assets/destinations/yunnan/tiger-leaping.webp", "虎跳峡陡峭岩壁下奔涌的金沙江", "虎跳峡 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。", 800, 533),
       q("最令我们感动的是他真诚的耐心、温暖以及高度的责任感。"),
       p("家庭旅行中，客人有时需要更多时间准备，有时想在某个地方多停留一会儿，或者在高海拔地区放慢节奏。好的司机明白，行程是为游客服务的，而不是让游客服从行程。"),
+      photo("/assets/destinations/yunnan/shangri-la.webp", "香格里拉高原湖泊倒映着森林和蓝天白云", "香格里拉高原风光 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。", 800, 530),
       p("本文封面照片记录了一家三口身穿传统风格服饰，在蓝天下与司机并肩站立的时刻。旅途中有许多照片，有时候，恰恰是最朴素的那一张，最能让人记住那些让旅程变得特别的人。"),
     ]),
     section("their-own-words", "来自客人的真实评价", [
