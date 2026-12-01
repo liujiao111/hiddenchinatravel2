@@ -38,6 +38,7 @@ export type TravelJournal = {
   seoTitle?: string;
   author?: string;
   documentaryHero?: boolean;
+  heroBackdrop?: { src: string; alt: string; caption: string };
   title: string;
   subtitle: string;
   description: string;
