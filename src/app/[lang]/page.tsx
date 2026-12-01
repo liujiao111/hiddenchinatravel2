@@ -11,6 +11,7 @@ import { JourneyQuoteBand } from "@/components/journey-quote-band";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { PaymentTrust } from "@/components/payment-trust";
 import { SiteHeader } from "@/components/site-header";
+import { RelatedTravelerStories } from "@/components/related-traveler-stories";
 import { Testimonials } from "@/components/testimonials";
 import { licensedOperator } from "@/lib/journey-trust";
 import { driverDirectPrices } from "@/lib/driver-direct-prices";
@@ -243,6 +244,7 @@ export default async function Home({ params }: Props) {
     </section>
 
     <Testimonials />
+    <RelatedTravelerStories locale={lang} context={{ featured: true }} />
 
     <section className="about-feature reverse home-founder" id="joy">
       <div className="about-feature-image">
