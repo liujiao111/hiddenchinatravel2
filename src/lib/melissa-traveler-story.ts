@@ -39,7 +39,7 @@ const common = {
   traveler: "Melissa",
   heroImage: media + "/family-and-driver.webp",
   author: "Joy Liu",
-  published: "2026-12-01",
+  documentaryHero: true,
 };
 
 export const melissaJournalEn: TravelJournal = {
@@ -112,7 +112,7 @@ export const melissaJournalEn: TravelJournal = {
       review("On Planning and Traveling with Hidden China Travel", planningEn, "planning-review-en", "Melissa, Singapore · Original WeChat feedback, before the final airport transfer. Screenshot excerpt; the full review is transcribed above."),
     ]),
     section("getting-better", "The Little Things That Make Us Better", [
-      p("Every journey teaches us something. On the family's final morning in Kunming, their airport pickup was delayed by 25 minutes, and the vehicle we arranged was not spacious enough for their luggage. Their departure ended up being more rushed than we had intended."),
+      p("Every journey teaches us something. On the family's final morning in Kunming, their airport pickup was delayed, and the vehicle we arranged was not spacious enough for their luggage. Their departure ended up being more rushed than we had intended."),
       p("We apologized for our coordination mistake, and the family kindly accepted our apology. Their feedback encouraged us to take a closer look at how we welcome travelers to Yunnan and how we say goodbye."),
       p("Since then, we have introduced several improvements to our airport transfer service:"),
       list(["Airport transfer vehicles are arranged at least one day in advance, taking passenger numbers and luggage into account.", "Vehicle and license plate photographs are shared with guests before pickup.", "Arrival drivers wait at the airport exit with a bouquet of fresh flowers to welcome guests.", "A small farewell gift is prepared for guests at the end of their journey."]),
@@ -202,7 +202,7 @@ export const melissaJournalZh: TravelJournal = {
       review("关于 Hidden China Travel 的行程规划与服务", planningZh, "planning-review-zh", "Melissa，新加坡 · 最后一次送机前收到的微信评价。截图为原始评价节选，完整原文见上。"),
     ]),
     section("getting-better", "那些让我们不断进步的小事", [
-      p("每一次旅行，也都是我们学习和成长的机会。在他们离开昆明的最后一个早晨，送机车辆迟到了25分钟，车辆的行李空间也不够充裕，让原本希望轻松完成的返程安排变得有些匆忙。"),
+      p("每一次旅行，也都是我们学习和成长的机会。在他们离开昆明的最后一个早晨，送机车辆到达得稍晚，车辆的行李空间也不够充裕，让原本希望轻松完成的返程安排变得有些匆忙。"),
       p("我们为调度上的失误向客人表达了歉意，也感谢他们接受了我们的道歉。这次经历让我们重新审视了迎接每一位游客，以及在旅程结束时与他们道别的方式。"),
       p("从那以后，我们进一步完善了接送机服务流程："),
       list(["至少提前一天安排接送机车辆，充分考虑乘客人数和行李数量。", "提前向客人发送车辆及车牌照片。", "接机司机在机场出口等待，并准备一束当天新鲜的欢迎鲜花。", "在旅程结束时，为客人准备一份小小的告别伴手礼。"]),
