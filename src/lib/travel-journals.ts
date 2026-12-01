@@ -36,6 +36,7 @@ export type TravelJournal = {
   readingTime: string;
   seoTitle?: string;
   author?: string;
+  documentaryHero?: boolean;
   title: string;
   subtitle: string;
   description: string;
