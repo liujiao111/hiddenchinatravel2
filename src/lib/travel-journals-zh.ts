@@ -1,8 +1,10 @@
+import { melissaJournalZh } from "@/lib/melissa-traveler-story";
 import type { TravelJournal } from "@/lib/travel-journals";
 
 const stoneForest = "/assets/blog/kunming-travel-guide/cover-stone-forest.webp";
 
 export const travelJournalsZh: TravelJournal[] = [
+  melissaJournalZh,
   {
     slug: "from-chinas-cities-to-yunnans-landscapes",
     category: "旅行手记",
