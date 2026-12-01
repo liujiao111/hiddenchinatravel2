@@ -2913,3 +2913,8 @@ body:has([role="dialog"][aria-modal="true"]) .wa-float {display:none!important}
   .traveler-story-grid,.traveler-story-single .traveler-story-card { grid-template-columns:minmax(0,1fr); }
   .traveler-story-copy { padding:var(--space-4); }
 }
+
+.traveler-story-inline .traveler-story-card .traveler-story-copy p { margin:0; }
+.traveler-story-inline .traveler-story-copy .traveler-story-action { font-size:.9rem; }
+.testimonials-card .traveler-story-action { font-size:.82rem; }
+.testimonials-card figcaption small { color:var(--color-muted); font-size:.75rem; line-height:1.4; }
