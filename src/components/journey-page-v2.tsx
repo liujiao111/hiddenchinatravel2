@@ -13,6 +13,8 @@ import { JourneyFactCards, JourneyHero, JourneyOverview, JourneySectionNav } fro
 import { JourneyTrustSection } from "@/components/journey-trust-section";
 import { JourneyPractical } from "@/components/journey-practical";
 import { JourneyWhy } from "@/components/journey-why";
+import { RelatedTravelerStories } from "@/components/related-traveler-stories";
+import { journeyStoryContext } from "@/lib/traveler-story-recommendations";
 import { Testimonials } from "@/components/testimonials";
 import { licensedOperator } from "@/lib/journey-trust";
 import { YunnanTravelNotes } from "@/components/yunnan-travel-notes";
@@ -31,6 +33,7 @@ export function JourneyPageV2({ journey, alternate }: { journey: Journey; altern
   const t = useTranslations("journey");
   const tMobile = useTranslations("mobileCta");
   const lang = useLocale() as "en" | "zh";
+  const storyContext = journeyStoryContext(journey.slug);
   const whatsapp = buildWhatsAppUrl();
   const completePrice = frontmatter.fromPrice > 0
     ? t("completePrice", { price: formatPriceLabel(frontmatter.fromPrice, frontmatter.currency), duration: frontmatter.duration.split("/")[0].trim().toLowerCase() })
@@ -172,6 +175,7 @@ export function JourneyPageV2({ journey, alternate }: { journey: Journey; altern
     })}</div></div></section>
 
     <Testimonials />
+    {storyContext && <RelatedTravelerStories locale={lang} context={storyContext} limit={1} similarRoute />}
 
     {/* Pricing — same as 6-day: tiers empty → JourneyQuoteBand (not compact, with form) */}
     <section className="journey-price-module" id="pricing">
