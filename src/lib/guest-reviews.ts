@@ -3,11 +3,36 @@ type GuestReview = {
   topic: [string, string];
   quote: string;
   translation: string;
-  source: "Trustpilot" | "WhatsApp" | "Email";
+  source: "Trustpilot" | "WhatsApp" | "Email" | "WeChat";
   href: string;
+  hrefZh?: string;
+  storySlug?: string;
+  receivedBeforeDeparture?: boolean;
 };
 
 export const guestReviews: GuestReview[] = [
+  {
+    id: "melissa-planning",
+    topic: ["Melissa, Singapore · Trip planning", "Melissa，新加坡 · 行程规划"],
+    quote: "What truly set Mr. Joy Liu and Hidden China apart was their attentive, responsive support throughout the trip.",
+    translation: "真正让 Joy Liu 先生和 Hidden China 脱颖而出的，是他们在整个旅程中细心周到、及时响应的服务支持。",
+    source: "WeChat",
+    href: "/assets/traveler-stories/melissa/planning-review-en.webp",
+    hrefZh: "/assets/traveler-stories/melissa/planning-review-zh.webp",
+    storySlug: "singapore-family-yunnan-private-tour",
+    receivedBeforeDeparture: true,
+  },
+  {
+    id: "melissa-driver",
+    topic: ["Melissa, Singapore · Private driver", "Melissa，新加坡 · 私人司机"],
+    quote: "What touched us most, however, was his genuine patience, warmth, and sense of responsibility.",
+    translation: "最令我们感动的是他真诚的耐心、温暖以及高度的责任感。",
+    source: "WeChat",
+    href: "/assets/traveler-stories/melissa/driver-review-en.webp",
+    hrefZh: "/assets/traveler-stories/melissa/driver-review-zh.webp",
+    storySlug: "singapore-family-yunnan-private-tour",
+    receivedBeforeDeparture: true,
+  },
   {
     id: "six-day-yunnan",
     topic: ["Six days in Yunnan", "云南六日游"],
@@ -38,7 +63,9 @@ export const guestReviews: GuestReview[] = [
     quote: "Stone forest is so beautiful. Everything went so smoothly and well",
     translation: "石林太美了，一切都很顺利。",
     source: "WhatsApp",
-    href: "/assets/guest-reviews/stone-forest.webp",
+    href: "/assets/traveler-stories/melissa/stone-forest-messages.webp",
+    storySlug: "singapore-family-yunnan-private-tour",
+    receivedBeforeDeparture: true,
   },
   {
     id: "trip-planning",
