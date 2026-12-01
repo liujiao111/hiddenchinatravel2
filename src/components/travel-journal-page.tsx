@@ -84,12 +84,18 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
               </figure>
             ) : null}
             {section.blocks.map((block) => {
+              if (block.type === "photo") return (
+                <figure className={styles.landscapePhoto} key={block.src}>
+                  <Image src={block.src} alt={block.alt} width={block.width} height={block.height} sizes="(max-width: 800px) calc(100vw - 48px), 760px" />
+                  <figcaption>{block.caption}</figcaption>
+                </figure>
+              );
               if (block.type === "evidence") return (
                 <figure className={styles.evidence} key={block.src}>
-                  <a href={block.src} target="_blank" rel="noopener noreferrer">
+                  <a href={block.src} target="_blank" rel="noopener noreferrer" aria-label={zh ? "查看完整聊天截图（新窗口）" : "Open full conversation screenshot (new tab)"}>
                     <Image src={block.src} alt={block.alt} width={640} height={1000} sizes="(max-width: 700px) 90vw, 420px" />
                   </a>
-                  <figcaption>{block.caption}</figcaption>
+                  <figcaption>{block.caption} · {zh ? "点击放大" : "Tap to enlarge"}</figcaption>
                 </figure>
               );
               if (block.type === "review") return (
