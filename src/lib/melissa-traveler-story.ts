@@ -55,6 +55,7 @@ export const melissaJournalEn: TravelJournal = {
   subtitle: "12 days across Yunnan, combining independent travel with a private driver, thoughtful planning and a little help from local people along the way.",
   description: "Discover how a Singapore family explored Yunnan over 12 days with a private driver, flexible itinerary planning, rail bookings and real local travel support.",
   route: "Kunming → Dali → Shaxi → Lijiang → Tiger Leaping Gorge → Shangri-La → Kunming",
+  heroBackdrop: { src: "/assets/blog/yunnan-travel-from-uk/dali-erhai.webp", alt: "Evening light over Erhai Lake in Dali", caption: "Erhai Lake, Dali · Destination reference photo from the Hidden China Travel website, not from this family's trip." },
   heroAlt: "Melissa’s family and their private driver during their November 2026 Yunnan trip, shared with permission",
   sections: [
     section("stone-forest", "A Message from the Stone Forest", [
@@ -110,7 +111,7 @@ export const melissaJournalEn: TravelJournal = {
       q("What touched us most, however, was his genuine patience, warmth, and sense of responsibility."),
       p("That patience matters on a route like this. A family may need extra time to get ready in the morning. They may want to linger somewhere, change their lunch plans or slow down as they reach higher elevations. A thoughtful driver understands that the itinerary is there to serve the travelers, not the other way around."),
       photo("/assets/destinations/yunnan/shangri-la.webp", "Blue highland lake reflecting forested hills and clouds near Shangri-La", "Shangri-La highlands · Destination reference photo from the Hidden China Travel website, not from this family's trip.", 800, 530),
-      p("Our cover photograph from their journey captures the family dressed in traditional-style clothing, standing together with their driver under a clear blue sky. Of all the photographs from a trip, sometimes it is the simplest ones that tell us the most about the people who made the journey special."),
+      p("The family photograph from their journey captures the family dressed in traditional-style clothing, standing together with their driver under a clear blue sky. Of all the photographs from a trip, sometimes it is the simplest ones that tell us the most about the people who made the journey special."),
     ]),
     section("their-own-words", "In Their Own Words", [
       p("Before their final airport transfer, Melissa shared two thoughtful messages with our team through WeChat — one about their driver and another about the planning and coordination behind their journey. With the family's permission, we are sharing both messages in full, in their original words."),
@@ -154,6 +155,7 @@ export const melissaJournalZh: TravelJournal = {
   subtitle: "12天的云南之旅，将自由行的自主权与私人用车、细致的行程规划和当地旅行支持结合起来。",
   description: "新加坡 Melissa 一家三口的真实云南旅行故事：12天自由行与私人包车、高铁预订、行程协调、司机服务及旅行途中的当地支持。",
   route: "昆明 → 大理 → 沙溪 → 丽江 → 虎跳峡 → 香格里拉 → 昆明",
+  heroBackdrop: { src: "/assets/blog/yunnan-travel-from-uk/dali-erhai.webp", alt: "大理洱海的傍晚湖光", caption: "大理洱海 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。" },
   heroAlt: "Melissa 一家与私人司机在2026年11月云南旅行中的合照，经授权公开",
   sections: [
     section("stone-forest", "来自石林的一条消息", [
@@ -205,7 +207,7 @@ export const melissaJournalZh: TravelJournal = {
       q("最令我们感动的是他真诚的耐心、温暖以及高度的责任感。"),
       p("家庭旅行中，客人有时需要更多时间准备，有时想在某个地方多停留一会儿，或者在高海拔地区放慢节奏。好的司机明白，行程是为游客服务的，而不是让游客服从行程。"),
       photo("/assets/destinations/yunnan/shangri-la.webp", "香格里拉高原湖泊倒映着森林和蓝天白云", "香格里拉高原风光 · Hidden China Travel 网站目的地参考照片，非本次家庭旅行实拍。", 800, 530),
-      p("本文封面照片记录了一家三口身穿传统风格服饰，在蓝天下与司机并肩站立的时刻。旅途中有许多照片，有时候，恰恰是最朴素的那一张，最能让人记住那些让旅程变得特别的人。"),
+      p("文首的真实旅行合照记录了一家三口身穿传统风格服饰，在蓝天下与司机并肩站立的时刻。旅途中有许多照片，有时候，恰恰是最朴素的那一张，最能让人记住那些让旅程变得特别的人。"),
     ]),
     section("their-own-words", "来自客人的真实评价", [
       p("在最后一次送机之前，Melissa 通过微信向我们的团队发来了两段感谢文字，一段写给他们的司机子师傅，另一段写给负责行程规划与协调的 Hidden China Travel 团队。经客人授权，我们在这里完整分享他们的原话。"),
