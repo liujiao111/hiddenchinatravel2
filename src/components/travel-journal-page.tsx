@@ -29,6 +29,8 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
         "@type": "Article",
         headline: journal.title,
         description: journal.description,
+        ...(journal.evidenceSummary ? { abstract: journal.evidenceSummary } : {}),
+        ...(journal.datePublished ? { datePublished: journal.datePublished } : {}),
         inLanguage: zh ? "zh-Hans" : "en",
         image: `${siteConfig.url}${journal.heroImage}`,
         articleSection: journal.category,
@@ -53,7 +55,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
         </nav>
         <div className="article-hero-copy shell">
           <h1>{journal.title}</h1>
-          <div className="article-byline"><span>{zh ? "作者：" : "By "}{journal.author ?? "Hidden China Travel"}</span><span>{journal.traveler}, {journal.country}</span></div>
+          <div className="article-byline"><span>{zh ? "作者：" : "By "}{journal.author ?? "Hidden China Travel"}</span><span>{journal.traveler}, {journal.country}</span>{journal.datePublished && <time dateTime={journal.datePublished}>{zh ? "发布于 " : "Published "}{journal.datePublished}</time>}</div>
         </div>
       </header>
       {journal.heroBackdrop ? <p className={styles.backdropCaption}>{journal.heroBackdrop.caption}</p> : null}
@@ -73,6 +75,13 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
       <p className={styles.route}><span>{zh ? "Hidden China 设计的云南之旅" : "Yunnan journey designed by Hidden China"}</span>{journal.route}</p>
 
       <article id="journal-article" className="markdown-content">
+        {journal.evidenceSummary && (
+          <section className={`${styles.article} ${styles.section}`} aria-labelledby="story-evidence-summary-title">
+            <h2 id="story-evidence-summary-title">{zh ? "实际提供的旅行服务" : "What we helped arrange"}</h2>
+            <p>{journal.evidenceSummary}</p>
+            {!!journal.serviceLinks?.length && <p>{zh ? "了解相关服务：" : "Explore related services: "}{journal.serviceLinks.map((service, index) => <span key={service.href}>{index > 0 ? " · " : ""}<Link href={service.href}>{service.label}</Link></span>)}</p>}
+          </section>
+        )}
         {journal.sections.map((section) => (
           <section className={`${styles.article} ${styles.section}`} id={section.id} aria-labelledby={`${section.id}-title`} key={section.id}>
             <h2 id={`${section.id}-title`}>{section.title}</h2>
@@ -110,7 +119,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
                       <figcaption>{block.caption}</figcaption>
                     </figure>
                   </details>
-                  <p className={styles.reviewByline}>{zh ? "— Melissa，新加坡 · 2026年11月，返程送机前" : "— Melissa, Singapore · November 2026, before the final airport transfer"}</p>
+                  {journal.reviewByline && <p className={styles.reviewByline}>— {journal.reviewByline}</p>}
                 </div>
               );
               if (block.type === "paragraph") return <p key={block.text}>{block.text}</p>;
