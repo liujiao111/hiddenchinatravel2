@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: journal.description,
       url: alternates.canonical,
       type: "article",
+      ...(journal.datePublished ? { publishedTime: journal.datePublished } : {}),
       images: [{ url: journal.heroImage, alt: journal.heroAlt }],
     },
     twitter: {

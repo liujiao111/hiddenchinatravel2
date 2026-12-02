@@ -41,12 +41,16 @@ const common = {
   matching: { country: "singapore", services: ["trip-planning", "private-driver", "ticket-booking", "on-trip-support"], styles: ["family", "independent"], destinations: ["yunnan", "kunming", "stone-forest", "dali", "shaxi", "lijiang", "tiger-leaping-gorge", "shangri-la"] },
   heroImage: media + "/family-and-driver.webp",
   author: "Joy Liu",
+  datePublished: "2026-12-01",
   documentaryHero: true,
 };
 
 export const melissaJournalEn: TravelJournal = {
   ...common,
   category: "Traveler Story",
+  evidenceSummary: "For this Singapore family’s November 2026 journey, Hidden China Travel helped refine their self-planned itinerary, arrange six days of private transportation, book business-class rail tickets and selected attraction tickets, coordinate transfers and assist with local ticketing issues. The family booked their own hotels and explored independently without a full-time tour guide.",
+  serviceLinks: [{ href: "/yunnan-private-driver", label: "Yunnan private driver service" }, { href: "/private-yunnan-tours", label: "Private Yunnan tours" }],
+  reviewByline: "Melissa, Singapore · November 2026, before the final airport transfer",
   country: "Singapore",
   travelStyle: "Independent & Private Travel",
   theme: "Family Travel",
@@ -146,6 +150,9 @@ export const melissaJournalEn: TravelJournal = {
 
 export const melissaJournalZh: TravelJournal = {
   ...common,
+  evidenceSummary: "2026年11月，Hidden China Travel 为这家新加坡游客优化自主规划的云南行程，协助安排6天私人用车、高铁商务座、部分景区门票及接送，并在途中协调解决购票问题。住宿由客人自行预订，游览以自由行为主，未安排全程随行导游。",
+  serviceLinks: [{ href: "/yunnan-private-driver", label: "云南私人包车服务" }, { href: "/private-yunnan-tours", label: "云南私人定制游" }],
+  reviewByline: "Melissa，新加坡 · 2026年11月，返程送机前",
   category: "真实游客故事",
   country: "新加坡",
   travelStyle: "自由行与私人定制服务",
