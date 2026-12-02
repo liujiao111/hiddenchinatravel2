@@ -118,7 +118,7 @@ Count **calendar days from leaving Malaysia to returning home**, then count hote
 
 Parents travelling with you, young children, late arrivals or a preference for quiet mornings all justify fewer stops. A direct flight saves time, but door-to-door travel still includes airport check-in, immigration and transfers.
 
-If dates are your main constraint, [ask Joy to check the route around your flights](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Can%20you%20check%20a%207-9%20day%20route%20around%20my%20dates%20and%20departure%20city%3F).
+If dates are your main constraint, [ask Joy to check the route around your flights](/whatsapp?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Can%20you%20check%20a%207-9%20day%20route%20around%20my%20dates%20and%20departure%20city%3F).
 
 ## An 8-Day Yunnan Itinerary from Malaysia
 
@@ -241,7 +241,7 @@ Our [First Encounter Yunnan](/journeys/kunming-dali-shaxi-lijiang-6-days) journe
 
 Send your departure city, travel month, booked flights if any, number of travellers, preferred pace and dietary needs. If you have an early flight home from Kunming, include that detail: it can change the final hotel night more than an extra attraction does.
 
-[**ASK JOY TO CHECK MY YUNNAN ROUTE →**](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Departure%20city%3A%20__.%20Dates%3A%20__.%20Flights%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Dietary%20needs%3A%20__.)
+[**ASK JOY TO CHECK MY YUNNAN ROUTE →**](/whatsapp?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Departure%20city%3A%20__.%20Dates%3A%20__.%20Flights%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Dietary%20needs%3A%20__.)
 
 ## Place Names to Save Before You Go
 

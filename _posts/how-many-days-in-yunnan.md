@@ -218,7 +218,7 @@ If your budget is fixed, fewer overnight bases may leave more room for the accom
 
 You do not need a finished itinerary to start planning. Your available days, travel month, flight plans and two or three places you most want to see are enough to begin choosing a route. Joy can help you work through where to stay longer and what to leave out; our [Traveler Stories](/traveler-stories) show how other private journeys came together.
 
-[**Start Planning My Journey**](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20your%20How%20Many%20Days%20in%20Yunnan%20guide.%20We%20have%20__%20days%2C%20travelling%20in%20__%20with%20__%20people.%20Can%20you%20help%20us%20choose%20a%20private%20route%3F)
+[**Start Planning My Journey**](/whatsapp?text=Hi%20Joy%2C%20I%20read%20your%20How%20Many%20Days%20in%20Yunnan%20guide.%20We%20have%20__%20days%2C%20travelling%20in%20__%20with%20__%20people.%20Can%20you%20help%20us%20choose%20a%20private%20route%3F)
 
 Prefer email? [**Get My Trip Plan**](/private-yunnan-tours#plan)
 

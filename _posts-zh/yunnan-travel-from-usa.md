@@ -160,7 +160,7 @@ faqs:
 
 考虑到仅飞行时间，5-6天的纯云南行程在长途飞行后往往在地面上所剩无几——你将行程中不成比例的份额花在路上，而地面收获有限。
 
-**不确定8、10还是14天适合你的日期？** 发给我们你的大致路线和旅行日期做一次快速现实核查。[在WhatsApp上联系我们](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20not%20sure%20whether%208%2C%2010%20or%2014%20days%20makes%20more%20sense%20for%20my%20dates)。
+**不确定8、10还是14天适合你的日期？** 发给我们你的大致路线和旅行日期做一次快速现实核查。[在WhatsApp上联系我们](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20not%20sure%20whether%208%2C%2010%20or%2014%20days%20makes%20more%20sense%20for%20my%20dates)。
 
 ## 从美国去云南值得吗？
 
@@ -188,7 +188,7 @@ faqs:
 
 这个节奏在每个小镇都留有时间，而非每天早上都在赶路。我们的[初遇云南](/journeys/kunming-dali-shaxi-lijiang-6-days)私人行程（起价**每人680美元**，两位成人精选酒店，视日期和最终报价而定）由持牌本地合作伙伴安排私人交通覆盖核心路线。它可以在合适签证下成为更长行程的核心。240小时过境下，到达和出发须计入允许的中国停留。
 
-> **还在考虑大理是否值得多住一晚？** 申请免费的**大理本地指南PDF**，获取街区和本地规划灵感。[向乔伊索取免费指南 →](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
+> **还在考虑大理是否值得多住一晚？** 申请免费的**大理本地指南PDF**，获取街区和本地规划灵感。[向乔伊索取免费指南 →](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
 
 ![沙溪河上的玉津桥](/assets/journeys/kunming-dali-shaxi-lijiang-6-days/shaxi-yujin-bridge.webp)
 
@@ -242,7 +242,7 @@ _火车预订链接为联盟链接；我们可能获得佣金，你无需额外�
 
 有护照、航班和大致路线？发给乔伊你的日期、出发城市、旅行节奏和任何亚洲中转。他可以帮你规划一条切实的云南路线并联系持牌本地合作伙伴安排。
 
-[**开始规划我的行程 →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20help%20deciding%20on%20visa%20vs%20240-hour%20transit%20and%20shaping%20a%20route)
+[**开始规划我的行程 →**](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20help%20deciding%20on%20visa%20vs%20240-hour%20transit%20and%20shaping%20a%20route)
 
 如果你的长途行程需要在旅行天数和每个地方停留时间之间不同的平衡，[分享你的定制云南行程想法](/private-yunnan-tours)。我们可以在准备报价前讨论路线。
 

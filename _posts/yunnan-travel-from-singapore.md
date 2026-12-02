@@ -119,7 +119,7 @@ If your departure is from Kunming, protect enough time for the return transfer: 
 
 Our [First Encounter Yunnan](/journeys/kunming-dali-shaxi-lijiang-6-days) private journey follows this route, starting with travel **from Kunming to Dali on its first day**. The starting price is **US$680 per person** for two adults in Premium hotels; flights and dates affect the final proposal. Use the [currency converter](/china-currency-converter) to estimate the amount in Singapore dollars or yuan. Allow a separate arrival day from Singapore and check your flight home against the journey's finish in Lijiang.
 
-[**Ask about the 6-day Yunnan journey on WhatsApp →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20travelling%20from%20Singapore%20and%20interested%20in%20the%206-day%20Kunming-Dali-Shaxi-Lijiang%20private%20journey.%20My%20travel%20dates%20are%3A)
+[**Ask about the 6-day Yunnan journey on WhatsApp →**](/whatsapp?text=Hi%2C%20I%27m%20travelling%20from%20Singapore%20and%20interested%20in%20the%206-day%20Kunming-Dali-Shaxi-Lijiang%20private%20journey.%20My%20travel%20dates%20are%3A)
 
 Still deciding where to spend extra nights? Read the [Dali travel guide](/dali-travel-guide), [where to stay in Dali](/where-to-stay-in-dali), and our [Shaxi Ancient Town guide](/shaxi-ancient-town-guide) for transport, accommodation and whether to stay one or two nights.
 
@@ -145,7 +145,7 @@ Have more than a week, or prefer fewer stops? We can [design a private Yunnan to
 
 If you already have dates and are unsure whether to spend the extra night in Dali, Shaxi or Lijiang, send Joy your arrival flight, departure flight, group size and preferred pace. He can help shape the route and connect you with the licensed local partner who arranges the journey.
 
-[**Discuss my Yunnan route on WhatsApp →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20Yunnan%20from%20Singapore.%20My%20dates%20and%20group%20size%20are%3A%20Could%20you%20help%20check%20my%20route%3F)
+[**Discuss my Yunnan route on WhatsApp →**](/whatsapp?text=Hi%2C%20I%27m%20planning%20Yunnan%20from%20Singapore.%20My%20dates%20and%20group%20size%20are%3A%20Could%20you%20help%20check%20my%20route%3F)
 
 ## Place names to save in your maps app
 

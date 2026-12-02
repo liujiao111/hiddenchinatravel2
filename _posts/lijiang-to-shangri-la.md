@@ -87,7 +87,7 @@ Short version:
 - Book a **scenic private transfer** if Tiger Leaping Gorge actually matters to you.
 
 > **Need a private car for this leg?**
-> Message us with your date, group size, and luggage, and whether you want to stop at Tiger Leaping Gorge on the way. We'll check with our local Yunnan driver network and come back with a vehicle suggestion and a clear price before you book anything. [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20interested%20in%20a%20private%20car%20from%20Lijiang%20to%20Shangri-La). No payment needed just to ask.
+> Message us with your date, group size, and luggage, and whether you want to stop at Tiger Leaping Gorge on the way. We'll check with our local Yunnan driver network and come back with a vehicle suggestion and a clear price before you book anything. [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27m%20interested%20in%20a%20private%20car%20from%20Lijiang%20to%20Shangri-La). No payment needed just to ask.
 
 ![Rooftops of Lijiang Old Town and the surrounding city](/assets/destinations/yunnan/lijiang.webp)
 
@@ -180,7 +180,7 @@ A 7-seat vehicle normally includes the driver in that seat count; it does not me
 ![Reclining passenger seats inside a seven-seat MPV](/assets/destinations/yunnan/lijiang-shangri-la/private-transfer-mpv-interior.webp)
 
 > **Want to add Tiger Leaping Gorge, or go further to Baishuitai?**
-> Tell us how much walking you're up for and how many hours you have in the day. We'll suggest a route that actually fits, instead of cramming in every stop on the map. [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27d%20like%20a%20private%20car%20from%20Lijiang%20to%20Shangri-La%20with%20a%20Tiger%20Leaping%20Gorge%20stop) with your dates and group size.
+> Tell us how much walking you're up for and how many hours you have in the day. We'll suggest a route that actually fits, instead of cramming in every stop on the map. [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27d%20like%20a%20private%20car%20from%20Lijiang%20to%20Shangri-La%20with%20a%20Tiger%20Leaping%20Gorge%20stop) with your dates and group size.
 
 ## Option 3: By Public Bus
 
@@ -265,4 +265,4 @@ Take the train if speed and cost are what matter most to you. It's a genuinely s
 > **Ready to arrange it?**
 > Message us with your travel date, group size, luggage, and whether you want to stop at Tiger Leaping Gorge (or go further to Baishuitai). We'll come back with a route, a vehicle suggestion, and a clear price. No payment needed just to ask.
 >
-> [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20a%20Lijiang%20to%20Shangri-La%20private%20car.%0ATravel%20date%3A%0AAdults%2FChildren%3A%0ASuitcases%3A%0APickup%20hotel%3A%0ADrop-off%20hotel%3A%0ADirect%20or%20scenic%20transfer%3A%0APreferred%20stops%3A)
+> [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20a%20Lijiang%20to%20Shangri-La%20private%20car.%0ATravel%20date%3A%0AAdults%2FChildren%3A%0ASuitcases%3A%0APickup%20hotel%3A%0ADrop-off%20hotel%3A%0ADirect%20or%20scenic%20transfer%3A%0APreferred%20stops%3A)

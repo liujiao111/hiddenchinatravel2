@@ -4,6 +4,7 @@ import { Testimonials } from "./testimonials";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { licensedOperator } from "@/lib/journey-trust";
+import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/site-config";
 
 export function ContentCta() {
@@ -14,7 +15,7 @@ export function ContentCta() {
 export function ContentFooter({ reviewsInPage = false }: { reviewsInPage?: boolean }) {
   const t = useTranslations("footer");
   const isZh = useLocale() === "zh";
-  const whatsapp = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(t("whatsappMessage"))}`;
+  const whatsapp = buildWhatsAppMessageUrl(t("whatsappMessage"));
   const agencyValues = {
     agencyEn: licensedOperator.nameEn,
     agencyZh: licensedOperator.nameZh,

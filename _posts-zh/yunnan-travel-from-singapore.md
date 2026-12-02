@@ -121,7 +121,7 @@ faqs:
 
 我们的[初遇云南](/journeys/kunming-dali-shaxi-lijiang-6-days)私人行程沿这条路线，第一天从昆明到大理开始。起价**每人680美元**，两位成人精选酒店；航班和日期影响最终方案。使用[汇率换算器](/china-currency-converter)估算新加坡元或人民币金额。从新加坡到达需另留一天，并对照行程在丽江结束来检查返程航班。
 
-[**在WhatsApp上询问6天云南行程 →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20travelling%20from%20Singapore%20and%20interested%20in%20the%206-day%20Kunming-Dali-Shaxi-Lijiang%20private%20journey.%20My%20travel%20dates%20are%3A)
+[**在WhatsApp上询问6天云南行程 →**](/whatsapp?text=Hi%2C%20I%27m%20travelling%20from%20Singapore%20and%20interested%20in%20the%206-day%20Kunming-Dali-Shaxi-Lijiang%20private%20journey.%20My%20travel%20dates%20are%3A)
 
 还在决定在哪里多住几晚？请阅读[大理旅行指南](/dali-travel-guide)、[大理住宿指南](/where-to-stay-in-dali)和[沙溪与大理周边游指南](/dali-hidden-gems-off-the-beaten-path)。
 
@@ -147,7 +147,7 @@ _以上部分预订链接为联盟链接。如果你通过它们预订，我们�
 
 如果你已有日期但不确定多住一晚应在大理、沙溪还是丽江，发给乔伊你的到达航班、出发航班、人数和偏好节奏。他可以帮你规划路线并联系持牌本地合作伙伴安排行程。
 
-[**在WhatsApp上讨论我的云南路线 →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20Yunnan%20from%20Singapore.%20My%20dates%20and%20group%20size%20are%3A%20Could%20you%20help%20check%20my%20route%3F)
+[**在WhatsApp上讨论我的云南路线 →**](/whatsapp?text=Hi%2C%20I%27m%20planning%20Yunnan%20from%20Singapore.%20My%20dates%20and%20group%20size%20are%3A%20Could%20you%20help%20check%20my%20route%3F)
 
 ## 地图应用中保存的地名
 

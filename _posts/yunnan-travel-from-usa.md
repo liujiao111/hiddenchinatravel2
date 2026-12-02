@@ -158,7 +158,7 @@ A trans-Pacific flight has a much higher time cost than, say, a short-haul Asia 
 
 Given the flight time alone, a 5–6 day Yunnan-only trip often leaves little time on the ground after the long flights — you'd spend a disproportionate share of your trip in transit for what you get on the ground.
 
-**Not sure whether 8, 10 or 14 days makes sense for your dates?** Send us your rough route and travel dates for a quick reality check. [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20not%20sure%20whether%208%2C%2010%20or%2014%20days%20makes%20more%20sense%20for%20my%20dates).
+**Not sure whether 8, 10 or 14 days makes sense for your dates?** Send us your rough route and travel dates for a quick reality check. [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20not%20sure%20whether%208%2C%2010%20or%2014%20days%20makes%20more%20sense%20for%20my%20dates).
 
 ## Is Yunnan worth visiting from the USA?
 
@@ -186,7 +186,7 @@ It's a particularly good match for:
 
 This pace leaves time in each town without making every morning a transfer day. Our [First Encounter Yunnan](/journeys/kunming-dali-shaxi-lijiang-6-days) private journey (from **US$680 per person** for two adults in Premium hotels, subject to dates and the final quote) covers the core route with private transport arranged by a licensed local partner. It can form the center of a longer trip on a suitable visa. Under 240-hour transit, count arrival and departure against the permitted China stay.
 
-> **Still deciding whether Dali deserves an extra night?** Request the free **Dali Local Guide PDF** for neighborhood and local planning ideas. [Ask Joy for the free guide →](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
+> **Still deciding whether Dali deserves an extra night?** Request the free **Dali Local Guide PDF** for neighborhood and local planning ideas. [Ask Joy for the free guide →](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
 
 ![Yujin Bridge over the river in Shaxi](/assets/journeys/kunming-dali-shaxi-lijiang-6-days/shaxi-yujin-bridge.webp)
 
@@ -240,7 +240,7 @@ Keep these practical guides handy before you fly:
 
 Have a passport, flights and a rough route in mind? Send Joy your dates, departure city, travel pace and any Asian stopovers. He can help shape a realistic Yunnan route and connect you with a licensed local partner to arrange it.
 
-[**Start Planning My Journey →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20help%20deciding%20on%20visa%20vs%20240-hour%20transit%20and%20shaping%20a%20route)
+[**Start Planning My Journey →**](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20the%20USA%20and%20would%20like%20help%20deciding%20on%20visa%20vs%20240-hour%20transit%20and%20shaping%20a%20route)
 
 If your long-haul trip needs a different balance of travel days and time in each place, [share your ideas for a tailor-made Yunnan tour](/private-yunnan-tours). We can discuss the route before preparing a quote.
 

@@ -189,7 +189,7 @@ faqs:
 
 想保存下来，之后不用再回来翻长文？我们把文中每个地方——周城、巍山、喜洲、石宝山、沙溪和诺邓——都标在一张地图上，并注明距大理古城的距离和车程。
 
-[**在 WhatsApp 获取地图 →**](https://wa.me/8618880441791?text=Hi%2C%20can%20you%20send%20me%20the%20Dali%20Hidden%20Gems%20map%3F)
+[**在 WhatsApp 获取地图 →**](/whatsapp?text=Hi%2C%20can%20you%20send%20me%20the%20Dali%20Hidden%20Gems%20map%3F)
 
 发消息给我们，我们会直接把地图发给你——不用留邮箱、不发垃圾信息，只发地图。
 

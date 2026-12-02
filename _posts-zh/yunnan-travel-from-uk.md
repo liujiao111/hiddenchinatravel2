@@ -101,7 +101,7 @@ faqs:
 
 这些是规划判断，不是签证限制或保证的航班模式。例如，12天英国往返行程**可以**允许十个云南酒店夜，如果你第一天飞出、第二天到昆明、第十二天离开中国。不同的航班可能在第十三天把你带回家或留下更少的云南住宿夜。请根据你的实际票预订，而非示例行程中的简写。
 
-如果不确定路线是否适合你的假期日期，[让乔伊检查节奏](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%27m%20planning%20Yunnan%20from%20the%20UK.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Could%20you%20check%20whether%20my%20route%20is%20realistic%3F)。
+如果不确定路线是否适合你的假期日期，[让乔伊检查节奏](/whatsapp?text=Hi%20Joy%2C%20I%27m%20planning%20Yunnan%20from%20the%20UK.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Could%20you%20check%20whether%20my%20route%20is%20realistic%3F)。
 
 ## 首次云南路线：给每个地方时间
 
@@ -180,7 +180,7 @@ faqs:
 
 如果你有大致的月份、出发机场和偏好节奏，就足以开始一次有用的对话。说明你想要四处路线、私人沙溪接送，还是更积极的虎跳峡和香格里拉延伸。包括旅行人数和航班是否已预订。
 
-[**询问乔伊我的云南路线 →**](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20your%20UK-to-Yunnan%20guide.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Flights%20booked%3A%20yes%2Fno.%20I%27d%20like%20to%20discuss%20local%20support.)
+[**询问乔伊我的云南路线 →**](/whatsapp?text=Hi%20Joy%2C%20I%20read%20your%20UK-to-Yunnan%20guide.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Flights%20booked%3A%20yes%2Fno.%20I%27d%20like%20to%20discuss%20local%20support.)
 
 如果你希望接送和本地安排由人处理，[探索定制私人云南行程](/private-yunnan-tours)。从你的可用天数和最感兴趣的地方开始。
 

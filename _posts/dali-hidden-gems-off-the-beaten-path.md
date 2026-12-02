@@ -186,7 +186,7 @@ Still working out the basics of a Dali trip? Our [Yunnan travel guide](/china-de
 
 Want to save this without scrolling back through the article later? We've mapped every place here — Zhoucheng, Weishan, Xizhou, Shibaoshan, Shaxi, and Nuodeng — with distances and travel times from Dali Old Town, in one map.
 
-[**Get the map on WhatsApp →**](https://wa.me/8618880441791?text=Hi%2C%20can%20you%20send%20me%20the%20Dali%20Hidden%20Gems%20map%3F)
+[**Get the map on WhatsApp →**](/whatsapp?text=Hi%2C%20can%20you%20send%20me%20the%20Dali%20Hidden%20Gems%20map%3F)
 
 Message us and we'll send it straight over — no email, no spam, just the map.
 
