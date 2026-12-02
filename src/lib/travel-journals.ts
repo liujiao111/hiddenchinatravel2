@@ -38,6 +38,10 @@ export type TravelJournal = {
   readingTime: string;
   seoTitle?: string;
   author?: string;
+  datePublished?: string;
+  evidenceSummary?: string;
+  serviceLinks?: { href: string; label: string }[];
+  reviewByline?: string;
   documentaryHero?: boolean;
   heroBackdrop?: { src: string; alt: string; caption: string };
   title: string;
