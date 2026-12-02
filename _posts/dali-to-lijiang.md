@@ -76,7 +76,7 @@ Short version:
 - Book a **private car via Shaxi** if you want time to explore Shaxi with luggage kept in the vehicle. A two-leg station-bus trip may be possible if schedules line up.
 
 > **Need a private car for this leg?**
-> Message us with your date, group size, and luggage, and whether you want a straight transfer or a stop in Shaxi along the way. We'll check with the Dali driver we work with and come back with a vehicle suggestion and a clear price before you book anything. [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20interested%20in%20a%20private%20car%20from%20Dali%20to%20Lijiang). No payment needed just to ask.
+> Message us with your date, group size, and luggage, and whether you want a straight transfer or a stop in Shaxi along the way. We'll check with the Dali driver we work with and come back with a vehicle suggestion and a clear price before you book anything. [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27m%20interested%20in%20a%20private%20car%20from%20Dali%20to%20Lijiang). No payment needed just to ask.
 
 ## Option 1: By Train
 
@@ -169,7 +169,7 @@ Before you agree to anything, get clarity in writing on: vehicle type and realis
 A private driver on this route isn't automatically fluent in English. Many are Chinese-speaking drivers who get by with translation apps or a handful of phrases. What we handle on our end is the coordination: you message us on WhatsApp, and we sort out pickup details, route changes, and hotel information with the driver directly. If having someone who can actually explain things in English matters to your trip, say so when you message us instead of assuming it's included by default.
 
 > **Want to add a Shaxi stop, or get picked up from Xizhou or Shuanglang?**
-> Tell us your pickup point and how much time you want in Shaxi. We'll suggest a route that actually fits the day instead of cramming in every stop on the map. [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27d%20like%20a%20private%20transfer%20from%20Dali%20to%20Lijiang%20with%20a%20stop%20in%20Shaxi) with your dates and group size.
+> Tell us your pickup point and how much time you want in Shaxi. We'll suggest a route that actually fits the day instead of cramming in every stop on the map. [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27d%20like%20a%20private%20transfer%20from%20Dali%20to%20Lijiang%20with%20a%20stop%20in%20Shaxi) with your dates and group size.
 
 ## Which Option Fits You
 
@@ -259,4 +259,4 @@ Take the train if speed and cost matter most to you. It's a genuinely solid opti
 > **Ready to arrange it?**
 > Message us with your travel date, group size, luggage, and whether you want a direct transfer or a stop in Shaxi. We'll come back with a route, a vehicle suggestion, and a clear price. No payment needed just to ask.
 >
-> [Message us on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20a%20Dali%20to%20Lijiang%20private%20car.%0ATravel%20date%3A%0AAdults%2FChildren%3A%0ASuitcases%3A%0APickup%20location%3A%0ADrop-off%20hotel%3A%0ADirect%20or%20Shaxi%20stop%3A)
+> [Message us on WhatsApp](/whatsapp?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20a%20Dali%20to%20Lijiang%20private%20car.%0ATravel%20date%3A%0AAdults%2FChildren%3A%0ASuitcases%3A%0APickup%20location%3A%0ADrop-off%20hotel%3A%0ADirect%20or%20Shaxi%20stop%3A)

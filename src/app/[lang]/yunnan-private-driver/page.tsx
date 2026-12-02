@@ -12,7 +12,7 @@ import { getDriverLiveTestPaymentLink, getDriverStripeTestMode } from "@/lib/str
 import { JsonLd } from "@/components/json-ld";
 import { localizedStaticMetadata, localeUrl, type AppLocale } from "@/lib/i18n-seo";
 import { licensedOperator } from "@/lib/journey-trust";
-import { siteConfig } from "@/lib/site-config";
+import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
 import { StandardTransferSection } from "@/components/yunnan-private-driver-booking";
 import "./yunnan-private-driver.css";
 
@@ -20,7 +20,7 @@ type Props = { params: Promise<{ lang: AppLocale }> };
 type Pair = [string, string];
 
 const waText = "Hello, I need a private driver in Yunnan.\n\nTravel date:\nRoute:\nPickup location:\nDrop-off location:\nPassengers:\nLarge suitcases:\nPlanned stops:\nNumber of days:";
-const whatsapp = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+const whatsapp = buildWhatsAppMessageUrl(waText);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;

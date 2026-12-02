@@ -204,7 +204,7 @@ Explore Lijiang Old Town, then add Baisha or Yuhu for a change of pace if you're
 
 Related reading: [Yunnan destination guide](/china-destinations/yunnan), and for the Dali stop specifically, [Dali hidden gems beyond the old town](/dali-hidden-gems-off-the-beaten-path).
 
-> **Not ready to plan the whole trip yet?** Grab our free **Dali Local Guide PDF** — neighbourhoods, food and things to do beyond the checklist for the stop most first-time routes spend the most time in. [Get the free guide →](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
+> **Not ready to plan the whole trip yet?** Grab our free **Dali Local Guide PDF** — neighbourhoods, food and things to do beyond the checklist for the stop most first-time routes spend the most time in. [Get the free guide →](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
 
 **Planning Yunnan from Australia?** Tell Joy your dates, preferred pace and the places you're considering. She can help you shape the route before you commit to every hotel and transfer.
 
@@ -293,7 +293,7 @@ Hidden China Travel is a travel-planning brand founded by Joy Liu. Joy handles i
 
 Send Joy your travel dates, departure city and rough route. You don't need to have every detail decided — we can start with the parts you already know.
 
-[**WHATSAPP JOY →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia.%20I%27d%20like%20help%20with%20the%20route.)
+[**WHATSAPP JOY →**](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia.%20I%27d%20like%20help%20with%20the%20route.)
 
 Want to add Shangri-La, stay longer in Dali or travel at a family-friendly pace? [Plan a private Yunnan tour around your group](/private-yunnan-tours), with the route and quote shaped around your dates.
 

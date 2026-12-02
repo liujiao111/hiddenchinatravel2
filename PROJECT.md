@@ -559,11 +559,11 @@ SEO Blog / Google Ads / Meta Ads
 
 ### WhatsApp
 
-统一使用国际格式号码：`8618880441791`
+咨询链接统一配置在 `src/lib/site-config.ts` 的 `whatsappUrl`。
 
 标准形式：
 
-`https://wa.me/8618880441791?text=<URL编码后的预填文字>`
+文章使用 `/whatsapp?text=<URL编码后的预填文字>`，由文章组件生成咨询链接。
 
 不同 CTA 使用不同预填文字，用于判断用户来源与需求，例如：
 

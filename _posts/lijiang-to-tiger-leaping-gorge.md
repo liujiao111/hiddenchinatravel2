@@ -292,4 +292,4 @@ Planning the rest of your route? Our [Yunnan transport guide](/yunnan-private-dr
 
 Planning a hiking drop-off, a journey to Shangri-La, or a route with extra stops? Send us your dates, pickup hotel, group size, luggage, and preferred route. We'll confirm a suitable vehicle and prepare a route-based quote.
 
-**[Get a Custom Quote](/yunnan-private-driver)** · **[Chat on WhatsApp](https://wa.me/8618880441791?text=Hi%2C%20I%27d%20like%20a%20custom%20route%20from%20Lijiang%20to%20Tiger%20Leaping%20Gorge)**
+**[Get a Custom Quote](/yunnan-private-driver)** · **[Chat on WhatsApp](/whatsapp?text=Hi%2C%20I%27d%20like%20a%20custom%20route%20from%20Lijiang%20to%20Tiger%20Leaping%20Gorge)**

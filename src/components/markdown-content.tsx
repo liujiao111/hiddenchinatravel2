@@ -1,3 +1,4 @@
+import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
 import Image from "next/image";
 import { LocaleLink as Link } from "@/components/locale-link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
@@ -19,6 +20,10 @@ const components = {
   },
   h3: ({ children, ...props }: ComponentPropsWithoutRef<"h3">) => <h3 id={headingId(children)} {...props}>{children}</h3>,
   a: ({ href = "", children, ...props }: ComponentPropsWithoutRef<"a">) => {
+    if (href.startsWith("/whatsapp?")) {
+      const message = new URLSearchParams(href.slice("/whatsapp?".length)).get("text");
+      if (message) return <a href={buildWhatsAppMessageUrl(message)} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
+    }
     if (href.startsWith("#")) return <a href={href} {...props}>{children}</a>;
     if (href.startsWith("/go/")) return <a href={href} rel="sponsored nofollow">{children}</a>;
     if (href.startsWith("/")) return <Link href={href} data-cta-location={href.startsWith("/experiences/") || href==="/yunnan-experiences" ? "article_inline_experience" : undefined}>{children}</Link>;

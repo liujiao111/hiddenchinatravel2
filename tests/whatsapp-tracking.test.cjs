@@ -114,7 +114,7 @@ test('A single template and high-entropy reference safely URL encode on mobile a
   const ids = new Set(Array.from({ length: 1000 }, () => w.generateLeadId())); assert.equal(ids.size, 1000);
   for (const platform of ['iPhone Safari', 'Android Chrome', 'Desktop Chrome']) {
     const id = w.generateLeadId(); const url = new URL(w.buildWhatsAppUrl(id));
-    assert.equal(url.hostname, 'wa.me', platform); assert.equal(url.pathname, '/8618880441791');
+    assert.equal(url.hostname, 'wa.me', platform); assert.equal(url.pathname, '/message/Z6EPA5QSK6HJK1');
     assert.equal(url.searchParams.get('text'), `${w.WHATSAPP_MESSAGE}\n\nRef: ${id}`);
     assert.match(id, /^HCT-\d{8}-[A-F0-9]{16}$/);
     assert.ok(!url.searchParams.get('text').includes('Campaign:'));
@@ -132,7 +132,8 @@ test('Chinese WhatsApp prefill respects language and retains reference', () => {
 });
 test('WhatsApp consultation matching excludes social share, another phone, spoof hosts, email and telephone', () => {
   for (const href of ['https://wa.me/?text=share', 'https://wa.me/1234', 'https://evilwhatsapp.com/?phone=8618880441791', 'mailto:joy@example.com', 'tel:123']) assert.equal(w.isConsultationWhatsApp(href), false, href);
-  assert.equal(w.isConsultationWhatsApp('https://api.whatsapp.com/send?phone=8618880441791'), true);
+  assert.equal(w.isConsultationWhatsApp('https://api.whatsapp.com/send?phone=8618880441791'), false);
+  assert.equal(w.isConsultationWhatsApp(w.buildWhatsAppUrl()), true);
 });
 test('Header, footer, floating, hero, mobile and tour buttons emit one event each without PII', () => {
   const { events, requests } = browser('https://hiddenchinatravel.com/journeys/example?gclid=test');
@@ -168,7 +169,7 @@ test('Fast double clicks deduplicate both the event and reference; share links a
 test('Strict Mode cleanup/remount and SPA dynamic links cannot duplicate click handlers', async () => {
   const { events } = browser(); tracking.installWhatsAppTracking()();
   const cleanup = tracking.installWhatsAppTracking();
-  const link = anchor(document.body, 'https://api.whatsapp.com/send?phone=8618880441791&text=old');
+  const link = anchor(document.body, w.buildWhatsAppMessageUrl('old'));
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(new URL(link.href).searchParams.get('text'), 'old');
   click(link); assert.equal(events.length, 1); cleanup();
@@ -249,7 +250,7 @@ test('Page-specific WhatsApp context survives normalization, click and reference
   const { events } = browser();
   const cleanup = tracking.installWhatsAppTracking();
   const message = 'Hi Joy, I read the Shaxi guide. Please send the Dali PDF.';
-  const link = anchor(document.body, 'https://wa.me/8618880441791?text=' + encodeURIComponent(message));
+  const link = anchor(document.body, w.buildWhatsAppMessageUrl(message));
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(new URL(link.href).searchParams.get('text'), message);
   click(link);
@@ -380,7 +381,7 @@ test('Contact panel interactions remain engagement events; only the direct chat 
   }
   assert.equal(window.uetq, undefined);
   assert.equal(events.filter(e => e[1] === 'whatsapp_click' || e[1] === 'conversion').length, 0);
-  const download = anchor(document.body, '/assets/contact/joy-whatsapp-qr.jpeg');
+  const download = anchor(document.body, '/api/qr/whatsapp/contact');
   download.download = 'Joy-whatsapp-QR.jpeg';
   click(download);
   assert.equal(events.length, 4);

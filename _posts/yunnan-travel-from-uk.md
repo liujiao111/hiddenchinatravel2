@@ -99,7 +99,7 @@ The important number is not the advertised duration of an in-China tour. Count f
 
 These are planning judgements, not visa limits or guaranteed flight patterns. For example, a 12-day UK-to-UK trip **could** allow ten Yunnan hotel nights if you fly out on day 1, reach Kunming on day 2 and depart China on day 12. A different flight may bring you home on day 13 or leave fewer nights in Yunnan. Book against your actual tickets, not the shorthand in a sample itinerary.
 
-If you're unsure whether the route fits your leave dates, [ask Joy to check the pace](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%27m%20planning%20Yunnan%20from%20the%20UK.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Could%20you%20check%20whether%20my%20route%20is%20realistic%3F).
+If you're unsure whether the route fits your leave dates, [ask Joy to check the pace](/whatsapp?text=Hi%20Joy%2C%20I%27m%20planning%20Yunnan%20from%20the%20UK.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Could%20you%20check%20whether%20my%20route%20is%20realistic%3F).
 
 ## A First Yunnan Route: Give Each Place Time
 
@@ -178,7 +178,7 @@ Set up mobile data and payments before departure. A local SIM or hotel Wi-Fi may
 
 If you have a rough month, departure airport and preferred pace, that is enough to start a useful conversation. Say whether you want the four-place route, a private Shaxi transfer, or a more active extension to Tiger Leaping Gorge and Shangri-La. Include the number of travellers and whether flights are already booked.
 
-[**Ask Joy about my Yunnan route →**](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20your%20UK-to-Yunnan%20guide.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Flights%20booked%3A%20yes%2Fno.%20I%27d%20like%20to%20discuss%20local%20support.)
+[**Ask Joy about my Yunnan route →**](/whatsapp?text=Hi%20Joy%2C%20I%20read%20your%20UK-to-Yunnan%20guide.%20Dates%3A%20__.%20Departure%20airport%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Flights%20booked%3A%20yes%2Fno.%20I%27d%20like%20to%20discuss%20local%20support.)
 
 If you would like the transfers and local arrangements handled, [explore a tailor-made private Yunnan tour](/private-yunnan-tours). Start with your available days and the places that interest you most.
 

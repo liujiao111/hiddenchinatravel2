@@ -117,7 +117,7 @@ faqs:
 
 父母同行、幼儿、深夜到达或偏好安静的早晨，都支持减少停留点。直飞节省时间，但门到门出行仍包含机场值机、入境和接送。
 
-如果日期是你主要的限制，[让乔伊根据你的航班检查路线](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Can%20you%20check%20a%207-9%20day%20route%20around%20my%20dates%20and%20departure%20city%3F)。
+如果日期是你主要的限制，[让乔伊根据你的航班检查路线](/whatsapp?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Can%20you%20check%20a%207-9%20day%20route%20around%20my%20dates%20and%20departure%20city%3F)。
 
 ## 从马来西亚出发的8天云南行程
 
@@ -240,7 +240,7 @@ Hidden China Travel不是专门的穆斯林旅游运营商。本地合作伙伴�
 
 发送你的出发城市、出行月份、已订航班（如有）、人数、偏好节奏和饮食需求。如果你从昆明有早班回国航班，请注明这一细节：它对最后一晚酒店的影响可能比多加一个景点更大。
 
-[**让乔伊检查我的云南路线 →**](https://wa.me/8618880441791?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Departure%20city%3A%20__.%20Dates%3A%20__.%20Flights%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Dietary%20needs%3A%20__.)
+[**让乔伊检查我的云南路线 →**](/whatsapp?text=Hi%20Joy%2C%20I%20read%20the%20Malaysia-to-Yunnan%20guide.%20Departure%20city%3A%20__.%20Dates%3A%20__.%20Flights%3A%20__.%20Travellers%3A%20__.%20Preferred%20pace%3A%20__.%20Dietary%20needs%3A%20__.)
 
 ## 出发前保存的地名
 

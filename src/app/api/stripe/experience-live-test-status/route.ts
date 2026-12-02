@@ -1,5 +1,6 @@
 import { liveClient,accessId,readRecord,orderUrl,settleExperienceTest,type LiveOrder } from "@/lib/experience-live-test";
 import { orderResultCss } from "@/lib/order-result-ui";
+import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/site-config";
 import { matches } from "@/lib/experience-live-test-rules.mjs";
 export const runtime="nodejs";
@@ -16,7 +17,7 @@ export async function GET(request:Request){
   const s=order.selection,returned=q.get("payment"),paymentPending=!paid&&returned==="returned";
   const status=paid?t("US$1 正式测试付款成功（无实际体验预约）","US$1 live test payment successful — no experience booked"):paymentPending?t("正在核实 US$1 测试付款","Verifying US$1 test payment"):returned==="cancelled"?t("付款已取消，订单尚未付款","Checkout cancelled. Your order is unpaid."):t("订单已创建，待付款","Order created. Awaiting payment.");
   const msg=t("你好 Joy，我已完成 US$1 体验支付测试，请帮我核对结果。","Hi Joy, I've completed the US$1 experience payment test. Could you help verify it?")+"\n"+t("订单号：","Order ID: ")+id;
-  const whatsAppUrl="https://wa.me/"+siteConfig.whatsappNumber+"?text="+encodeURIComponent(msg);
+  const whatsAppUrl=buildWhatsAppMessageUrl(msg);
   const emailUrl="mailto:"+siteConfig.enquiryEmail+"?subject="+encodeURIComponent("Experience order "+id)+"&body="+encodeURIComponent(msg);
   const refresh=escape(orderUrl(id)+(paymentPending?"&payment=returned":""));
   const money=(cents:number)=>new Intl.NumberFormat(zh?"zh-CN":"en",{style:"currency",currency:"USD"}).format(cents/100);
@@ -44,10 +45,10 @@ export async function GET(request:Request){
     ${paid?`<section class="contact-next" aria-label="${t("付款后联系 Joy","Contact Joy after payment")}"><h2>${t("测试付款完成 · 联系 Joy","Test payment complete · Contact Joy")}</h2>
     <p>${t("这是 US$1 支付测试订单，不会安排作坊接待。若需确认测试结果或退款，请通过以下任一方式联系 Joy，并提供订单号。","This US$1 payment test does not include a workshop. To discuss verification or a test refund, contact Joy using one of the options below and provide your order ID.")}</p>
     <div class="order-reference"><strong>${t("订单号","Order ID")}:</strong><code>${escape(id)}</code></div>
-    <p class="contact-hint">${t("联系时请提供上方订单号，方便快速查询；WhatsApp 按钮已自动带入订单号。","Please include this order ID in your message. The WhatsApp button automatically includes it.")}</p>
-    <div class="contact-options"><div class="contact-option"><strong>WhatsApp</strong><p><a href="https://wa.me/${escape(siteConfig.whatsappNumber)}" target="_blank" rel="noopener noreferrer">+${escape(siteConfig.whatsappNumber)}</a></p><a class="button" href="${escape(whatsAppUrl)}" target="_blank" rel="noopener noreferrer">${t("发送订单号联系 Joy","Message Joy with order ID")}</a></div>
+    <p class="contact-hint">${t("联系时请提供上方订单号，方便快速查询。","Please include this order ID in your message.")}</p>
+    <div class="contact-options"><div class="contact-option"><strong>WhatsApp</strong><a class="button" href="${escape(whatsAppUrl)}" target="_blank" rel="noopener noreferrer">${t("发送订单号联系 Joy","Message Joy with order ID")}</a></div>
     <div class="contact-option"><strong>${t("微信 WeChat","WeChat")}</strong><p>${t("微信号","WeChat ID")}: <code>ll917961898</code></p><p class="contact-hint">${t("扫码添加 Joy，发送订单号","Scan to add Joy and send the order ID")}</p><p><a href="#experience-wechat-qr">${t("查看微信二维码","View WeChat QR code")}</a></p></div>
     <div class="contact-option"><strong>Email</strong><p><a href="mailto:${escape(siteConfig.enquiryEmail)}">${escape(siteConfig.enquiryEmail)}</a></p><a href="${escape(emailUrl)}">${t("发送包含订单号的邮件","Email Joy with order ID")}</a></div></div>
-    <div class="contact-qr"><figure><figcaption>WhatsApp QR</figcaption><img src="/assets/contact/joy-whatsapp-qr.jpeg" alt="WhatsApp QR" width="240" height="240" loading="lazy"><p class="contact-hint">${t("扫码后请发送订单号","Please send your order ID after scanning")}</p></figure><figure id="experience-wechat-qr"><figcaption>${t("微信二维码","WeChat QR")}</figcaption><img src="/assets/contact/joy-wechat-qr.jpeg" alt="WeChat QR" width="240" height="240" loading="lazy"><p class="contact-hint">${t("添加好友后请发送订单号","Send your order ID after adding Joy")}</p></figure></div></section>`:""}
+    <div class="contact-qr"><figure><figcaption>WhatsApp QR</figcaption><img src="/api/qr/whatsapp/contact" alt="WhatsApp QR" width="240" height="240" loading="lazy"><p class="contact-hint">${t("扫码后请发送订单号","Please send your order ID after scanning")}</p></figure><figure id="experience-wechat-qr"><figcaption>${t("微信二维码","WeChat QR")}</figcaption><img src="/assets/contact/joy-wechat-qr.jpeg" alt="WeChat QR" width="240" height="240" loading="lazy"><p class="contact-hint">${t("添加好友后请发送订单号","Send your order ID after adding Joy")}</p></figure></div></section>`:""}
     <p><a href="${zh?"/zh":""}/experiences/dali-tie-dye-workshop?checkout_test=1#packages" rel="noreferrer">${t("返回测试产品","Return to test product")}</a></p></main></html>`,{headers});
 }

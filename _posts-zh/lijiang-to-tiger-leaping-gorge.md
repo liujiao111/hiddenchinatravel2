@@ -291,4 +291,4 @@ faqs:
 
 打算安排徒步接送、续程香格里拉，或者路线里要加别的停靠点？把日期、接车酒店、人数、行李和想走的路线发给我们，我们会确认合适的车型，并给出按路线定制的报价。
 
-**[获取定制报价](/yunnan-private-driver)** · **[在WhatsApp聊聊](https://wa.me/8618880441791?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%AE%9A%E5%88%B6%E4%B8%80%E6%9D%A1%E4%B8%BD%E6%B1%9F%E5%88%B0%E8%99%8E%E8%B7%B3%E5%B3%A1%E7%9A%84%E8%B7%AF%E7%BA%BF)**
+**[获取定制报价](/yunnan-private-driver)** · **[在WhatsApp聊聊](/whatsapp?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%AE%9A%E5%88%B6%E4%B8%80%E6%9D%A1%E4%B8%BD%E6%B1%9F%E5%88%B0%E8%99%8E%E8%B7%B3%E5%B3%A1%E7%9A%84%E8%B7%AF%E7%BA%BF)**

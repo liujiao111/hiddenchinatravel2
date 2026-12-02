@@ -206,7 +206,7 @@ faqs:
 
 相关阅读：[云南目的地指南](/china-destinations/yunnan)，以及专门针对大理这一站的[大理古城之外的小众玩法](/dali-hidden-gems-off-the-beaten-path)。
 
-> **还没准备好规划全程？** 获取我们免费的**大理本地指南PDF**——街区、美食和清单之外的体验，专为大多数首次路线停留时间最长的这一站准备。[获取免费指南 →](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
+> **还没准备好规划全程？** 获取我们免费的**大理本地指南PDF**——街区、美食和清单之外的体验，专为大多数首次路线停留时间最长的这一站准备。[获取免费指南 →](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia%20and%20would%20like%20the%20free%20Dali%20Local%20Guide%20PDF)
 
 **正在从澳大利亚规划云南之旅？** 告诉乔伊你的日期、偏好节奏和考虑去的地方。她可以在你确定每家酒店和每次接送之前帮你规划路线。
 
@@ -295,7 +295,7 @@ Hidden China Travel 是 Joy Liu 创立的旅行规划品牌。Joy 负责初步�
 
 发给乔伊你的旅行日期、出发城市和大致路线。你不需要把每个细节都决定好——我们可以从你已知的部分开始。
 
-[**WhatsApp联系乔伊 →**](https://wa.me/8618880441791?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia.%20I%27d%20like%20help%20with%20the%20route.)
+[**WhatsApp联系乔伊 →**](/whatsapp?text=Hi%2C%20I%27m%20planning%20a%20Yunnan%20trip%20from%20Australia.%20I%27d%20like%20help%20with%20the%20route.)
 
 想加香格里拉、在大理多待或以适合家庭的节奏旅行？[围绕你的团队规划私人云南行程](/private-yunnan-tours)，路线和报价根据你的日期定制。
 

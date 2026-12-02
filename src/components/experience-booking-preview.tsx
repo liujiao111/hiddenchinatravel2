@@ -8,6 +8,7 @@ import { DriverPicker } from "@/components/yunnan-private-driver-booking";
 import { chinaServiceDate } from "@/lib/driver-airport-transfers";
 import { EnquirySelect } from "@/components/enquiry-select";
 import { displayDraftPrice, experiencePieceCents, experienceRequestTotal, type ExperienceProduct } from "@/lib/experiences";
+import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/site-config";
 import type { AppLocale } from "@/lib/i18n-seo";
 
@@ -50,7 +51,7 @@ export function ExperienceBookingPreview({ product, lang }: { product: Experienc
   const addonText=product.addons?.filter(a=>selectedAddons[a.id]>0).map(a=>a.title[lang]+" × "+selectedAddons[a.id]).join(" / ")||"—";
   const rows=[{label:T("Experience","体验"),value:pkg.name[lang]},{label:T("Date & time","日期与时间"),value:[date,time].filter(Boolean).join(" · ")},{label:T("Participants","人数"),value:String(people)},{label:T("Pieces","作品"),value:pieceText},{label:T("Add-ons","增购"),value:addonText}];
   const requestMessage=[T("Hi! I'd like to request a Dali tie-dye booking.","你好，我想预约大理扎染体验。"),...rows.map(r=>r.label+": "+r.value),T("Catalog total: ","商品总价：")+draftTotal,T("Please confirm availability, meeting point, cancellation terms and payment details.","请确认可预约时间、集合地点、取消政策及付款方式。")].join("\n");
-  const whatsappHref="https://wa.me/"+siteConfig.whatsappNumber+"?text="+encodeURIComponent(requestMessage);
+  const whatsappHref=buildWhatsAppMessageUrl(requestMessage);
   const mailHref="mailto:"+siteConfig.enquiryEmail+"?subject="+encodeURIComponent(T("Dali tie-dye booking request","大理扎染预约申请"))+"&body="+encodeURIComponent(requestMessage);
   return <div>
     <form className="contact-form driver-form" style={review?{display:"none"}:undefined} onSubmit={e => { e.preventDefault(); setReview(true); }}>
