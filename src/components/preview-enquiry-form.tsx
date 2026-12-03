@@ -104,7 +104,7 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
     }
   }
 
-  if (status === "success") return <div className="preview-success" role="status"><h3>{zh ? "感谢咨询，我们已收到你的旅行需求。" : "Thank you — we received your enquiry."}</h3><p>{zh ? `我们会通过你留下的${replyChannel === "whatsapp" ? " WhatsApp" : "邮箱"}联系你，沟通云南私人路线和初步报价；提交咨询不代表预订。` : `We’ll follow up using your ${replyChannel === "whatsapp" ? "WhatsApp number" : "email address"} about a suitable Yunnan route and an initial price. No booking commitment.`}</p></div>;
+  if (status === "success") return <div className="preview-success site-notice" role="status"><h3>{zh ? "感谢咨询，我们已收到你的旅行需求。" : "Thank you — we received your enquiry."}</h3><p>{zh ? `我们会通过你留下的${replyChannel === "whatsapp" ? " WhatsApp" : "邮箱"}联系你，沟通云南私人路线和初步报价；提交咨询不代表预订。` : `We’ll follow up using your ${replyChannel === "whatsapp" ? "WhatsApp number" : "email address"} about a suitable Yunnan route and an initial price. No booking commitment.`}</p></div>;
 
   return <form className="contact-form preview-enquiry" onSubmit={submit} onFocus={() => {
     if (!startedRef.current) {
@@ -112,7 +112,7 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       trackEvent("custom_journey_form_start", { form_name: "custom_journey_enquiry", page_path: window.location.pathname });
     }
   }}>
-    <p className="contact-form-note">{zh ? "联系方式（至少填写一项）：WhatsApp 或邮箱。" : "Contact details (at least one required): WhatsApp or email."}</p>
+    <p className="contact-form-note site-notice">{zh ? "联系方式（至少填写一项）：WhatsApp 或邮箱。" : "Contact details (at least one required): WhatsApp or email."}</p>
     <div className="contact-field-row">
       <label><span>{zh ? "姓名 *" : "Name *"}</span><input required name="name" type="text" autoComplete="name" maxLength={100} placeholder={zh ? "你的姓名" : "Your name"} /></label>
       <label><span>{zh ? "邮箱" : "Email"}</span><input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" /></label>
@@ -125,9 +125,9 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
     <EnquirySelect name="tripLength" label={zh ? "预计出行天数 *" : "Approximate trip length *"} placeholder={zh ? "计划玩几天？" : "How many days?"} required options={["5–6 days", "7–8 days", "9–12 days", "More than 12 days", "Not decided yet"].map((value, i) => ({ value, label: zh ? ["5–6天", "7–8天", "9–12天", "超过12天", "还没决定"][i] : value }))} />
     <label><span>{zh ? "目的地、兴趣或问题" : "Places, interests or questions"} <small>{zh ? "（选填）" : "(optional)"}</small></span><textarea name="notes" rows={4} maxLength={2500} placeholder={zh ? "告诉我们的旅行顾问 你想去哪里、喜欢什么体验，或者其他旅行需求……" : "Tell us anything you'd like Joy to consider…"} /></label>
     <label className="contact-honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
-    {status === "error" ? <p className="contact-form-error" role="alert">{error}</p> : null}
+    {status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error}</p> : null}
     <label className="preview-consent"><input type="checkbox" name="consent" value="yes" required /><span>{zh ? "我同意 Hidden China Travel 为回复本次旅行咨询而联系我；个人信息仅用于处理此次咨询。" : "I agree to be contacted about this trip enquiry. My details will only be used to respond to my request."} <a href={zh ? "/zh/privacy-policy" : "/privacy-policy"} target="_blank" rel="noopener noreferrer">{zh ? "隐私政策" : "Privacy Policy"}</a>.</span></label>
     <button className="button button-blue" type="submit" disabled={status === "sending"}>{status === "sending" ? (zh ? "正在发送……" : "Sending…") : (zh ? "提交需求，获取定制路线与报价" : "Send Me a Suggested Route & Price")}</button>
-    <p className="contact-form-note">{zh ? "免费咨询，无需预付款。最终报价取决于出行日期和确认服务；可选填邮箱以接收书面方案。" : "No payment to enquire. Final prices depend on your travel dates and confirmed services. You can add an email for a written copy of your proposal."}</p>
+    <p className="contact-form-note site-notice">{zh ? "免费咨询，无需预付款。最终报价取决于出行日期和确认服务；可选填邮箱以接收书面方案。" : "No payment to enquire. Final prices depend on your travel dates and confirmed services. You can add an email for a written copy of your proposal."}</p>
   </form>;
 }

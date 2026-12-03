@@ -30,7 +30,7 @@ export function VisaChecker({ countries, ports }: Props) {
       <label className="tool-field">{t("form.route")}<select value={form.transitRoute} onChange={(event) => set("transitRoute", event.target.value)}>{Object.entries(routeLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
       <label className="tool-field tool-field-wide">{t("form.port")} <small>{t("form.portHint")}</small><select value={form.portId} onChange={(event) => set("portId", event.target.value)}><option value="">{t("form.portPlaceholder")}</option>{ports.map((port) => <option value={port.value} key={port.value}>{port.label}</option>)}</select></label>
       <div className="tool-form-action"><button className="button" type="submit" disabled={pending}>{pending ? t("form.submitting") : t("form.submit")}</button><p>{t("form.formNote")}</p></div>
-      {error && <p className="tool-error" role="alert">{error}</p>}
+      {error && <p className="tool-error site-notice site-notice-error" role="alert">{error}</p>}
     </form>
     <div id="visa-result" className="tool-result-anchor" aria-live="polite">{result && <VisaResult result={result} />}</div>
   </div>;

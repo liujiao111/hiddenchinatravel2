@@ -128,7 +128,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
                 return <ul key={block.items.join("|")}>{block.items.map((item) => <li key={item}>{item}</li>)}</ul>;
               }
               return (
-                <blockquote key={block.text}>
+                <blockquote className="site-notice site-notice-quote" key={block.text}>
                   {block.text.split("\n").map((line) => <p key={line}>{line}</p>)}
                 </blockquote>
               );

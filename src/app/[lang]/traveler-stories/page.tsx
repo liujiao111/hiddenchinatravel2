@@ -133,7 +133,7 @@ export default function TravelerStoriesPage() {
             <div className={styles.featureCopy}>
               <p className={styles.meta}>{story.country} · {story.party}</p>
               <h2>{story.title}</h2>
-              <blockquote>“{story.quote}”</blockquote>
+              <blockquote className="site-notice site-notice-quote">“{story.quote}”</blockquote>
               <footer className={styles.byline}>
                 <b>{story.name}</b>
                 <span>{story.setting}</span>
@@ -162,7 +162,7 @@ export default function TravelerStoriesPage() {
                   <div><dt>{t("whereNote")}</dt><dd>{story.setting}</dd></div>
                   <div><dt>{t("whatStayed")}</dt><dd>{story.noticed}</dd></div>
                 </dl>
-                <blockquote>“{story.quote}”</blockquote>
+                <blockquote className="site-notice site-notice-quote">“{story.quote}”</blockquote>
                 <footer className={styles.byline}>
                   <b>{story.name}</b>
                   <span>{story.country}</span>

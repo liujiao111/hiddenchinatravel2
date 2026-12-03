@@ -2,6 +2,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { QuickAsk } from "@/components/quick-ask";
+import { bookingDocumentHref } from "@/lib/booking-terms";
 
 type Props = {
   id: string;
@@ -10,9 +11,10 @@ type Props = {
   whatsapp?: string;
   showRouteLink?: boolean;
   compact?: boolean;
+  priceNote?: string;
 };
 
-export function JourneyQuoteBand({ id, source, sourceTitle, whatsapp, showRouteLink, compact }: Props) {
+export function JourneyQuoteBand({ id, source, sourceTitle, whatsapp, showRouteLink, compact, priceNote }: Props) {
   const t = useTranslations("journey");
   const planPoints = t.raw("planPoints") as string[];
   const whatsappHref = whatsapp ?? buildWhatsAppUrl();
@@ -22,12 +24,14 @@ export function JourneyQuoteBand({ id, source, sourceTitle, whatsapp, showRouteL
       <div className="journey-plan-head">
         <div>
           <h2>{t("quoteHeading")}</h2>
-          <p>{t("quotePayment")}</p>
+          <p className="site-notice">{t("quotePayment")} <Link href={bookingDocumentHref}>{t("bookingNoteLink")}</Link></p>
         </div>
         {compact ? <a className="button journey-plan-whatsapp" href={whatsappHref} data-cta-location={`journey_plan_whatsapp_${id}`}>{t("startPlanning")}</a> : null}
       </div>
+      {priceNote ? <p className="site-notice">{priceNote}</p> : null}
       {compact ? null : <>
         <ul className="journey-plan-points">{planPoints.map((point) => <li key={point}><span>✓</span>{point}</li>)}</ul>
+        <p className="site-notice">{t("dedicatedSupport")}</p>
         <QuickAsk layout="plain" id={id} source={source} sourceTitle={sourceTitle} intent="trip" />
         <a className="journey-plan-alternative" href={whatsappHref} data-cta-location={`journey_plan_whatsapp_${id}`}>{t("chatWhatsapp")} <span aria-hidden="true">↗</span></a>
       </>}

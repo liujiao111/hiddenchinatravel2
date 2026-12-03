@@ -2918,3 +2918,77 @@ body:has([role="dialog"][aria-modal="true"]) .wa-float {display:none!important}
 .traveler-story-inline .traveler-story-copy .traveler-story-action { font-size:.9rem; }
 .testimonials-card .traveler-story-action { font-size:.82rem; }
 .testimonials-card figcaption small { color:var(--color-muted); font-size:.75rem; line-height:1.4; }
+
+/* Shared inline notices, form feedback and traveler quotations. */
+.site-notice.site-notice {
+  position: relative;
+  min-width: 0;
+  padding: 16px 20px 16px 56px;
+  border: 0;
+  border-radius: 4px;
+  background: #d7e2e3;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.site-notice::before {
+  content: "i" / "";
+  position: absolute;
+  inset: 17px auto auto 19px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 700 15px/1 Georgia, serif;
+}
+
+.site-notice-error::before {
+  content: "!" / "";
+  color: #8a3a32;
+}
+
+.site-notice-quote::before {
+  content: "“" / "";
+  border: 0;
+  border-radius: 0;
+  font-size: 29px;
+}
+
+.site-notice.site-notice > :last-child:not(.button) {
+  margin-bottom: 0;
+}
+
+.site-notice.site-notice a:not(.button) {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .14em;
+}
+
+.journey-days details[open] > p.journey-day-notice {
+  margin: 0 36px 24px 94px;
+  padding: 16px 20px 16px 56px;
+}
+
+@media (max-width: 700px) {
+  .site-notice.site-notice,
+  .journey-days details[open] > p.journey-day-notice {
+    padding: 13px 14px 13px 44px;
+  }
+
+  .site-notice::before {
+    inset: 14px auto auto 13px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .journey-days details[open] > p.journey-day-notice {
+    margin: 0 12px 18px;
+  }
+
+}

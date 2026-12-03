@@ -48,7 +48,7 @@ export function JourneyPractical({
           <div className="journey-practical-answer"><p>{item.detail}</p></div>
         </details>)}
       </div>
-      <p className="journey-practical-source">
+      <p className="journey-practical-source site-notice">
         <a href="https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" target="_blank" rel="noopener noreferrer">{t("cdcLink")}</a><span aria-hidden="true"> · </span><Link href={bookingDocumentHref}>{t("bookingNoteLink")}</Link>
       </p>
     </div>

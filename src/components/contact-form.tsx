@@ -4,6 +4,7 @@ import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { scheduleScrollToEnquire, scrollToEnquire } from "@/components/enquire-link";
 import { parseEnquiry, partySizes, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
@@ -81,7 +82,7 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="contact-form-success">
+      <div className="contact-form-success site-notice" role="status">
         <h3>{t("successTitle")}</h3>
         <p>{t("successText", { replyTime: tq("replyTime") })}</p>
         {sent ? <p><a href={siteConfig.sampleItineraryPdf} download>{t("successSample")}</a></p> : null}
@@ -147,8 +148,9 @@ export function ContactForm() {
       <button className="button button-primary" type="submit" disabled={status === "sending"}>
         {status === "sending" ? t("sending") : t("submit")}
       </button>
-      {status === "error" ? <p className="contact-form-error">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
+      {status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
       <p className="contact-form-note">{t("note")}</p>
+      <p className="contact-form-note site-notice">{t("notePrivacy")} <Link href="/privacy-policy">{t("privacyLink")}</Link></p>
     </form>
   );
 }

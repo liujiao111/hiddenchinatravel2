@@ -144,7 +144,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
   }
 
   const form = status === "success" && sent ? (
-    <div className="contact-form-success quick-ask-success" role="status">
+    <div className="contact-form-success quick-ask-success site-notice" role="status">
       <h3>{isQuoteReady(sent) ? t("successQuoteTitle") : t("successNoteTitle")}</h3>
       <p>
         {isQuoteReady(sent) ? t("successQuoteText") : t("successNoteText")}{" "}
@@ -243,10 +243,10 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
         <button className="button button-primary" type="submit" disabled={status === "sending"}>{status === "sending" ? t("sending") : intent === "trip" || quoteRequested ? t("submitTrip") : t("submitAdvice")}</button>
         <a href={standbyWhatsapp}>{t("whatsappAlt")}</a>
       </div>
-      {status === "error" ? <p className="contact-form-error">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
-      <p className="contact-form-note">{t("formNote", { replyTime: t("replyTime") })}</p>
+      {status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
+      <p className="contact-form-note site-notice">{t("formNote", { replyTime: t("replyTime") })}</p>
       </>}
-      {plain && status === "error" ? <p className="contact-form-error">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
+      {plain && status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
     </form>
   );
 

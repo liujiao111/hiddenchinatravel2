@@ -112,7 +112,7 @@ export function PackageEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
     }
   }
 
-  if (status === "success") return <div className="preview-success" role="status"><h3>{zh ? "感谢咨询，我们已收到你的旅行需求。" : "Thank you — we received your enquiry."}</h3><p>{zh ? `我们会通过你留下的${replyChannel === "whatsapp" ? " WhatsApp" : "邮箱"}联系你，沟通云南私人路线和初步报价；提交咨询不代表预订。` : `We’ll follow up using your ${replyChannel === "whatsapp" ? "WhatsApp number" : "email address"} about your selected Yunnan package and an initial price. No booking commitment.`}</p></div>;
+  if (status === "success") return <div className="preview-success site-notice" role="status"><h3>{zh ? "感谢咨询，我们已收到你的旅行需求。" : "Thank you — we received your enquiry."}</h3><p>{zh ? `我们会通过你留下的${replyChannel === "whatsapp" ? " WhatsApp" : "邮箱"}联系你，沟通云南私人路线和初步报价；提交咨询不代表预订。` : `We’ll follow up using your ${replyChannel === "whatsapp" ? "WhatsApp number" : "email address"} about your selected Yunnan package and an initial price. No booking commitment.`}</p></div>;
 
   return <form className="contact-form preview-enquiry" onSubmit={submit} onFocus={() => {
     if (!startedRef.current) {
@@ -120,7 +120,7 @@ export function PackageEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       trackEvent("custom_journey_form_start", { form_name: "yunnan_package_enquiry", page_path: window.location.pathname });
     }
   }}>
-    <p className="contact-form-note">{zh ? "* 联系方式请至少填写一项：WhatsApp 或邮箱均可。" : "* Please provide at least one contact method: WhatsApp or email."}</p>
+    <p className="contact-form-note site-notice">{zh ? "* 联系方式请至少填写一项：WhatsApp 或邮箱均可。" : "* Please provide at least one contact method: WhatsApp or email."}</p>
     <div className="contact-field-row">
       <label><span>{zh ? "姓名 *" : "Name *"}</span><input required name="name" type="text" autoComplete="name" maxLength={100} placeholder={zh ? "你的姓名" : "Your name"} /></label>
       <label><span>{zh ? "邮箱（填写邮箱或 WhatsApp 任意一项）" : "Email (or WhatsApp)"}</span><input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" /></label>
@@ -133,9 +133,9 @@ export function PackageEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
     <EnquirySelect name="preferredPackage" label={zh ? "意向套餐 *" : "Preferred package *"} placeholder={zh ? "选择套餐" : "Choose a package"} required options={[{value:"6-Day First Encounter",label:zh?"6天·初见云南":"6-Day First Encounter"},{value:"8-Day Mountains & Ancient Towns",label:zh?"8天·古城与雪山":"8-Day Mountains & Ancient Towns"},{value:"10-Day Yunnan Route Idea",label:zh?"10天·云南参考路线":"10-Day Yunnan Route Idea"},{value:"More than 10 days",label:zh?"超过10天":"More than 10 days"},{value:"None fits — design a custom route",label:zh?"都不合适，请设计专属路线":"None fits — design a custom route"},{value:"Not sure — please recommend",label:zh?"不确定，请推荐":"Not sure — please recommend"}]} />
     <label><span>{zh ? "目的地、兴趣或问题" : "Places, interests or questions"} <small>{zh ? "（选填）" : "(optional)"}</small></span><textarea name="notes" rows={4} maxLength={2500} placeholder={zh ? "告诉我们的旅行顾问 你想去哪里、喜欢什么体验，或者其他旅行需求……" : "Tell us anything you'd like Joy to consider…"} /></label>
     <label className="contact-honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
-    {status === "error" ? <p className="contact-form-error" role="alert">{error}</p> : null}
+    {status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error}</p> : null}
     <label className="preview-consent"><input type="checkbox" name="consent" value="yes" required /><span>{zh ? "我同意 Hidden China Travel 为回复本次旅行咨询而联系我；个人信息仅用于处理此次咨询。" : "I agree to be contacted about this trip enquiry. My details will only be used to respond to my request."} <a href={zh ? "/zh/privacy-policy" : "/privacy-policy"} target="_blank" rel="noopener noreferrer">{zh ? "隐私政策" : "Privacy Policy"}</a>.</span></label>
     <button className="button button-blue" type="submit" disabled={status === "sending"}>{status === "sending" ? (zh ? "正在发送……" : "Sending…") : (zh ? "获取套餐报价" : "Get a Package Quote")}</button>
-    <p className="contact-form-note">{zh ? "免费咨询，无需预付款。最终报价取决于出行日期和确认服务；可选填邮箱以接收书面方案。" : "No payment to enquire. Final prices depend on your travel dates and confirmed services. You can add an email for a written copy of your proposal."}</p>
+    <p className="contact-form-note site-notice">{zh ? "免费咨询，无需预付款。最终报价取决于出行日期和确认服务；可选填邮箱以接收书面方案。" : "No payment to enquire. Final prices depend on your travel dates and confirmed services. You can add an email for a written copy of your proposal."}</p>
   </form>;
 }

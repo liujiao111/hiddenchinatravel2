@@ -46,7 +46,7 @@ export function CustomJourneyForm() {
     }
   }
 
-  if (status === "success") return <div className="custom-enquiry-success" role="status" tabIndex={-1} style={{ scrollMarginTop: 90 }} ref={(confirmation) => { if (!confirmation) return; confirmation.focus({ preventScroll: true }); confirmation.scrollIntoView({ behavior: "instant", block: "start" }); }}><h3>{t("successTitle")}</h3><p>{t("successText", { replyTime: tq("replyTime") })}</p><p><a href={siteConfig.sampleItineraryPdf} download>{t("successSample")}</a></p><p>{t("successNote")}</p><Link href="/private-yunnan-tours#routes">{t("successLink")}</Link></div>;
+  if (status === "success") return <div className="custom-enquiry-success site-notice" role="status" tabIndex={-1} style={{ scrollMarginTop: 90 }} ref={(confirmation) => { if (!confirmation) return; confirmation.focus({ preventScroll: true }); confirmation.scrollIntoView({ behavior: "instant", block: "start" }); }}><h3>{t("successTitle")}</h3><p>{t("successText", { replyTime: tq("replyTime") })}</p><p><a href={siteConfig.sampleItineraryPdf} download>{t("successSample")}</a></p><p>{t("successNote")}</p><Link href="/private-yunnan-tours#routes">{t("successLink")}</Link></div>;
 
   return <form className="contact-form custom-enquiry-form" onSubmit={submit} onFocus={() => { if (!started.current) { started.current = true; trackEvent("custom_journey_form_start", { form_name: "custom_journey_enquiry", page_path: window.location.pathname }); } }}>
     <div className="contact-field-row"><label><span>{t("name")}</span><input name="name" autoComplete="name" type="text" maxLength={100} required /></label><label><span>{t("email")}</span><input name="email" autoComplete="email" type="email" maxLength={254} required /></label></div>
@@ -63,9 +63,9 @@ export function CustomJourneyForm() {
     </div></details>
     <div className="custom-form-trap" aria-hidden="true"><label>{t("trapLabel")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
     <label className="custom-consent"><input name="consent" type="checkbox" required /><span>{t("consentText")} <Link href="/privacy-policy">{t("privacyLink")}</Link>.</span></label>
-    {status === "error" ? <p className="custom-form-error" role="alert">{message}</p> : null}
+    {status === "error" ? <p className="custom-form-error site-notice site-notice-error" role="alert">{message}</p> : null}
     <button className="button journey-primary-action" type="submit" disabled={status === "sending"}>{status === "sending" ? t("sending") : t("submit")}</button>
-    <p className="contact-form-note">{t("noteNoPayment")}</p>
-    <p className="contact-form-privacy">{t("notePrivacy")}</p>
+    <p className="contact-form-note site-notice">{t("noteNoPayment")}</p>
+    <p className="contact-form-privacy site-notice">{t("notePrivacy")}</p>
   </form>;
 }

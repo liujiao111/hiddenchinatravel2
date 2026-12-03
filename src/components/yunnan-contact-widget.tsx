@@ -146,7 +146,7 @@ export function YunnanContactWidget() {
         <span className={styles.kicker}>HIDDEN CHINA TRAVEL</span>
         <button type="button" className={styles.close} onClick={close} aria-label={zh ? "关闭咨询面板" : "Close contact panel"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         <h2>{zh ? "规划你的云南之旅" : "Plan your Yunnan trip"}</h2>
-        <p>{zh ? "联系旅行顾问，获取私人行程建议与报价。" : "Contact our travel team for a private itinerary and quote."}</p>
+        <p className="site-notice">{zh ? "联系旅行顾问，获取私人行程建议与报价。" : "Contact our travel team for a private itinerary and quote."}</p>
       </header>
       <div className={styles.advisor}>
         <span className={styles.advisorPortrait}><Image src="/brand/founder/avatar-joy.webp" alt="Joy Liu" width={56} height={64} unoptimized /></span>

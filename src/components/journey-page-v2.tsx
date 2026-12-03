@@ -171,7 +171,7 @@ export function JourneyPageV2({ journey, alternate }: { journey: Journey; altern
     <section className="journey-itinerary section" id="itinerary"><div className="shell journey-section-layout"><header><p>{frontmatter.itineraryKicker || t("itineraryKickerDefault")}</p><h2>{frontmatter.itineraryHeading || t("itineraryHeadingDefault")}</h2><span>{frontmatter.itineraryIntro || t("itineraryIntroDefault")}</span></header><div className="journey-days">{frontmatter.itinerary.map((day) => {
       const dayPhoto = day.image ? [day.image, day.imageAlt || day.title] as const : eightDayPhotoFallback[day.days] ? [eightDayPhotoFallback[day.days], dayPhotoAlts[day.days] || day.title] as const : undefined;
       const dayCopy = day.description.split(/\n\n+/);
-      return <details key={day.days}><summary><span>{day.days}</span><div><h3>{day.title}</h3><p>{day.meta}</p></div><b aria-hidden="true">+</b></summary>{dayCopy.map((paragraph, paragraphIndex) => <p key={`${day.days}-${paragraphIndex}`}>{paragraph}</p>)}{day.meals ? <p className="journey-day-meals"><strong>{/Overnight|Pace:|住宿|节奏/.test(day.meals) ? t("theDayLabel") : t("mealsLabel")}</strong> {day.meals}</p> : null}{dayPhoto ? <figure className="journey-day-photo"><Image src={encodeURI(dayPhoto[0])} alt={dayPhoto[1]} fill sizes="(max-width:700px) 100vw, 640px" unoptimized /><figcaption>{dayPhoto[1]}</figcaption></figure> : null}</details>;
+      return <details key={day.days}><summary><span>{day.days}</span><div><h3>{day.title}</h3><p>{day.meta}</p></div><b aria-hidden="true">+</b></summary>{dayCopy.map((paragraph, paragraphIndex) => <p key={`${day.days}-${paragraphIndex}`}>{paragraph}</p>)}{/(?:Jade Dragon Snow Mountain|玉龙雪山)/i.test(day.title) ? <p className="journey-day-notice site-notice">{lang === "zh" ? "这一天包含高海拔游览。索道安排以天气、运营和票务情况为准。" : "This day includes a high-altitude visit. Cable car arrangements depend on weather, operation and ticket availability."}</p> : null}{day.meals ? <p className="journey-day-meals"><strong>{/Overnight|Pace:|住宿|节奏/.test(day.meals) ? t("theDayLabel") : t("mealsLabel")}</strong> {day.meals}</p> : null}{dayPhoto ? <figure className="journey-day-photo"><Image src={encodeURI(dayPhoto[0])} alt={dayPhoto[1]} fill sizes="(max-width:700px) 100vw, 640px" unoptimized /><figcaption>{dayPhoto[1]}</figcaption></figure> : null}</details>;
     })}</div></div></section>
 
     <Testimonials />
@@ -179,7 +179,7 @@ export function JourneyPageV2({ journey, alternate }: { journey: Journey; altern
 
     {/* Pricing — same as 6-day: tiers empty → JourneyQuoteBand (not compact, with form) */}
     <section className="journey-price-module" id="pricing">
-      <JourneyQuoteBand id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />
+      <JourneyQuoteBand priceNote={frontmatter.priceExplanation} id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />
 
       <section className="journey-inclusions section journey-inclusions-compact" id="details">
         <div className="shell journey-inclusion-grid">

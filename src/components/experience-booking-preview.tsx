@@ -56,7 +56,7 @@ export function ExperienceBookingPreview({ product, lang }: { product: Experienc
   return <div>
     <form className="contact-form driver-form" style={review?{display:"none"}:undefined} onSubmit={e => { e.preventDefault(); setReview(true); }}>
       <h3>{T("Request Your Experience Booking","申请预约体验")}</h3>
-      <p className="driver-form-note">{T("Choose your pieces and preferred time. We confirm availability and terms before payment.","选择作品和期望时间，付款前由我们确认可订状态和服务条款。")}</p>
+      <p className="driver-form-note site-notice">{T("Choose your pieces and preferred time. We confirm availability and terms before payment.","选择作品和期望时间，付款前由我们确认可订状态和服务条款。")}</p>
       <EnquirySelect name="experiencePackage" label={T("Experience package","体验套餐")} placeholder={T("Choose a package","选择套餐")} required value={packageId} onValueChange={id => { setPackageId(id); setPieces({}); setAddons({}); update(); experiencePreviewEvent("select_experience_package",{items:[{item_id:product.slug+":"+id}]}); }} options={product.packages.map(p=>({value:p.id,label:p.name[lang]}))}/>
       <p className="driver-form-selection">{displayDraftPrice(pkg,lang)}</p>
       <div className="contact-field-row">

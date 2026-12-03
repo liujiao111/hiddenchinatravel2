@@ -433,7 +433,7 @@ function DriverEnquiryForm({ locale, kind, serviceId }: { locale: Locale; kind: 
     }
   }
 
-  if (status === "success") return <div className="driver-form-success" role="status">
+  if (status === "success") return <div className="driver-form-success site-notice" role="status">
     <h3>{zh ? "已收到包车需求" : "We received your driver request"}</h3>
     <p>{zh ? "我们会确认路线、车型、车源和价格，再联系你。尚未收取任何款项，预订也尚未确认。" : "We will verify the route, car and total price and contact you. No payment was taken and this is not yet a confirmed booking."}</p>
     {orderPath ? <p><a href={orderPath}>{zh ? "查看我的包车申请" : "View my driver request"}</a></p> : null}
@@ -448,8 +448,8 @@ function DriverEnquiryForm({ locale, kind, serviceId }: { locale: Locale; kind: 
   }}>
     <h3>{title}</h3>
     {service ? <p className="driver-form-selection">{zh ? "当前产品：" : "Your product: "}<strong>{zh ? service.zh : service.en}</strong></p> : null}
-    {isFullOrderTest ? <p className="driver-form-note" role="note"><strong>{zh ? "真实扣款 US$1 · 仅用于完整订单验收，不提供任何包车或接送服务；请使用自己的邮箱查看付款确认和订单状态。" : "REAL US$1 CHARGE · Full-order checkout verification only. NO transportation or reservation will be provided. Use your email to verify the receipt and order status."}</strong></p> : null}
-    <p className="driver-form-note">{isFullOrderTest ? (zh ? "提交后使用真实银行卡支付 US$1，然后检查订单、Webhook 与通知邮件。不是沙盒。" : "Continue to Stripe to pay US$1 with a real card, then check order status and payment emails. This is not sandbox mode.") : isMulti ? (zh ? "填写路线并支付20%定金，最终车源及行程仍需确认；无法提供服务则退款。" : "Enter your route and pay a 20% deposit. Vehicle and itinerary are confirmed afterwards; unavailable service is refunded.") : onlinePayable ? (zh ? "提交后前往 Stripe 支付所选服务全款。付款后确认司机和派车安排；如无法提供服务，已付款项全额退还。" : "Continue to Stripe to pay in full for your selected service. We confirm driver allocation after payment. If we cannot provide the service, your payment is refunded in full.") : (zh ? "此路线需人工核价，提交需求后我们会联系你，提交本身不收款。" : "This route needs a custom quote. Submit your request and we will contact you; no payment is collected.")}</p>
+    {isFullOrderTest ? <p className="driver-form-note site-notice" role="note"><strong>{zh ? "真实扣款 US$1 · 仅用于完整订单验收，不提供任何包车或接送服务；请使用自己的邮箱查看付款确认和订单状态。" : "REAL US$1 CHARGE · Full-order checkout verification only. NO transportation or reservation will be provided. Use your email to verify the receipt and order status."}</strong></p> : null}
+    <p className="driver-form-note site-notice">{isFullOrderTest ? (zh ? "提交后使用真实银行卡支付 US$1，然后检查订单、Webhook 与通知邮件。不是沙盒。" : "Continue to Stripe to pay US$1 with a real card, then check order status and payment emails. This is not sandbox mode.") : isMulti ? (zh ? "填写路线并支付20%定金，最终车源及行程仍需确认；无法提供服务则退款。" : "Enter your route and pay a 20% deposit. Vehicle and itinerary are confirmed afterwards; unavailable service is refunded.") : onlinePayable ? (zh ? "提交后前往 Stripe 支付所选服务全款。付款后确认司机和派车安排；如无法提供服务，已付款项全额退还。" : "Continue to Stripe to pay in full for your selected service. We confirm driver allocation after payment. If we cannot provide the service, your payment is refunded in full.") : (zh ? "此路线需人工核价，提交需求后我们会联系你，提交本身不收款。" : "This route needs a custom quote. Submit your request and we will contact you; no payment is collected.")}</p>
     {transfer ? <>
       <div className="contact-field-row">
         <EnquirySelect name="hub" label={zh ? "选择机场／火车站 *" : "Airport / railway station *"} placeholder={zh ? "请选择" : "Choose a hub"} required value={hubId} onValueChange={value => { setHubId(value); setStationTransfer(false); }} options={transfer.hubs.map(h => ({ value: h.value, label: h[locale] }))} />
@@ -544,7 +544,7 @@ function DriverEnquiryForm({ locale, kind, serviceId }: { locale: Locale; kind: 
     <label><span>{zh ? "WhatsApp（与邮箱二选一）" : "WhatsApp (email or WhatsApp required)"}</span><input name="whatsapp" type="tel" autoComplete="tel" maxLength={40} placeholder="+65 1234 5678" /></label>
     <label className="contact-honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
     <label className="driver-form-consent"><input type="checkbox" name="consent" value="yes" required /><span>{zh ? "我同意仅就本次包车咨询接收回复。" : "I agree to be contacted only about this driver enquiry."} <Link href="/privacy-policy">{zh ? "隐私政策" : "Privacy policy"}</Link></span></label>
-    {status === "error" ? <p role="alert" className="contact-form-error">{error}</p> : null}
+    {status === "error" ? <p role="alert" className="contact-form-error site-notice site-notice-error">{error}</p> : null}
     <button className="button button-blue" type="submit" disabled={status === "sending"}>{status === "sending" ? (onlinePayable ? (zh ? "正在前往 Stripe…" : "Opening Stripe…") : (zh ? "发送中…" : "Sending…")) : onlinePayable ? (zh ? isMulti ? `支付20%定金 USD ${multiDeposit}` : `前往 Stripe 支付 USD ${driverUsd(guidePrice!)}` : isMulti ? `Pay 20% deposit USD ${multiDeposit}` : `Pay USD ${driverUsd(guidePrice!)} with Stripe`) : (zh ? "提交定制需求" : "Request a Custom Quote")}</button>
   </form>;
 }
@@ -594,7 +594,7 @@ function DriverStripeTestCheckout({ locale, productId, mode }: { locale: Locale;
     <button className="button button-outline" type="button" onClick={startCheckout} disabled={status === "loading"}>
       {status === "loading" ? (zh ? "正在打开 Stripe…" : "Opening Stripe…") : mode === "live" ? (zh ? "支付 USD 1 正式验收款" : "Pay USD 1 live verification") : (zh ? "支付 USD 1 测试款" : "Pay USD 1 in test mode")}
     </button>
-    {error && <p className="contact-form-error" role="alert">{error}</p>}
+    {error && <p className="contact-form-error site-notice site-notice-error" role="alert">{error}</p>}
   </aside>;
 }
 
