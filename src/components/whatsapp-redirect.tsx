@@ -49,7 +49,7 @@ export function WhatsAppRedirect({ locale }: { locale: "en" | "zh" }) {
           {zh ? "立即打开 WhatsApp" : "Open WhatsApp Now"}
         </a>
         <p className="mt-5 text-sm text-[var(--color-muted)]">
-          {zh ? "打开 WhatsApp 不代表消息已发送，确认发送后 Joy 才能收到。" : "Opening WhatsApp does not send a message. Please press Send to contact Joy."}
+          {zh ? "打开 WhatsApp 不代表消息已发送，确认发送后 我们的旅行顾问团队才能收到。" : "Opening WhatsApp does not send a message. Please press Send to contact our travel team."}
         </p>
       </div>
     </main>

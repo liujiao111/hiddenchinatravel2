@@ -105,7 +105,7 @@
       "survivalText": "Visa, payments, internet, maps and transport — what you need before you fly.",
       "openSurvival": "Open the Survival Kit",
       "notSure": "NOT SURE WHERE TO START?",
-      "notSureText": "Tell Joy your dates and group size. You will get a written route before any payment.",
+      "notSureText": "Tell us your dates and group size. You will get a written route before any payment.",
       "startPlanning": "Start planning my trip"
     }
   },
@@ -186,7 +186,7 @@
     "bookingService": "Booking, Payment & Refund Policy",
     "contact": "Contact",
     "ctaText": "Need help with your Yunnan trip?",
-    "ctaLink": "Chat with Joy on WhatsApp",
+    "ctaLink": "Chat with our travel team on WhatsApp",
     "copyright": "© 2026 Hidden China Travel",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use",
@@ -243,7 +243,7 @@
     "replyTime": "Usually replies within 15 minutes.",
     "howKicker": "HOW IT WORKS",
     "howHeading": "Planning Your Yunnan Journey Is Simple",
-    "howIntro": "You do not need a finished itinerary. Share your dates, group size and travel interests, and Joy will help turn your ideas into a practical private journey.",
+    "howIntro": "You do not need a finished itinerary. Share your dates, group size and travel interests, and our travel team will help turn your ideas into a practical private journey.",
     "howItWorks": [
       [
         "01",
@@ -253,7 +253,7 @@
       [
         "02",
         "Receive a Proposed Route",
-        "Joy will suggest a practical route based on travel times, seasonal conditions and your preferred pace."
+        "our travel team will suggest a practical route based on travel times, seasonal conditions and your preferred pace."
       ],
       [
         "03",
@@ -331,7 +331,7 @@
       [
         "06",
         "Personal support",
-        "Joy remains available before and during your journey, so questions and unexpected changes do not have to become travel-day stress."
+        "Joy and our travel specialists work together to plan your trip. Before departure, your dedicated travel specialist works with you one-to-one to confirm your itinerary and travel details. During your trip, your dedicated trip coordinator can help with pickup changes, flight delays and last-minute itinerary adjustments."
       ]
     ],
     "storiesEyebrow": "TRAVELER STORIES",
@@ -349,7 +349,7 @@
     "founderP5": "I founded Hidden China Travel and continue to lead the brand, website and international travel planning. For Yunnan bookings, our licensed local partner confirms contracts, payments and tour operations.",
     "founderRole": "Founder and Yunnan Travel Planner",
     "founderStoryLink": "Read Joy’s story →",
-    "founderAskLink": "Ask Joy a question →",
+    "founderAskLink": "Talk to our travel team →",
     "prepareKicker": "FIRST-TIME CHINA SUPPORT",
     "prepareHeading": "We Help With More Than the Itinerary",
     "prepareIntro": "Payments, mobile data, maps, transportation and attraction bookings can work differently in China. Our practical travel guides help you prepare before departure, while guests booking a private journey receive relevant preparation advice for their route.",
@@ -461,7 +461,7 @@
       ],
       [
         "How soon will I receive a reply?",
-        "Joy usually replies within 15 minutes. Detailed proposals may take longer for complex routes or busy dates."
+        "Our travel team usually replies within 15 minutes. Detailed proposals may take longer for complex routes or busy dates."
       ],
       [
         "Can I book transport without a full tour?",
@@ -469,8 +469,8 @@
       ]
     ],
     "finalHeading": "Ready to Start Planning Yunnan?",
-    "finalText": "You do not need a finished itinerary. Tell us your travel dates or approximate month, number of travelers and the places or experiences that interest you. Joy will help turn those ideas into a practical private journey.",
-    "finalWhatsapp": "Chat with Joy on WhatsApp",
+    "finalText": "You do not need a finished itinerary. Tell us your travel dates or approximate month, number of travelers and the places or experiences that interest you. our travel team will help turn those ideas into a practical private journey.",
+    "finalWhatsapp": "Chat with our travel team on WhatsApp",
     "finalAlt": "Turquoise lake and snow mountains in Yunnan",
     "finalTrust": "No payment to start planning · 20% deposit, fully refundable if cancelled more than 7 full days before departure",
     "exploreServices": "Explore Local Services",
@@ -540,7 +540,7 @@
   },
   "journeys": {
     "metaTitle": "Private Yunnan Journeys",
-    "metaDescription": "Explore private, slower-paced journeys through Yunnan with trusted local drivers, guides and personal planning support from Joy Liu.",
+    "metaDescription": "Explore private, slower-paced journeys through Yunnan with trusted local drivers, guides and personal planning support from Joy and our travel specialists.",
     "ogImageAlt": "Snow-capped mountains in Yunnan",
     "heroKicker": "PRIVATE JOURNEYS THROUGH YUNNAN",
     "heroTitle": "Private Yunnan journeys",
@@ -551,7 +551,7 @@
     "tailoredQuote": "Request a tailored quote",
     "customKicker": "PERSONAL PLANNING SERVICE",
     "customTitle": "Tailor-Made Yunnan",
-    "customText": "Private Journey Designed Around You. None of these routes quite fit? Start with your own dates, interests, preferred pace and comfort level. Joy will discuss the possibilities with you. For Yunnan journeys, quotations, travel contracts, payments and local arrangements are handled by Kunming Dianguoguo International Travel Agency Co., Ltd..",
+    "customText": "Private Journey Designed Around You. None of these routes quite fit? Start with your own dates, interests, preferred pace and comfort level. our travel team will discuss the possibilities with you. For Yunnan journeys, quotations, travel contracts, payments and local arrangements are handled by Kunming Dianguoguo International Travel Agency Co., Ltd..",
     "customPoints": [
       "Your preferred duration and route",
       "Private transport, guiding and accommodation",
@@ -615,8 +615,8 @@
     "heroEyebrowDefault": "A PRIVATE YUNNAN JOURNEY",
     "heroNoteDefault": "Two adults sharing one room. Not a daily rate. Hotel breakfast is generally included; lunch and dinner are not.",
     "chatEmail": "Prefer email? Get My Trip Plan →",
-    "chatWhatsapp": "Prefer WhatsApp? Message Joy →",
-    "whatsappMessage": "Hi Joy, I’m interested in the {title} journey. My travel dates are ____ and there will be ____ travelers.",
+    "chatWhatsapp": "Prefer WhatsApp? Message our travel team →",
+    "whatsappMessage": "Hi Hidden China Travel team, I’m interested in the {title} journey. My travel dates are ____ and there will be ____ travelers.",
     "guestProofKicker": "A PRIVATE PARTY",
     "guestProofCaption": "At the 4,506 m platform and Blue Moon Valley. These photographs are not tied to a named review.",
     "guestProofSlides": [
@@ -637,8 +637,8 @@
       "Day 5": "Blue Moon Valley below Jade Dragon Snow Mountain",
       "Day 6": "A canal lane in Lijiang Old Town"
     },
-    "quoteFoldText": "{price}. A month, group size and hotel style are enough. Joy replies with a range for those dates — nothing is booked. After you sign, the deposit is 20% and is fully refundable when cancelled more than 7 full days before departure. The other 80% is normally due after you arrive and meet your guide.",
-    "joyReplies": "Joy replies to this note.",
+    "quoteFoldText": "{price}. A month, group size and hotel style are enough. our travel team replies with a range for those dates — nothing is booked. After you sign, the deposit is 20% and is fully refundable when cancelled more than 7 full days before departure. The other 80% is normally due after you arrive and meet your guide.",
+    "joyReplies": "Our travel team will reply.",
     "whyTitle": "Why travel with us?",
     "factPartyTitle": "Private party",
     "factPartyLines": [
@@ -646,10 +646,10 @@
       "No shopping stops",
       "Arranged around your dates"
     ],
-    "factJoyTitle": "Planned with Joy",
+    "factJoyTitle": "Planned with Joy and our travel team",
     "factJoyLines": [
-      "Joy Liu plans from Kunming",
-      "Joy handles initial planning; Kunming Dianguoguo International Travel Agency Co., Ltd. handles the subsequent quotation, contract and local arrangements",
+      "Joy and our travel specialists plan your route together",
+      "Joy and our travel specialists handle initial planning; Kunming Dianguoguo International Travel Agency Co., Ltd. handles the subsequent quotation, contract and local arrangements",
       "He was born in Yunnan"
     ],
     "factAgencyTitle": "Licensed agency",
@@ -668,9 +668,9 @@
       "Your driver-guide is named in writing",
       "The person for your dates is confirmed in the proposal"
     ],
-    "whyHeading": "Planned with Joy. Contracted with a licensed Kunming agency.",
-    "whyJoyTitle": "You’ll be planning with Joy.",
-    "whyJoyCopy": "Joy Liu was born in Yunnan and plans from Kunming. Joy handles initial planning; Kunming Dianguoguo International Travel Agency Co., Ltd. handles the subsequent quotation, contract and local arrangements.",
+    "whyHeading": "Planned with Joy and our travel team. Contracted with a licensed Kunming agency.",
+    "whyJoyTitle": "Plan with Joy and our travel specialists",
+    "whyJoyCopy": "Joy and our travel specialists work together to plan your trip. Before departure, your dedicated travel specialist works with you one-to-one to confirm your itinerary and travel details. During your trip, your dedicated trip coordinator can help with pickup changes, flight delays and last-minute itinerary adjustments.",
     "whyJoyAlt": "Joy Liu, travel consultant at Hidden China Travel",
     "whyMeetJoy": "Meet Joy →",
     "whyAgencyTitle": "Licensed agency",
@@ -707,7 +707,7 @@
     "quoteThisStyle": "Quote this style",
     "priceNoteDefault": "Prices are a guide in USD. Final pricing depends on travel dates, group size, hotel availability and any route adjustments. Your licensed local travel partner confirms the quotation and contract before you decide.",
     "tierQuoteHeading": "Get a quote for the style you prefer.",
-    "tierQuoteText": "{price}. Pick Comfort, Premium or Luxury, then send a month and group size. Joy replies with a range for those dates — nothing is booked. After you sign, the deposit is 20% and is fully refundable when cancelled more than 7 full days before departure. The other 80% is normally due after you arrive and meet your guide.",
+    "tierQuoteText": "{price}. Pick Comfort, Premium or Luxury, then send a month and group size. our travel team replies with a range for those dates — nothing is booked. After you sign, the deposit is 20% and is fully refundable when cancelled more than 7 full days before departure. The other 80% is normally due after you arrive and meet your guide.",
     "includedLabel": "INCLUDED",
     "includedHeading": "What’s included",
     "notIncludedLabel": "NOT INCLUDED",
@@ -735,10 +735,10 @@
     "bookingNoteLink": "Read the full booking and service note →",
     "finalKicker": "LIKE THIS ROUTE, BUT WANT TO MAKE IT YOURS?",
     "finalHeading": "Get this starting price quoted for your dates.",
-    "finalText": "The figure on the page is a Comfort starting point. Send a month, group size and hotel style, and Joy replies with a range — nothing is booked.",
+    "finalText": "The figure on the page is a Comfort starting point. Send a month, group size and hotel style, and our travel team replies with a range — nothing is booked.",
     "closeHeading": "Your plans don’t have to fit a set itinerary.",
     "closeText": "A family trip, a slower pace, or more time in a place you love. Let’s shape your Yunnan journey around it.",
-    "closeEmailNote": "Or send the same details by email. Joy replies to the note. Nothing is booked from it.",
+    "closeEmailNote": "Or send the same details by email. our travel team replies to the note. Nothing is booked from it.",
     "yunnanNotesHeading": "A few things to know about Yunnan.",
     "yunnanNotesSub": "Elevation, sun, clothing, custom, and food.",
     "yunnanNotes": [
@@ -785,26 +785,26 @@
     "plansPlaceholderTrip": "Comfort, Premium or Luxury, more time in Dali, or leave this blank for a first suggestion.",
     "plansPlaceholderAdvice": "Ask about this guide, or say where you would like to go.",
     "submitTrip": "Get My Trip Plan",
-    "submitAdvice": "Ask Joy",
+    "submitAdvice": "Ask our travel team",
     "sending": "Sending…",
-    "whatsappAlt": "Or WhatsApp Joy →",
+    "whatsappAlt": "Or message our team on WhatsApp →",
     "sendError": "We could not send this just now.",
     "sendOnWhatsapp": "Send on WhatsApp instead",
-    "formNote": "Dates, group size and budget let Joy reply with a price range. {replyTime} No booking from this form.",
+    "formNote": "Dates, group size and budget help our team reply with a price range. {replyTime} No booking from this form.",
     "replyTime": "Usually replies within 15 minutes.",
     "successQuoteTitle": "We received your route enquiry.",
-    "successNoteTitle": "Joy has your note.",
+    "successNoteTitle": "our team has your note.",
     "successQuoteText": "Expect a short route sketch and a price range, with what is included. There is no need to book from that reply.",
-    "successNoteText": "Joy will answer what you asked. If you want a price, reply with your dates, group size and a budget range.",
+    "successNoteText": "our travel team will answer what you asked. If you want a price, reply with your dates, group size and a budget range.",
     "downloadSample": "Download a 6-day sample itinerary (PDF)",
     "continueWhatsapp": "Continue on WhatsApp",
-    "bandKicker": "ASK JOY",
+    "bandKicker": "ASK OUR TRAVEL TEAM",
     "bandTitleTrip": "Get a route and a price range.",
     "bandTitleAdvice": "Planning the trip, not just this guide?",
-    "bandCopyTrip": "You were looking at {sourceTitle}. Send your dates, group size and a budget, and Joy will reply with a route sketch and a price range. Nothing is booked from this note.",
-    "bandCopyAdvice": "Most readers sort the practical question, then get stuck on the route. Ask Joy here, or request a private Yunnan trip with a price range.",
+    "bandCopyTrip": "You were looking at {sourceTitle}. Send your dates, group size and a budget, and our travel team will reply with a route sketch and a price range. Nothing is booked from this note.",
+    "bandCopyAdvice": "Most readers sort the practical question, then get stuck on the route. Ask our travel team here, or request a private Yunnan trip with a price range.",
     "defaultPlans": "Please suggest a private Yunnan route and a price range. I was looking at: {sourceTitle}.",
-    "whatsappPrompt": "Hi Joy, I was looking at \"{sourceTitle}\". I'd like a private Yunnan route and a price range. My dates are ____, we are ____ travelers, and our budget is about ____ per person.",
+    "whatsappPrompt": "Hi Hidden China Travel team, I was looking at \"{sourceTitle}\". I'd like a private Yunnan route and a price range. My dates are ____, we are ____ travelers, and our budget is about ____ per person.",
     "partySizeLabels": {
       "1 traveler": "1 traveler",
       "2 travelers": "2 travelers",
@@ -829,14 +829,14 @@
   },
   "customTour": {
     "metaTitle": "Tailor-Made Private Yunnan Tours",
-    "metaDescription": "Plan a custom private Yunnan itinerary around your dates, interests and pace with Joy Liu. No booking commitment until you review the written proposal.",
+    "metaDescription": "Plan a custom private Yunnan itinerary around your dates, interests and pace with Joy and our travel specialists. No booking commitment until you review the written proposal.",
     "ogImageAlt": "Mountains and countryside in Yunnan",
     "serviceName": "Tailor-Made Yunnan",
-    "whatsappMessage": "Hi Joy, I'd like a tailor-made private journey, starting with Yunnan. Can we discuss my ideas?",
+    "whatsappMessage": "Hi Hidden China Travel team, I'd like a tailor-made private journey, starting with Yunnan. Can we discuss my ideas?",
     "heroTitle": "Tailor-Made Yunnan",
     "heroEyebrow": "TAILOR-MADE YUNNAN",
     "heroDescription": "Private Journey Designed Around You",
-    "heroNote": "Plan directly with Joy. {replyTime} No booking commitment.",
+    "heroNote": "Plan with our travel team. {replyTime} No booking commitment.",
     "heroSecondary": "EXPLORE THE POSSIBILITIES",
     "navPossibilities": "Make it yours",
     "navMuslim": "Muslim-friendly",
@@ -895,7 +895,7 @@
     "midNote": "You can include an existing route in your enquiry.",
     "processHeading": "From a first idea to a journey you can look forward to.",
     "hostKicker": "YOUR LOCAL CONNECTION",
-    "hostTitle": "You’ll be planning with Joy.",
+    "hostTitle": "Plan with Joy and our travel specialists",
     "hostQuote": "Living abroad taught me how different a place feels when you have someone local you can trust.",
     "hostCopy": "Joy Liu was born and raised in Yunnan. {consultant}",
     "hostAlt": "Joy Liu, travel consultant at Hidden China Travel",
@@ -923,11 +923,11 @@
     "termsHeading": "The same booking terms as our other journeys.",
     "termsIntro": "Confirm the written itinerary and travel contract, then pay a 20% deposit. It is fully refundable when cancelled more than 7 full days before departure; the balance is normally due after you arrive and meet your guide.",
     "plannerHeading": "Tell us what you have in mind.",
-    "plannerText": "A few details are enough to start. Joy helps with initial route planning; Kunming Dianguoguo International Travel Agency Co., Ltd. prepares the subsequent written quotation and contract for Yunnan journeys. {replyTime}",
+    "plannerText": "A few details are enough to start. Joy and our travel specialists plan routes together; Kunming Dianguoguo International Travel Agency Co., Ltd. prepares the subsequent written quotation and contract for Yunnan journeys. {replyTime}",
     "plannerSample": "Want a sense of how a private Yunnan route can look? After you send the form you can download a sample itinerary. It is an example, not a package you have to follow. First Encounter Yunnan and The Essence of Yunnan are starting points if you already like one of those shapes.",
     "plannerBeyond": "Yunnan is where we begin. If you’re considering other parts of China, add them below and we’ll discuss what is possible. Lugu Lake and other routes that are not listed as ready-made journeys can be designed here.",
     "plannerPrefer": "Prefer a conversation?",
-    "plannerWhatsapp": "Chat with Joy on WhatsApp →",
+    "plannerWhatsapp": "Chat with our travel team on WhatsApp →",
     "readyHeading": "Or start with a route you already like.",
     "readyText": "Use one of these private journeys as the foundation, then tell us what you would change.",
     "readyPrice": "From {price} {basis}",
@@ -961,7 +961,7 @@
       ],
       [
         "Can you arrange a Muslim-friendly journey?",
-        "Yes. Muslim-friendly arrangements are a standard feature on every private journey, including tailor-made routes. Tell Joy at enquiry. Hotel breakfast is generally included and you can choose suitable items or skip it. When lunch or dinner is in the quote, we arrange a halal restaurant or packed meal, or refund that meal if we cannot confirm a suitable option. When those meals are not in the quote, the driver-guide helps you find a restaurant or takeaway. Prayer-time reminders and a quiet place or mosque can be arranged when the route allows. We do not claim certified-halal hotel kitchens."
+        "Yes. Muslim-friendly arrangements are a standard feature on every private journey, including tailor-made routes. Tell us at enquiry. Hotel breakfast is generally included and you can choose suitable items or skip it. When lunch or dinner is in the quote, we arrange a halal restaurant or packed meal, or refund that meal if we cannot confirm a suitable option. When those meals are not in the quote, the driver-guide helps you find a restaurant or takeaway. Prayer-time reminders and a quiet place or mosque can be arranged when the route allows. We do not claim certified-halal hotel kitchens."
       ]
     ],
     "faqFinal": [
@@ -970,11 +970,11 @@
     ]
   },
   "contact": {
-    "metaTitle": "Contact Hidden China Travel | Talk With Joy Liu",
-    "metaDescription": "Have questions about Yunnan, China travel, visas, payments, or trip planning? Contact Joy Liu directly and start the conversation.",
+    "metaTitle": "Contact Hidden China Travel | Talk to Our Travel Team",
+    "metaDescription": "Talk to our travel team about private Yunnan trips, route planning and travel preparations.",
     "ogImageAlt": "Autumn forest and turquoise lakes in Yunnan, China",
     "heroImageAlt": "Turquoise lakes, autumn trees and forested hills in Yunnan, China",
-    "whatsappMessage": "Hi Joy, I'd like to talk about my China journey.",
+    "whatsappMessage": "Hi Hidden China Travel team, I'd like to talk about my China journey.",
     "heroKicker": "A PERSONAL CONVERSATION",
     "heroTitle": "Let’s Talk About Your China Journey",
     "heroText": "Whether you’re planning your first trip to China, exploring Yunnan, or simply looking for practical advice, we’d love to hear from you.",
@@ -993,8 +993,8 @@
       ],
       [
         "02",
-        "We’ll review everything personally",
-        "Joy handles initial enquiries and route planning. The Kunming Dianguoguo International Travel Agency Co., Ltd. team handles subsequent quotations, contracting and local arrangements for Yunnan journeys."
+        "Our team reviews your enquiry",
+        "Joy and our travel specialists handle initial enquiries and route planning. The Kunming Dianguoguo International Travel Agency Co., Ltd. team handles subsequent quotations, contracting and local arrangements for Yunnan journeys."
       ],
       [
         "03",
@@ -1008,7 +1008,7 @@
       ]
     ],
     "founderKicker": "YOUR LOCAL CONTACT",
-    "founderTitle": "You’ll Be Speaking Directly With Joy Liu",
+    "founderTitle": "Talk to our travel team",
     "founderParagraphs": [
       "Born and raised in Yunnan.",
       "Years spent living abroad helped me understand how unfamiliar a new country can feel.",
@@ -1024,7 +1024,7 @@
     "formText2a": "Tell us your dates, interests and travel style.",
     "formText2b": "We’ll suggest a personalized direction for your trip.",
     "planningPoints": [
-      "✓ Personal response from Joy",
+      "✓ One-to-one support from a dedicated travel specialist",
       "✓ Custom itinerary suggestions",
       "✓ No obligation to book",
       "✓ Usually replies within 15 minutes"
@@ -1105,11 +1105,11 @@
     "submit": "Get My Trip Plan",
     "sending": "Sending…",
     "sendError": "We could not send your enquiry. Please try again.",
-    "sendErrorAlt": "We could not send your enquiry. Please try again or contact Joy below.",
+    "sendErrorAlt": "We could not send your enquiry. Please try again or contact our travel team below.",
     "noteNoPayment": "No payment is required. Your information will only be used to respond to your travel inquiry.",
     "notePrivacy": "We respect your privacy. No spam, ever. Your details are only used to plan your trip.",
     "successTitle": "Your enquiry has been sent.",
-    "successText": "Thank you. Joy will reply by email to discuss your route and next steps. {replyTime} Please check your inbox and spam folder.",
+    "successText": "Thank you. our travel team will reply by email to discuss your route and next steps. {replyTime} Please check your inbox and spam folder.",
     "successSample": "Download a sample Yunnan itinerary (PDF)",
     "successNote": "You are requesting a proposal, not making a booking. The sample is an example, not a package you have to follow. Your route is shaped around what you want.",
     "successLink": "Explore our journey ideas →",
@@ -1137,8 +1137,8 @@
     "sendError": "We could not send this just now.",
     "sendOnWhatsapp": "Send on WhatsApp instead",
     "note": "Tell us a little about your trip and we’ll prepare a personalized route suggestion based on your dates and interests.",
-    "successTitle": "Thank you. Joy has your note.",
-    "successText": "Joy will personally review your enquiry. {replyTime} There is no obligation to book.",
+    "successTitle": "Thank you. our team has your note.",
+    "successText": "Our travel team will review your enquiry. {replyTime} There is no obligation to book.",
     "successSample": "Download the 6-day sample itinerary (PDF)",
     "successWhatsappNote": "If you would rather continue on WhatsApp, you can send the same note now.",
     "successWhatsapp": "Send on WhatsApp",
@@ -1214,7 +1214,7 @@
     "metaTitle": "Meet Joy Liu | About Hidden China Travel",
     "metaDescription": "Meet Joy Liu, Yunnan-born founder of Hidden China Travel, and discover the local insight and thoughtful planning behind our private Yunnan journeys.",
     "ogImageAlt": "Golden ginkgo tree in an autumn field beneath forested mountains in Yunnan",
-    "whatsappMessage": "Hi Joy, I read your story on the About page and would love to discuss a Yunnan trip.",
+    "whatsappMessage": "Hi Hidden China Travel team, I read about your team and would love to discuss a Yunnan trip.",
     "heroImageAlt": "A golden ginkgo tree in an autumn field beneath forested mountains in Yunnan",
     "breadcrumbAbout": "About us",
     "subnavAria": "About sections",
@@ -1285,8 +1285,8 @@
     "bookingHeadingA": "Personal service.",
     "bookingHeadingB": "Clear responsibilities.",
     "bookingSub": "Trust means knowing who you are speaking to, what you are paying for and who will welcome you on the ground.",
-    "bookingRoleJoyTitle": "Your travel consultant: Joy",
-    "bookingRoleJoyText": "I listen to your interests and help shape the route during the initial enquiry and planning stage. For Yunnan journeys, the Kunming Dianguoguo International Travel Agency Co., Ltd. team handles the subsequent quotation, contract and local arrangements.",
+    "bookingRoleJoyTitle": "Your travel planning team",
+    "bookingRoleJoyText": "Joy and our travel specialists work together to plan your trip. Before departure, your dedicated travel specialist works with you one-to-one to confirm your itinerary and travel details. During your trip, your dedicated trip coordinator can help with pickup changes, flight delays and last-minute itinerary adjustments.",
     "bookingAgencyTitle": "Your licensed agency: {agency}",
     "bookingAgencyText": "For Yunnan private journeys, {agencyEn} ({agencyZh}) handles subsequent quotations, travel contracts, payments and on-the-ground arrangements. Its office is {address}; its travel agency permit number is {permit}. Confirmed services follow the written proposal and contract.",
     "bookingAgencyLink": "View the Yunnan operator’s company documents →",
@@ -1301,17 +1301,17 @@
     "archiveLabel": "Read the traveler stories",
     "faqHeading": "A few things you might be wondering",
     "faqSub": "Good journeys begin with clear answers.",
-    "faqDirectQ": "Will I speak with Joy directly?",
-    "faqDirectA": "Joy handles initial enquiries and route planning. For Yunnan private journeys, Kunming Dianguoguo International Travel Agency Co., Ltd. handles subsequent quotations, contracting and on-the-ground arrangements, as agreed in the written proposal and contract.",
+    "faqDirectQ": "Who will help plan my trip?",
+    "faqDirectA": "Joy and our travel specialists work together to plan your trip. Before departure, your dedicated travel specialist works with you one-to-one to confirm your itinerary and travel details. During your trip, your dedicated trip coordinator can help with pickup changes, flight delays and last-minute itinerary adjustments. For private Yunnan trips, Kunming Dianguoguo International Travel Agency Co., Ltd. handles formal quotations, contracts, payments and local operations.",
     "faqOperatorQ": "Who operates the trip and handles payment?",
     "faqItineraryQ": "Do I need a finished itinerary?",
-    "faqItineraryA": "No. Tell Joy roughly when you want to travel, who is coming and what you enjoy. You can start with an existing journey or discuss adjustments to the route, hotels and pace.",
+    "faqItineraryA": "No. Tell us roughly when you want to travel, who is coming and what you enjoy. You can start with an existing journey or discuss adjustments to the route, hotels and pace.",
     "faqWeatherQ": "What if weather or availability changes?",
     "faqWeatherA": "Weather, attraction access and hotel availability can change. Alternatives and any effect on price or schedule are discussed with the operator; your booking terms explain changes and cancellations.",
     "ctaHeading": "Let’s start with your kind of journey.",
     "ctaText": "A few dates, a place you’ve been dreaming about, or simply how you want the trip to feel. Tell me what’s on your mind.",
     "ctaEmail": "Prefer email? Get in touch →",
-    "ctaNote": "Speak directly with Joy Liu. No commitment to book."
+    "ctaNote": "Talk to our travel team. No commitment to book."
   },
   "article": {
     "privateKicker": "TAILOR-MADE YUNNAN",
@@ -1319,7 +1319,7 @@
     "privateHeading": "Your Yunnan journey, designed around you.",
     "privatePlaces": "Dali · Shaxi · Lijiang · Shangri-La",
     "privateDuration": "Flexible 6–12 day itineraries",
-    "privateSummary": "Plan a private Yunnan trip around your dates, interests and pace. Start with a sample route or ask Joy to design an itinerary for your group.",
+    "privateSummary": "Plan a private Yunnan trip around your dates, interests and pace. Start with a sample route or ask our travel team to design an itinerary for your group.",
     "privateCardSubtitle": "Your dates. Your group. Your pace.",
     "privateCta": "Explore Private Yunnan Tours",
     "privatePlanCta": "Get a Suggested Route & Price",
@@ -1331,7 +1331,7 @@
     "updated": "Updated {date}",
     "faqKicker": "COMMON QUESTIONS",
     "faqHeading": "Frequently asked questions",
-    "mobileAsk": "ASK JOY FOR A ROUTE AND PRICE",
+    "mobileAsk": "ASK OUR TRAVEL TEAM FOR A ROUTE AND PRICE",
     "readTime": "{minutes} MIN READ",
     "discoveryTitle": "Continue Exploring China",
     "discoveryIntro": "Practical guides to help you prepare for your first trip to China.",
@@ -1593,18 +1593,18 @@
     }
   },
   "floatingChat": {
-    "bubbleText": "Planning a Yunnan trip? Chat with Joy for a free route suggestion.",
+    "bubbleText": "Planning a Yunnan trip? Chat with our travel team for a free route suggestion.",
     "bubbleClose": "Close",
-    "ariaLabel": "Chat with Joy on WhatsApp",
+    "ariaLabel": "Chat with our travel team on WhatsApp",
     "tooltip": "Personalized advice from our Yunnan-based team.",
-    "badge": "Chat with Joy"
+    "badge": "Chat with our travel team"
   },
   "mobileCta": {
     "whatsappLabel": "Chat on WhatsApp",
     "formLabel": "Get Itinerary",
     "statusLabel": "Yunnan-based travel advice",
-    "whatsappAria": "Chat with Joy on WhatsApp",
-    "formAria": "Send an enquiry to Joy"
+    "whatsappAria": "Chat with our travel team on WhatsApp",
+    "formAria": "Send an enquiry to our travel team"
   },
   "contentUi": {
     "home": "Home",
@@ -1651,10 +1651,10 @@
     "privacy": "How we handle privacy",
     "tripadvisorText": "There is no Tripadvisor average beside these notes. These are real accounts from real journeys.",
     "googleText": "There is no Google rating on this page. Where a profile can be read in full, its link sits here.",
-    "ctaTitle": "Tell Joy who is traveling.",
+    "ctaTitle": "Tell us who is traveling.",
     "ctaText": "A few dates, or simply how you want the trip to feel. You will see a written route before any payment.",
     "ctaAlt": "A musician playing guitar from a moored boat on the shore of Erhai Lake",
-    "whatsapp": "Or write to Joy on WhatsApp",
+    "whatsapp": "Or write to our travel team on WhatsApp",
     "startPlanning": "Start planning my trip",
     "colophon": "Notes and photographs from the journeys we ran. Written by travelers, edited lightly for length.",
     "home": "Home"

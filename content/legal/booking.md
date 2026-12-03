@@ -44,7 +44,7 @@ The cancellation clock is measured in local Yunnan time against the scheduled st
 
 If a documented flight cancellation, sudden serious illness, natural disaster, government restriction or comparable event outside your reasonable control prevents the journey, contact us as soon as possible. We offer **one change of travel dates without an administrative change fee**, subject to guide, vehicle and hotel availability. Any seasonal price difference and any supplier charge that cannot be moved or recovered will be explained before you approve the new dates.
 
-To request a cancellation, refund or date change, reply to your booking email or contact Joy using the same WhatsApp conversation used for planning. We acknowledge the request and, once approved, initiate the refund promptly to the original payment method. Card refunds processed by Stripe usually take **5–10 business days** to appear after initiation; Alipay, WeChat Pay and issuing banks may use different posting times. We provide the refund reference if a payment needs to be traced.
+To request a cancellation, refund or date change, reply to your booking email or contact our travel team using the same WhatsApp conversation used for planning. We acknowledge the request and, once approved, initiate the refund promptly to the original payment method. Card refunds processed by Stripe usually take **5–10 business days** to appear after initiation; Alipay, WeChat Pay and issuing banks may use different posting times. We provide the refund reference if a payment needs to be traced.
 
 ## Booking protection & licensed operator
 

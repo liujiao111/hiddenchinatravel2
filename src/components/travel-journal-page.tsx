@@ -157,7 +157,7 @@ export function TravelJournalPage({ journal }: { journal: TravelJournal }) {
         <div className={styles.ctaShade} />
         <div className={styles.ctaCopy}>
           <h2 id="journal-cta-title">{zh ? "从你喜欢怎样旅行开始。" : "Begin with how you like to travel."}</h2>
-          <p>{zh ? "告诉 Joy 你已经看过怎样的中国，以及接下来想用什么节奏走。路线会从这里开始设计。" : "Tell Joy the China you have already seen, and the pace you want. The route is designed from there."}</p>
+          <p>{zh ? "告诉我们的旅行顾问 你已经看过怎样的中国，以及接下来想用什么节奏走。路线会从这里开始设计。" : "Tell our travel team the China you have already seen, and the pace you want. The route is designed from there."}</p>
           <div className={styles.actions}>
             <EnquireLink className="button button-light" data-cta-location="journal_plan" interest="Private Travel">{zh ? "开始规划我的行程" : "Start Planning My Journey"}</EnquireLink>
             <a className={styles.ghost} href={whatsapp}>{zh ? "通过 WhatsApp 联系" : "WhatsApp Us"}</a>

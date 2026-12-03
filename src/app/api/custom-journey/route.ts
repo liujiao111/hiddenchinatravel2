@@ -171,7 +171,7 @@ export async function POST(request: Request) {
       body: JSON.stringify(body), signal: AbortSignal.timeout(15_000),
     });
     const response = await result.json();
-    if (!result.ok || typeof response.id !== "string") return Response.json({ error: "We could not send your enquiry. Please try again or contact Joy below." }, { status: 502 });
+    if (!result.ok || typeof response.id !== "string") return Response.json({ error: "We could not send your enquiry. Please try again or contact our travel team below." }, { status: 502 });
     if (orderUrl && enquiry.email) {
       const zh = driverOrder.locale === "zh";
       try {
@@ -191,5 +191,5 @@ export async function POST(request: Request) {
     }
     await saveFormRecord(formRecord);
     return Response.json({ success: true, ref: formRecord.ref, orderPath }, { headers: { "Cache-Control": "no-store" } });
-  } catch { return Response.json({ error: "We could not send your enquiry. Your details are still here; please try again or contact Joy below." }, { status: 502 }); }
+  } catch { return Response.json({ error: "We could not send your enquiry. Your details are still here; please try again or contact our travel team below." }, { status: 502 }); }
 }

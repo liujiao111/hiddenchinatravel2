@@ -67,10 +67,10 @@ export async function GET(_request: Request, context: RouteContext<"/driver-orde
   const payable = payment && Date.parse(payment.expiresAt) > Date.now()
     && !paid?.balance && paidFen < quote.totalFen && isDriverCheckoutUrl(payment.url);
   const whatsAppMessage = verificationOnly
-    ? (zh ? `你好 Joy，我已完成 US$1 支付测试，请帮我核对结果。\n订单号：${id}`
-      : `Hi Joy, I've completed the US$1 payment test. Could you help verify it?\nOrder ID: ${id}`)
-    : (zh ? `你好 Joy，我的云南包车订单已付款，请帮我确认司机、车辆和接送安排。\n订单号：${id}`
-      : `Hi Joy, I have paid for my Yunnan private driver order. Please confirm the driver, vehicle and pickup arrangements.\nOrder ID: ${id}`);
+    ? (zh ? `你好，我已完成 US$1 支付测试，请帮我核对结果。\n订单号：${id}`
+      : `Hi Hidden China Travel team, I've completed the US$1 payment test. Could you help verify it?\nOrder ID: ${id}`)
+    : (zh ? `你好，我的云南包车订单已付款，请帮我确认司机、车辆和接送安排。\n订单号：${id}`
+      : `Hi Hidden China Travel team, I have paid for my Yunnan private driver order. Please confirm the driver, vehicle and pickup arrangements.\nOrder ID: ${id}`);
   const whatsAppUrl = buildWhatsAppMessageUrl(whatsAppMessage);
   const emailUrl = `mailto:${siteConfig.enquiryEmail}?subject=${encodeURIComponent(`Driver order ${id} — pickup arrangements`)}&body=${encodeURIComponent(whatsAppMessage)}`;
   const row = (label: string, value: unknown) => value ? `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>` : "";
@@ -137,22 +137,22 @@ export async function GET(_request: Request, context: RouteContext<"/driver-orde
       ${payable && !paymentPending ? `<p><a class="button" href="${escape(payment.url)}" rel="noreferrer">${t("通过 Stripe 支付","Pay with Stripe")} ${escape(money(payment.dueFen))}</a></p>`
         : !paidFen && !paymentPending ? `<p class="subtle">${t("付款链接已不可用，请联系 Hidden China Travel 获取帮助。", "Your payment link is unavailable. Contact Hidden China Travel for assistance.")}</p>` : ""}
     </section>` : ""}
-    ${paidFen>0 ? `<section class="contact-next" aria-label="${t("付款后联系 Joy", "Contact Joy after payment")}">
-      <h2>${verificationOnly ? t("测试付款完成 · 联系 Joy", "Test payment complete · Contact Joy") : dispatch
-        ? t("需要协助？联系 Joy", "Need help? Contact Joy")
-        : t("下一步：联系 Joy 确认接车安排", "Next step: Contact Joy to arrange your driver")}</h2>
+    ${paidFen>0 ? `<section class="contact-next" aria-label="${t("付款后联系旅行顾问", "Contact our travel team after payment")}">
+      <h2>${verificationOnly ? t("测试付款完成 · 联系旅行顾问", "Test payment complete · Contact our travel team") : dispatch
+        ? t("需要协助？联系旅行顾问", "Need help? Contact our travel team")
+        : t("下一步：联系旅行顾问 确认接车安排", "Next step: Contact our travel team to arrange your driver")}</h2>
       <p>${verificationOnly
-        ? t("这是 US$1 支付测试订单，不会安排司机。若需确认测试结果或退款，请通过以下任一方式联系 Joy，并提供订单号。", "This US$1 payment test does not include transport. To discuss verification or a test refund, contact Joy using one of the options below and provide your order ID.")
+        ? t("这是 US$1 支付测试订单，不会安排司机。若需确认测试结果或退款，请通过以下任一方式联系旅行顾问，并提供订单号。", "This US$1 payment test does not include transport. To discuss verification or a test refund, contact our travel team using one of the options below and provide your order ID.")
         : dispatch
-          ? t("如需调整接送安排，请联系 Joy 并提供订单号。", "For changes or questions about your pickup, contact Joy and provide your order ID.")
-          : t("我们已收到付款。请通过 WhatsApp、微信或邮箱联系 Joy，提供下方订单号，以便确认司机、车型、接车时间和集合地点。付款并不代表车辆已派出。", "Your payment is confirmed. Please contact Joy by WhatsApp, WeChat or email, and share the order ID below so we can confirm your driver, vehicle, pickup time and meeting point. Driver assignment is not yet confirmed.")}</p>
+          ? t("如需调整接送安排，请联系旅行顾问 并提供订单号。", "For changes or questions about your pickup, contact our travel team and provide your order ID.")
+          : t("我们已收到付款。请通过 WhatsApp、微信或邮箱联系旅行顾问，提供下方订单号，以便确认司机、车型、接车时间和集合地点。付款并不代表车辆已派出。", "Your payment is confirmed. Please contact our travel team by WhatsApp, WeChat or email, and share the order ID below so we can confirm your driver, vehicle, pickup time and meeting point. Driver assignment is not yet confirmed.")}</p>
       <div class="order-reference"><strong>${t("订单号", "Order ID")}:</strong>
         <code aria-label="${t("长按或选中复制订单号", "Select or long-press to copy order ID")}">${escape(id)}</code>
       </div>
       <p class="contact-hint">${t("联系时请提供上方订单号，方便快速查询。", "Please include this order ID in your message.")}</p>
       <div class="contact-options">
         <div class="contact-option"><strong>WhatsApp</strong>
-          <a class="button" data-driver-contact-channel="whatsapp" href="${escape(whatsAppUrl)}" target="_blank" rel="noopener noreferrer">${t("发送订单号联系 Joy", "Message Joy with order ID")}</a></div>
+          <a class="button" data-driver-contact-channel="whatsapp" href="${escape(whatsAppUrl)}" target="_blank" rel="noopener noreferrer">${t("发送订单号联系旅行顾问", "Message Joy with order ID")}</a></div>
         <div class="contact-option"><strong>${t("微信 WeChat", "WeChat")}</strong>
           <p>${t("微信号", "WeChat ID")}: <code>ll917961898</code> <button type="button" data-driver-contact-channel="wechat" data-copy-wechat="ll917961898">${t("复制微信号", "Copy WeChat ID")}</button></p>
           <p class="contact-hint">${t("扫码添加 Joy，发送订单号", "Scan to add Joy and send the order ID")}</p>
@@ -165,7 +165,7 @@ export async function GET(_request: Request, context: RouteContext<"/driver-orde
       </div>
       <div class="contact-qr">
         <figure data-driver-qr-channel="whatsapp"><figcaption>WhatsApp QR</figcaption>
-          <img src="/api/qr/whatsapp/contact" alt="${t("扫码通过 WhatsApp 联系 Joy", "Scan to contact Joy on WhatsApp")}" width="240" height="240" loading="lazy">
+          <img src="/api/qr/whatsapp/contact" alt="${t("扫码通过 WhatsApp 联系旅行顾问", "Scan to contact our travel team on WhatsApp")}" width="240" height="240" loading="lazy">
           <p class="contact-hint">${t("扫码后请发送订单号", "Please send your order ID after scanning")}</p>
         </figure>
         <figure id="driver-wechat-qr" data-driver-qr-channel="wechat"><figcaption>${t("微信二维码", "WeChat QR")}</figcaption>

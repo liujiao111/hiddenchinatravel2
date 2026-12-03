@@ -13,7 +13,7 @@ function getZhSearchIndex(): SearchItem[] {
     { id: "survival-kit", title: "中国行前锦囊", href: "/survival-kit", description: "签证、支付、上网、地图、交通和景点预约的实用准备指南。", type: "hub", keywords: ["中国旅行准备", "中国生存手册", "签证", "支付宝", "微信支付", "eSIM", "交通"] },
     { id: "visa-checker", title: "中国签证查询工具", href: "/china-visa-checker", description: "根据护照、停留时间和行程路线查询适用的中国入境方案。", type: "page", keywords: ["中国签证", "免签", "过境免签", "签证查询"] },
     { id: "about", title: "认识 Joy 与 Hidden China Travel", href: "/about-us", description: "认识在云南长大的旅行顾问 Joy，了解我们的规划方式与持牌旅行社履约安排。", type: "page", keywords: ["Joy Liu", "关于我们", "云南本地", "旅行社"] },
-    { id: "contact", title: "联系 Hidden China Travel", href: "/contact", description: "直接与 Joy 沟通云南旅行、首次来华准备和私家行程规划。", type: "page", keywords: ["联系我们", "Joy Liu", "WhatsApp", "行程咨询"] },
+    { id: "contact", title: "联系 Hidden China Travel", href: "/contact", description: "与旅行顾问团队沟通云南旅行、首次来华准备和私家行程规划。", type: "page", keywords: ["联系我们", "Joy Liu", "WhatsApp", "行程咨询"] },
     { id: "custom-tour", title: "云南定制旅行", href: "/private-yunnan-tours", description: "围绕你的日期、兴趣和节奏，设计一趟云南私家之旅。", type: "page", keywords: ["云南定制", "私人定制", "私家行程", "路线规划", "云南行程", "私家团", "昆明", "大理", "丽江", "香格里拉", "6 days yunnan private tour"] },
   ];
 
@@ -66,7 +66,7 @@ export function getSearchIndex(locale: AppLocale = "en"): SearchItem[] {
       keywords: [journal.traveler, journal.country, journal.travelStyle, journal.route, "travel journal", "Yunnan", "Stone Forest", "Dali", "Lijiang"],
       image: journal.heroImage,
     })),
-    { id: "contact", title: "Contact Hidden China Travel", href: "/contact", description: "Talk directly with Joy Liu about Yunnan, China travel and trip planning.", type: "page", keywords: ["contact", "Joy Liu", "WhatsApp", "China travel planning"] },
+    { id: "contact", title: "Contact Hidden China Travel", href: "/contact", description: "Talk with our travel team about Yunnan, China travel and trip planning.", type: "page", keywords: ["contact", "Joy Liu", "WhatsApp", "China travel planning"] },
     { id: "yunnan-guide", title: "Yunnan Travel Guide", href: "/china-destinations/yunnan", description: "Plan a first Yunnan journey through Kunming, Dali, Shaxi and Lijiang.", type: "hub", keywords: ["Yunnan travel guide", "Yunnan itinerary", "Kunming", "Dali", "Shaxi", "Lijiang"] },
     { id: "custom-tour", title: "Tailor-Made Yunnan", href: "/private-yunnan-tours", description: "Private Journey Designed Around You", type: "page", keywords: ["Tailor-Made Yunnan", "custom Yunnan", "private itinerary", "6 days yunnan private tour", "6 days", "private tour", "Yunnan itinerary"] },
   ];

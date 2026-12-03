@@ -84,7 +84,7 @@ bookingNotes:
   - title: "Private route, no compulsory shopping"
     detail: "The local partner describes this as a pure sightseeing small-group journey with no compulsory shopping. Its brochure states a double tour-fee compensation policy if shopping is imposed; check the final contract for the exact terms."
   - title: "Mountain altitude and personal health"
-    detail: "Yunnan is a mountain plateau. Lijiang is about 2,400 meters (7,900 feet), and Jade Dragon Snow Mountain is higher still. The partner advises travelers with serious heart, blood-pressure or breathing conditions against the mountain visit and asks guests aged 70 or above to travel with family and provide a health certificate. Tell Joy about any concerns before booking and consult your clinician about high-elevation travel."
+    detail: "Yunnan is a mountain plateau. Lijiang is about 2,400 meters (7,900 feet), and Jade Dragon Snow Mountain is higher still. The partner advises travelers with serious heart, blood-pressure or breathing conditions against the mountain visit and asks guests aged 70 or above to travel with family and provide a health certificate. Tell our travel team about any concerns before booking and consult your clinician about high-elevation travel."
   - title: "Sun, clothing and walking"
     detail: "The elevation makes the ultraviolet light strong in every season. Bring a hat, sunglasses and sunscreen. Temperatures can swing sharply, sometimes through several seasons in a single day, and mornings and evenings stay cool even in summer. Dress in layers, with a warm layer for the mountain. Lijiang Old Town's stone paths can be slippery, so comfortable flat shoes are useful; keep valuables close in busy areas."
   - title: "Local custom"
@@ -103,7 +103,7 @@ faqs:
   - question: "How many nights are included?"
     answer: "Five nights are included in this six-day journey: two in Dali, one in Lijiang and two by Lugu Lake."
   - question: "What language does the guide speak?"
-    answer: "A local guide is included throughout. Choose Chinese or English according to your group's language preference. Contact Joy to discuss any other language before booking."
+    answer: "A local guide is included throughout. Choose Chinese or English according to your group's language preference. Contact our travel team to discuss any other language before booking."
   - question: "Which hotels are included?"
     answer: "The itinerary names 大理五彩云酒店 for two nights, 丽江国际酒店 for one night and 女儿国酒店 by Lugu Lake for two nights, described by the partner as five-diamond-class stays. Example photographs for Dali and Lijiang are in the shared hotels section on this page. The PDF does not specify twin, double or other room types; your chosen room arrangement will be written into the booking proposal."
   - question: "Is Day 4 too long?"
@@ -113,7 +113,7 @@ faqs:
   - question: "Are there shopping stops?"
     answer: "The proposed route has no mandatory shopping stops. Any optional purchases remain your choice."
   - question: "Can you arrange a Muslim-friendly journey?"
-    answer: "Yes. It is a standard feature on every private journey, not a special package. Tell Joy at enquiry. Hotel breakfast is generally included and you can choose suitable items or skip it. Lunch and dinner are not in this quote, so the driver-guide helps you find a halal restaurant or takeaway along the day’s route. Prayer-time reminders and a quiet place or mosque can be arranged when the route allows. We do not claim certified-halal hotel kitchens."
+    answer: "Yes. It is a standard feature on every private journey, not a special package. Tell our travel team at enquiry. Hotel breakfast is generally included and you can choose suitable items or skip it. Lunch and dinner are not in this quote, so the driver-guide helps you find a halal restaurant or takeaway along the day’s route. Prayer-time reminders and a quiet place or mosque can be arranged when the route allows. We do not claim certified-halal hotel kitchens."
   - question: "Who provides the contract and operates the trip?"
     answer: "Kunming Dianguoguo International Travel Agency Co., Ltd. (昆明滇果果国际旅行社有限公司) is the licensed local operator. It confirms the services, handles the contract and operates the trip. Its travel agency permit number is L-YN-101848. The written proposal sets out the exact arrangements."
 ---
@@ -130,4 +130,4 @@ This route suits travelers who want a private vehicle, a mix of well-known scene
 
 ## Private travel, local support
 
-Joy helps you shape the route around your arrival, interests and pace. Five nights in the named hotels and a local Chinese- or English-speaking guide are included. The local partner confirms your room arrangement, vehicle and tickets in writing before any booking decision. The written proposal and contract define the services you purchase.
+Joy and our travel specialists help you shape the route around your arrival, interests and pace. Five nights in the named hotels and a local Chinese- or English-speaking guide are included. The local partner confirms your room arrangement, vehicle and tickets in writing before any booking decision. The written proposal and contract define the services you purchase.

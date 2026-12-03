@@ -105,7 +105,7 @@ export function enquirySubject(enquiry: Enquiry) {
 
 export function enquiryMessage(enquiry: Enquiry) {
   return [
-    "Hi Joy, I'd like to talk about my Yunnan trip.",
+    "Hi Hidden China Travel team, I'd like to talk about my Yunnan trip.",
     "",
     `Name: ${enquiry.name}`,
     `Email: ${enquiry.email}`,

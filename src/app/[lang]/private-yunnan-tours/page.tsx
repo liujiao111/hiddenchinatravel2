@@ -57,7 +57,7 @@ const chineseCopy: Record<string,string> = {
   "What is normally included in the quotation?": "报价通常包含哪些服务？",
   "The sample 6-day tour includes private transport, one driver-guide throughout, premium hotels with breakfast, second-class high-speed rail and listed attraction tickets. Lunches and dinners, international flights, travel insurance and personal expenses are not included. Your written quote specifies all services for your chosen route.": "6天参考行程包含私人用车、全程司机兼向导、含早的优选酒店、高铁二等座和行程内所列景点门票；不含午晚餐、国际机票、旅行保险和个人消费。你的正式书面报价会列明实际包含的服务。",
   "What happens if the weather or train times change?": "天气变化或火车时刻调整怎么办？",
-  "Joy and the local team coordinate changes to the agreed itinerary, including revised pickups or alternate visits where practical. Weather-sensitive sites and train tickets depend on availability. Proposed changes, charges and any refunds are discussed before confirmation.": "Joy 与当地团队会协调已确认行程的必要调整，例如接送时间变更或可行的替代景点。受天气影响的景点与车票均以实际供应情况为准，相关费用调整或退款会事先沟通确认。",
+  "Your dedicated trip coordinator works with the local team to coordinate changes to the agreed itinerary, including revised pickups or alternate visits where practical. Weather-sensitive sites and train tickets depend on availability. Proposed changes, charges and any refunds are discussed before confirmation.": "你的专属行程管家会与当地团队协调已确认行程的必要调整，例如接送时间变更或可行的替代景点。受天气影响的景点与车票均以实际供应情况为准，相关费用调整或退款会事先沟通确认。",
   "Do I need confirmed dates before enquiring?": "咨询前一定要确定出行日期吗？",
   "No. Your group size and approximate trip length are enough to get started.": "不用。先告诉我们大致出行天数和人数，就可以开始讨论路线。",
   "How does booking and payment work?": "如何预订和付款？",
@@ -102,7 +102,7 @@ const chineseCopy: Record<string,string> = {
   "NEED MORE TIME IN YUNNAN?": "想在云南多待几天？",
   "Planning a 10–12 Day Journey?": "准备安排10–12天云南行程？",
   "Explore Kunming, Dali, Shaxi, Lijiang and Shangri-La at a more comfortable pace, with extra time for local culture, photography, food or hiking.": "以更从容的节奏串联昆明、大理、沙溪、丽江和香格里拉，也为当地文化、摄影、美食或徒步留出更多时间。",
-  "Share your trip length, group size and interests. Joy will suggest a suitable route and initial price range.": "告诉我们行程天数、人数和兴趣，Joy 会给出合适的路线与初步报价区间。",
+  "Share your trip length, group size and interests. Our travel team will suggest a suitable route and initial price range.": "告诉我们行程天数、人数和兴趣，我们的旅行顾问会给出合适的路线与初步报价区间。",
   "Design My Longer Yunnan Journey →": "定制我的云南长线行程 →",
   "THE 6-DAY REFERENCE JOURNEY": "6天参考行程",
   "What’s Included — and What’s Not": "费用包含与不包含",
@@ -136,7 +136,7 @@ const chineseCopy: Record<string,string> = {
   "Yunnan-rooted route planning": "来自云南的本地路线规划",
   "Route advice informed by local knowledge of seasons, travel times and the real pace between stops": "综合季节、车程和实际游览节奏提供本地路线建议",
   "Planning backed by local operations": "本地团队协调执行",
-  "Joy helps with the initial route; our licensed Yunnan operator’s team coordinates booking and delivery": "Joy 协助前期路线沟通，昆明滇果果国际旅行社有限公司的持证团队负责预订与履约安排",
+  "Joy and our travel specialists plan your route together; our licensed Yunnan operator’s team coordinates booking and delivery": "Joy 与专业旅行顾问共同协助前期路线沟通，昆明滇果果国际旅行社有限公司的持证团队负责预订与履约安排",
   "Licensed tour operator": "持证旅行社",
   "Travel contract and payment with Kunming Dianguoguo International Travel Agency Co., Ltd.": "由昆明滇果果国际旅行社有限公司签约及收款",
   "Permit L-YN-101848": "旅行社许可证 L-YN-101848",
@@ -149,7 +149,7 @@ const chineseCopy: Record<string,string> = {
   "Share the basics": "告诉我们你的需求",
   "Tell us your trip length, group size and places or experiences that interest you. Dates can follow later.": "留下大致天数、人数，以及想去的地方或想体验的活动；具体日期可以稍后补充。",
   "Receive a route and price": "收到路线与初步报价",
-  "Joy suggests a realistic route and an initial price range based on your trip length, group size and interests.": "Joy 会结合天数、人数及兴趣，提供合理的参考路线和初步价格范围。",
+  "Our travel team suggests a realistic route and an initial price range based on your trip length, group size and interests.": "我们的旅行顾问会结合天数、人数及兴趣，提供合理的参考路线和初步价格范围。",
   "Adjust before booking": "预订前调整",
   "Review changes to hotels, pace and experiences before booking; any change to included services or price is confirmed in writing.": "在预订前调整酒店、节奏与体验项目，服务内容和报价变化均会书面确认。",
   "There is no payment or booking commitment when requesting an initial proposal.": "索取初步方案不需要付款，也没有预订义务。",
@@ -160,7 +160,7 @@ const chineseCopy: Record<string,string> = {
   "Yunnan-based operations team": "云南本地接待团队",
   "Chinese- or English-speaking service · Licensed local delivery": "中文或英文服务 · 持证旅行社履约",
   "Prefer WhatsApp?": "想用 WhatsApp 沟通？",
-  "Chat with Joy →": "与 Joy 聊聊 →",
+  "Chat with our travel team →": "与旅行顾问聊聊 →",
   "CLEAR TERMS, NO SURPRISES": "条款清楚 · 预订安心",
   "Clear Booking and Payment": "预订与付款说明",
   "Review your proposal": "确认书面方案",
@@ -191,7 +191,7 @@ const faqs = [
   [L("Can I customize the 6-day or 8-day route?"), L("Yes. Add or remove destinations, adjust the pace, select hotels and choose experiences. We will explain what fits comfortably within your available days.")],
   [L("Is the journey completely private?"), L("Yes. Travel with your own partner, family or friends, without shared groups or mandatory shopping stops. Choose Chinese- or English-speaking service at no extra guide-language charge, with one dedicated driver-guide for the full journey. Your assigned guide and vehicle are confirmed before departure.")],
   [L("What is normally included in the quotation?"), L("The sample 6-day tour includes private transport, one driver-guide throughout, premium hotels with breakfast, second-class high-speed rail and listed attraction tickets. Lunches and dinners, international flights, travel insurance and personal expenses are not included. Your written quote specifies all services for your chosen route.")],
-  [L("What happens if the weather or train times change?"), L("Joy and the local team coordinate changes to the agreed itinerary, including revised pickups or alternate visits where practical. Weather-sensitive sites and train tickets depend on availability. Proposed changes, charges and any refunds are discussed before confirmation.")],
+  [L("What happens if the weather or train times change?"), L("Your dedicated trip coordinator works with the local team to coordinate changes to the agreed itinerary, including revised pickups or alternate visits where practical. Weather-sensitive sites and train tickets depend on availability. Proposed changes, charges and any refunds are discussed before confirmation.")],
   [L("Do I need confirmed dates before enquiring?"), L("No. Your group size and approximate trip length are enough to get started.")],
   [L("How does booking and payment work?"), L("Review the written itinerary and quotation first, then sign the licensed agency's travel contract. Pay a 20% deposit, fully refundable when cancelled more than 7 full days before departure; the balance is normally due after you arrive in Kunming and meet your guide.")],
 ];
@@ -244,7 +244,7 @@ const cta = L("Get a Suggested Route & Price");
           <p className="kicker">{L("NEED MORE TIME IN YUNNAN?")}</p>
           <h3>{L("Planning a 10–12 Day Journey?")}</h3>
           <p>{L("Explore Kunming, Dali, Shaxi, Lijiang and Shangri-La at a more comfortable pace, with extra time for local culture, photography, food or hiking.")}</p>
-          <p>{L("Share your trip length, group size and interests. Joy will suggest a suitable route and initial price range.")}</p>
+          <p>{L("Share your trip length, group size and interests. Our travel team will suggest a suitable route and initial price range.")}</p>
         </div>
         <div className="preview-longer-action">
           <a className="button button-light" href="#plan" data-cta-location="preview_longer_journey">{L("Design My Longer Yunnan Journey →")}</a>
@@ -298,19 +298,19 @@ const cta = L("Get a Suggested Route & Price");
     
     <span id="local-team" /><JourneyFactCards id="why-travel" title={L("Local Planning. Licensed Delivery.")} cards={[
       { icon:"person", title:L("Yunnan-rooted route planning"), lines:[L("Route advice informed by local knowledge of seasons, travel times and the real pace between stops")] },
-      { icon:"party", title:L("Planning backed by local operations"), lines:[L("Joy helps with the initial route; our licensed Yunnan operator’s team coordinates booking and delivery")] },
+      { icon:"party", title:L("Planning backed by local operations"), lines:[L("Joy and our travel specialists plan your route together; our licensed Yunnan operator’s team coordinates booking and delivery")] },
       { icon:"licence", title:L("Licensed tour operator"), lines:[L("Travel contract and payment with Kunming Dianguoguo International Travel Agency Co., Ltd."),L("Permit L-YN-101848")] },
       { icon:"note", title:L("Confirmed before departure"), lines:[L("Named hotels, guide-language choice and vehicle class agreed in writing"),L("Local operations team coordinates pickups and logistics")] },
     ]} action={{href:"/licensed-operator",label:L("Check our licensed operator")}} />
     <section className="section preview-process journey-support-flow" id="process"><div className="shell journey-section-layout"><header className="preview-heading"><p className="kicker">{L("THREE SIMPLE STEPS")}</p><h2>{L("How planning works")}</h2></header><div className="journey-support-grid">
       <article><span>01</span><h3>{L("Share the basics")}</h3><p>{L("Tell us your trip length, group size and places or experiences that interest you. Dates can follow later.")}</p></article>
-      <article><span>02</span><h3>{L("Receive a route and price")}</h3><p>{L("Joy suggests a realistic route and an initial price range based on your trip length, group size and interests.")}</p></article>
+      <article><span>02</span><h3>{L("Receive a route and price")}</h3><p>{L("Our travel team suggests a realistic route and an initial price range based on your trip length, group size and interests.")}</p></article>
       <article><span>03</span><h3>{L("Adjust before booking")}</h3><p>{L("Review changes to hotels, pace and experiences before booking; any change to included services or price is confirmed in writing.")}</p></article>
     </div><p className="preview-centered">{L("There is no payment or booking commitment when requesting an initial proposal.")}</p></div></section>
     <Testimonials firstReview="melissa-planning" />
     <RelatedTravelerStories locale={lang} context={{ services: ["trip-planning"] }} focus="planning" limit={1} />
     <section className="section preview-plan" id="plan"><span id="ask-joy" /><div className="shell preview-plan-grid">
-      <div className="preview-plan-joy"><div className="preview-joy-photo"><Image src="/brand/founder/portrait.webp" alt={L("Joy, founder of Hidden China Travel")} fill sizes="(max-width:700px) 100vw, 42vw" /></div><p className="kicker">{L("LOCAL PLANNING, LICENSED DELIVERY")}</p><h2>{L("Get a Suggested Yunnan Route & Price")}</h2><p>{L("You do not need a finished itinerary. Share your approximate number of days and group size, and we will suggest a realistic starting route and price range based on your interests, with bookings and on-the-ground arrangements coordinated by our licensed local team.")}</p><p><strong>{L("Yunnan-based operations team")}</strong> · Chinese- or English-speaking service · Licensed local delivery</p><p className="preview-quiet">{L("Prefer WhatsApp?")} <Link href={whatsapp} data-cta-location="preview_form_whatsapp">{L("Chat with Joy →")}</Link></p></div>
+      <div className="preview-plan-joy"><div className="preview-joy-photo"><Image src="/brand/founder/portrait.webp" alt={L("Joy, founder of Hidden China Travel")} fill sizes="(max-width:700px) 100vw, 42vw" /></div><p className="kicker">{L("LOCAL PLANNING, LICENSED DELIVERY")}</p><h2>{L("Get a Suggested Yunnan Route & Price")}</h2><p>{L("You do not need a finished itinerary. Share your approximate number of days and group size, and we will suggest a realistic starting route and price range based on your interests, with bookings and on-the-ground arrangements coordinated by our licensed local team.")}</p><p><strong>{L("Yunnan-based operations team")}</strong> · Chinese- or English-speaking service · Licensed local delivery</p><p className="preview-quiet">{L("Prefer WhatsApp?")} <Link href={whatsapp} data-cta-location="preview_form_whatsapp">{L("Chat with our travel team →")}</Link></p></div>
       <PreviewEnquiryForm locale={lang} />
     </div></section>
     <section className="section preview-payment journey-support-flow" id="booking-terms"><div className="shell journey-section-layout">

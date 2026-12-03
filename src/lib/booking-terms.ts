@@ -2,7 +2,7 @@ import { licensedOperator } from "@/lib/journey-trust";
 
 export const brandIdentity = {
   short: "Hidden China Travel is an independent China travel brand founded by Joy Liu and the official international-facing brand for our licensed partner’s Yunnan inbound journeys.",
-  consultant: `Joy handles initial enquiries and route planning. For Yunnan private journeys, ${licensedOperator.nameEn} handles subsequent quotations, contracting and on-the-ground arrangements, as agreed in the written proposal and contract.`,
+  consultant: `Joy and our travel specialists handle initial enquiries and route planning. For Yunnan private journeys, ${licensedOperator.nameEn} handles subsequent quotations, contracting and on-the-ground arrangements, as agreed in the written proposal and contract.`,
   footer: `Yunnan tour operator: ${licensedOperator.nameEn} · Permit ${licensedOperator.permitNumber} · ${licensedOperator.unifiedSocialCreditCode}`,
   address: `Yunnan operator’s office: ${licensedOperator.addressEn} · ${licensedOperator.addressZh}`,
   registryHref: licensedOperator.creditRegistryUrl,
@@ -47,7 +47,7 @@ export const operatorFaq = {
 
 export const bookingSteps = [
   ["01", "Share your plans", "Send your dates, group size and what you would like the journey to feel like."],
-  ["02", "Review the written proposal", "Joy helps shape the route. The licensed Yunnan operator confirms the written itinerary, inclusions and quotation for you to review before booking."],
+  ["02", "Review the written proposal", "Joy and our travel specialists shape the route together. The licensed Yunnan operator confirms the written itinerary, inclusions and quotation for you to review before booking."],
   ["03", "Confirm and pay the deposit", "Sign the travel contract with the licensed agency and pay a 20% deposit. It is fully refundable when cancelled more than 7 full days before departure."],
   ["04", "Travel, then settle the balance", "The remaining 80% is normally due after you arrive in Kunming and meet your guide; any earlier due date is disclosed before booking."],
 ] as const;

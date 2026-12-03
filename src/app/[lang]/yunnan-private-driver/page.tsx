@@ -111,7 +111,7 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
       eyebrow={T("PRIVATE CAR & DRIVER SERVICE", "云南私人交通服务")}
       image="/assets/destinations/yunnan/lijiang-shangri-la/private-transfer-mpv-exterior.webp"
       imageAlt={T("Private transfer MPV for a road trip in Yunnan", "云南私人包车接送商务车实景")}
-      description={T("Hire your own driver for multi-day journeys and full-day sightseeing around Kunming, Dali, Lijiang and Shangri-La. Intercity and arrival transfers are also available. Review USD vehicle prices and route options, with English-language coordination from Joy.", "从昆明、大理、丽江到香格里拉，安排5座或7座多日自由行包车、一日观光用车，也提供跨城及机场车站接送。查看美元报价，Joy 协助英文沟通与接送安排。")}
+      description={T("Hire your own driver for multi-day journeys and full-day sightseeing around Kunming, Dali, Lijiang and Shangri-La. Intercity and arrival transfers are also available. Review USD vehicle prices and route options, with English-language coordination from Joy.", "从昆明、大理、丽江到香格里拉，安排5座或7座多日自由行包车、一日观光用车，也提供跨城及机场车站接送。查看美元报价，Joy 与专业旅行顾问共同协助英文沟通与接送安排。")}
       primary={{ href: "#multi-day-private-driver", label: T("Explore Multi-Day Drivers", "查看多日包车") }}
       secondary={{ href: "#private-car-by-day", label: T("Explore Full-Day Car Hire", "查看一日包车") }}
       note={T("Standard services can be paid online; vehicle allocation is confirmed after payment. Complex routes are quoted first.", "标准服务可在线付款，付款后确认派车；复杂路线先提供报价。")}
@@ -260,7 +260,7 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
           [T("Share your date","提交日期"),T("Tell us pickup, drop-off, passengers and luggage.","提供接送点、人数和行李情况。")],
           [T("Review USD price","核对美元价格"),T("Review the displayed standard-route total, or request a written quote for custom routes.","核对标准产品显示的美元价格；定制路线先获得书面报价。")],
           [T("Pay securely online","安全在线付款"),T("Pay the full amount or 20% multi-day deposit securely via Stripe.","通过 Stripe 安全支付全款，或多日包车20%定金。")],
-          [T("Connect & confirm pickup","联系确认接送"),T("After payment, Joy will contact you. You can also message us on WhatsApp or WeChat with your order number. We’ll confirm your driver and pickup details.","付款后 Joy 会联系你；你也可以主动加 WhatsApp 或微信并提供订单号，我们将确认司机与接送安排。")]
+          [T("Connect & confirm pickup","联系确认接送"),T("After payment, Our travel team will contact you. You can also message us on WhatsApp or WeChat with your order number. We’ll confirm your driver and pickup details.","付款后 我们的旅行顾问会联系你；你也可以主动加 WhatsApp 或微信并提供订单号，我们将确认司机与接送安排。")]
         ].map(([h,p],i)=><article key={h}><span>{String(i+1).padStart(2,"0")}</span><h3>{h}</h3><p>{p}</p></article>)}</div>
         <p className="driver-detail-note driver-flow-note">{T("Custom enquiries are free. For priced standard routes, Stripe collects the listed full amount or the 20% multi-day deposit before vehicle allocation; if we cannot provide the service, your payment is refunded.","定制路线询价免费。标准路线选择后，Stripe 收取显示的全款或多日包车20%定金，随后确认车源；如无法提供服务将退款。")}</p>
       </div>

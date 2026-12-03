@@ -147,7 +147,7 @@ export function RealJourneyEvidence({ locale = "en" }: { locale?: "en" | "zh" })
     <div className="journey-final-cta real-evidence-cta">
       <div className="shell">
         <h2>{zh ? "想看看你的专属云南行程可以怎么安排？" : "Want to see what your own Yunnan journey could look like?"}</h2>
-        <span>{zh ? "告诉 Joy 你的出行人数和兴趣，我们会提供适合你的私人路线与初步报价。" : "Tell Joy a little about your group and interests to receive a suggested private route and price range."}</span>
+        <span>{zh ? "告诉我们的旅行顾问 你的出行人数和兴趣，我们会提供适合你的私人路线与初步报价。" : "Tell our travel team a little about your group and interests to receive a suggested private route and price range."}</span>
         <a className="button button-light" href="#plan" data-cta-location="preview_evidence_cta">{zh ? "获取定制路线与报价" : "Get My Route & Price"}</a>
       </div>
     </div>

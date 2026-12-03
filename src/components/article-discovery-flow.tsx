@@ -31,7 +31,7 @@ export async function ArticleDiscoveryFlow({
   lang: AppLocale;
 }) {
   const t = await getTranslations({ locale: lang, namespace: "article" });
-  const whatsapp = buildWhatsAppMessageUrl(`Hi Joy, I was reading "${sourceTitle}" and would like some help planning my first trip to China.`);
+  const whatsapp = buildWhatsAppMessageUrl(`Hi Hidden China Travel team, I was reading "${sourceTitle}" and would like some help planning my first trip to China.`);
   const journeyFeatures = [t("journeyPrivate"), t("journeyNoShopping"), t("journeyLocal"), t("journeyFlexible")];
   // Chinese text has no word breaks — count CJK characters as one "word" each.
   const readTime = (body: string) => {

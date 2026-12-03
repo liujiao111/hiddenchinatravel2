@@ -22,7 +22,7 @@ export async function createDirectDriverCheckout(input: {
   const config = getDriverCheckoutConfigStatus();
   if (!config.ready) {
     console.error("[driver-checkout] Checkout environment validation failed", config);
-    throw new Error("Online payment is not configured for this environment. Please contact Joy to arrange payment.");
+    throw new Error("Online payment is not configured for this environment. Please contact our travel team to arrange payment.");
   }
   // Never create a fresh order record and then immediately overwrite it.
   // A fresh checkout is created first but the URL stays private until its quote

@@ -133,7 +133,7 @@ const editorial: Record<string, StoryEditorial> = {
 export const travelerStoryReasons = [
   {
     title: "One person holds the plan",
-    text: "Daniel and Sarah had already traveled with Joy once. Claire and Thomas could reach the team before the journey and during it. Faisal and Aisha describe the planning as patient. You speak with Joy Liu from the first note through the days on the road.",
+    text: "Daniel and Sarah had already traveled with Joy once. Claire and Thomas could reach the team before the journey and during it. Faisal and Aisha describe the planning as patient. Your dedicated travel specialist helps before departure, and your dedicated trip coordinator supports you during the journey.",
   },
   {
     title: "The driver-guide is part of the day",

@@ -96,7 +96,7 @@ export const travelerStoryEditorialZh: Record<string, StoryEditorial> = {
 export const travelerStoryReasonsZh = [
   {
     title: "同一个人，始终打理你的行程",
-    text: "Daniel 和 Sarah 已经跟 Joy 走过一次；Claire 和 Thomas 在出发前和旅途中都能顺利联系团队；Faisal 和 Aisha 则感受到了规划时的耐心。从第一条留言到旅途中的日子，你都直接与 Joy Liu 沟通。",
+    text: "Daniel 和 Sarah 已经跟 Joy 走过一次；Claire 和 Thomas 在出发前和旅途中都能顺利联系团队；Faisal 和 Aisha 则感受到了规划时的耐心。出发前有专属旅行顾问跟进，旅途中有专属行程管家协助。",
   },
   {
     title: "司机兼向导，也是一天的重要部分",

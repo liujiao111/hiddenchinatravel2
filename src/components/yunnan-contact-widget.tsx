@@ -146,7 +146,7 @@ export function YunnanContactWidget() {
         <span className={styles.kicker}>HIDDEN CHINA TRAVEL</span>
         <button type="button" className={styles.close} onClick={close} aria-label={zh ? "关闭咨询面板" : "Close contact panel"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         <h2>{zh ? "规划你的云南之旅" : "Plan your Yunnan trip"}</h2>
-        <p>{zh ? "联系 Joy，获取私人行程建议与报价。" : "Contact Joy for a private itinerary and quote."}</p>
+        <p>{zh ? "联系旅行顾问，获取私人行程建议与报价。" : "Contact our travel team for a private itinerary and quote."}</p>
       </header>
       <div className={styles.advisor}>
         <span className={styles.advisorPortrait}><Image src="/brand/founder/avatar-joy.webp" alt="Joy Liu" width={56} height={64} unoptimized /></span>
@@ -167,7 +167,7 @@ export function YunnanContactWidget() {
               : <Image src="/assets/contact/joy-wechat-qr.jpeg" alt={zh ? "扫码添加 Joy 的微信" : "Scan to add Joy on WeChat"} width={888} height={1137} unoptimized />}
           </div>
           <div className={styles.channelNotes}>
-            <strong>{item === "whatsapp" ? (zh ? "扫码联系 Joy" : "Scan to contact Joy") : (zh ? "添加 Joy 的微信" : "Add Joy on WeChat")}</strong>
+            <strong>{item === "whatsapp" ? (zh ? "扫码联系旅行顾问" : "Scan to contact our travel team") : (zh ? "添加 Joy 的微信" : "Add Joy on WeChat")}</strong>
             {item === "whatsapp" ? <><p className={styles.desktopHelp}>{zh ? <>用手机相机扫一扫，<br/>在 WhatsApp 上沟通。</> : "Scan with your phone camera to chat on WhatsApp."}</p><p className={styles.mobileHelp}>{zh ? <>用手机浏览？<br/>点击下方直接聊天。</> : "On your phone? Tap below to start chatting."}</p></> : <><p className={styles.desktopHelp}>{zh ? <>打开微信扫一扫，<br/>发送好友申请。</> : "Scan in WeChat and send a friend request."}</p><p className={styles.mobileHelp}>{zh ? <>保存二维码后，<br/>在微信相册中识别。</> : "Save the QR code, then open it in the WeChat scanner."}</p></>}
             <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : "/assets/contact/joy-wechat-qr.jpeg"} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
           </div>
@@ -180,7 +180,7 @@ export function YunnanContactWidget() {
       <footer className={styles.footer}><p>{zh ? "免费初步咨询，无需立即预订。" : "A free initial conversation, with no obligation to book."}</p><span>{zh ? "大理 · 沙溪 · 丽江 · 香格里拉 · 泸沽湖" : "Dali · Shaxi · Lijiang · Shangri-La · Lugu Lake"}</span></footer>
     </section>}
     <div ref={actionRef} className={styles.action} style={!open && suppressed ? { visibility: "hidden", pointerEvents: "none" } : undefined}>
-      <button type="button" className={styles.launch} title={open ? undefined : zh ? "联系 Joy" : "Contact Joy"} aria-label={open ? (zh ? "收起联系方式" : "Close contact options") : (zh ? "联系 Joy：WhatsApp 或微信" : "Contact Joy: WhatsApp or WeChat")} aria-expanded={open} onClick={() => open ? close() : show()}><ChatIcon /></button>
+      <button type="button" className={styles.launch} title={open ? undefined : zh ? "联系旅行顾问" : "Contact our travel team"} aria-label={open ? (zh ? "收起联系方式" : "Close contact options") : (zh ? "联系旅行顾问：WhatsApp 或微信" : "Contact our travel team: WhatsApp or WeChat")} aria-expanded={open} onClick={() => open ? close() : show()}><ChatIcon /></button>
     </div>
     {backToTop && !open && <button className={`wa-back-to-top ${styles.backToTop}`} type="button" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })} aria-label={zh ? "返回顶部" : "Back to top"}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>}
   </div>;

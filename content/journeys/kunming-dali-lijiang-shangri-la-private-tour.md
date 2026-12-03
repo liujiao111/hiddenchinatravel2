@@ -199,13 +199,13 @@ faqs:
   - question: "How are lunch and dinner arranged?"
     answer: "Apart from the meals listed as included, other main meals are your own choice. The driver-guide can suggest local restaurants."
   - question: "Can you arrange a Muslim-friendly journey?"
-    answer: "Yes. It is a standard feature on every private journey, not a special package. Tell Joy at enquiry. Hotel breakfast is generally included and you can choose suitable items or skip it. For lunches and dinners, the driver-guide helps you find a restaurant or takeaway. Prayer-time reminders and a quiet place or mosque can be arranged when the route allows. We do not claim certified-halal hotel kitchens."
+    answer: "Yes. It is a standard feature on every private journey, not a special package. Tell our travel team at enquiry. Hotel breakfast is generally included and you can choose suitable items or skip it. For lunches and dinners, the driver-guide helps you find a restaurant or takeaway. Prayer-time reminders and a quiet place or mosque can be arranged when the route allows. We do not claim certified-halal hotel kitchens."
   - question: "When are the hotels and trains confirmed?"
     answer: "Hotel names, room types, train times and the final services are listed in the formal quotation and booking confirmation. Example photographs by city are in the hotels section on this page."
   - question: "What language is the service in?"
     answer: "Chinese- and English-speaking driver-guide service is included. One dedicated driver-guide serves your group throughout; choose Chinese- or English-speaking service at the same price. Other languages need to be confirmed in advance."
   - question: "Who provides the contract and operates the trip?"
-    answer: "Hidden China Travel is a travel-planning brand founded by Joy Liu. Joy handles initial enquiries and route planning. For Yunnan private journeys, Kunming Dianguoguo International Travel Agency Co., Ltd. (昆明滇果果国际旅行社有限公司) handles subsequent quotations, contracting and on-the-ground arrangements. Confirmed services follow the written proposal and contract."
+    answer: "Hidden China Travel is a travel-planning brand founded by Joy Liu. Joy and our travel specialists handle initial enquiries and route planning. For Yunnan private journeys, Kunming Dianguoguo International Travel Agency Co., Ltd. (昆明滇果果国际旅行社有限公司) handles subsequent quotations, contracting and on-the-ground arrangements. Confirmed services follow the written proposal and contract."
 ---
 
 ## Why this journey

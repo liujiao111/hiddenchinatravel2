@@ -84,7 +84,7 @@
       "Practical preparation": "行前实用准备",
       "Responsible local travel": "负责任的本地旅行",
       "Start a conversation": "开始沟通",
-      "Request a route check": "让 Joy 看看路线",
+      "Request a route check": "让我们的旅行顾问 看看路线",
       "Get the Dali local guide": "找大理本地向导",
       "WhatsApp support": "WhatsApp 联系"
     },
@@ -105,7 +105,7 @@
       "survivalText": "签证、付款、上网、地图、交通——出发前需要知道的事都在这里。",
       "openSurvival": "打开生存手册",
       "notSure": "还没想好从哪里开始？",
-      "notSureText": "告诉 Joy 你的日期和人数，看过书面路线再决定是否付款。",
+      "notSureText": "告诉我们的旅行顾问 你的日期和人数，看过书面路线再决定是否付款。",
       "startPlanning": "开始规划我的行程"
     }
   },
@@ -186,7 +186,7 @@
     "bookingService": "预订、付款与退款政策",
     "contact": "联系我们",
     "ctaText": "需要云南旅行方面的帮助？",
-    "ctaLink": "在 WhatsApp 上联系 Joy",
+    "ctaLink": "在 WhatsApp 上联系旅行顾问",
     "copyright": "© 2026 Hidden China Travel",
     "privacy": "隐私政策",
     "terms": "使用条款",
@@ -243,7 +243,7 @@
     "replyTime": "通常 15 分钟内回复。",
     "howKicker": "合作流程",
     "howHeading": "规划云南之旅，其实很简单",
-    "howIntro": "不需要完整的行程计划。告诉 Joy 大致的出行月份、人数和兴趣，他会帮你把旅行想法变成一条舒适、可行的路线。",
+    "howIntro": "不需要完整的行程计划。告诉我们的旅行顾问 大致的出行月份、人数和兴趣，我们会帮你把旅行想法变成一条舒适、可行的路线。",
     "howItWorks": [
       [
         "01",
@@ -253,7 +253,7 @@
       [
         "02",
         "收到路线建议",
-        "Joy 会结合路程耗时、季节条件和你喜欢的节奏，给出实用的路线方案。"
+        "我们的旅行顾问会结合路程耗时、季节条件和你喜欢的节奏，给出实用的路线方案。"
       ],
       [
         "03",
@@ -331,7 +331,7 @@
       [
         "06",
         "从计划到旅途，始终有人照应",
-        "出发前和旅途中遇到问题，Joy 都会及时回应和处理，不让临时变化变成旅途当天的压力。"
+        "Joy 与我们的专业旅行顾问共同为你规划行程。出发前，专属旅行顾问会与你一对一确认路线和出行细节。旅途中，你可以联系专属行程管家，协助处理接送调整、航班延误和临时行程变更。"
       ]
     ],
     "storiesEyebrow": "游客故事",
@@ -349,7 +349,7 @@
     "founderP5": "我持续负责 Hidden China Travel 的品牌、网站、海外推广和初步旅行规划。云南行程由合作持证旅行社负责正式合同、收款与旅游服务履约。",
     "founderRole": "创始人 · 云南旅行规划师",
     "founderStoryLink": "读读 Joy 的故事 →",
-    "founderAskLink": "向 Joy 咨询 →",
+    "founderAskLink": "向旅行顾问 咨询 →",
     "prepareKicker": "首次来华支持",
     "prepareHeading": "我们帮你的，不只是行程",
     "prepareIntro": "在中国，付款、上网、地图、交通和景点预约的方式可能都不太一样。我们的实用指南帮你在出发前就准备好；预订私家团的客人，还会收到针对自己路线的行前建议。",
@@ -461,7 +461,7 @@
       ],
       [
         "多久能收到回复？",
-        "Joy 通常在 15 分钟内回复；复杂路线或旺季日期，详细方案可能需要更长时间。"
+        "旅行顾问团队通常在 15 分钟内回复；复杂路线或旺季日期，详细方案可能需要更长时间。"
       ],
       [
         "不预订完整私家团，可以单独购买交通服务吗？",
@@ -469,8 +469,8 @@
       ]
     ],
     "finalHeading": "准备好开始规划云南之旅了吗？",
-    "finalText": "不需要现成的行程。告诉我们你的出行日期或大概月份、同行人数，以及感兴趣的地方或体验——Joy 会帮你把这些想法变成一条切实可行的路线。",
-    "finalWhatsapp": "在 WhatsApp 上联系 Joy",
+    "finalText": "不需要现成的行程。告诉我们你的出行日期或大概月份、同行人数，以及感兴趣的地方或体验——我们的旅行顾问会帮你把这些想法变成一条切实可行的路线。",
+    "finalWhatsapp": "在 WhatsApp 上联系旅行顾问",
     "finalAlt": "云南碧蓝的湖水与雪山",
     "finalTrust": "免费咨询 · 正式报价与付款条款书面确认",
     "exploreServices": "探索自由行服务",
@@ -540,7 +540,7 @@
   },
   "journeys": {
     "metaTitle": "云南私家定制行程",
-    "metaDescription": "云南私家团与定制路线：昆明、大理、丽江、香格里拉。本地司机兼向导全程陪同，旅行顾问 Joy 为你一对一定制。",
+    "metaDescription": "云南私家团与定制路线：昆明、大理、丽江、香格里拉。本地司机兼向导全程陪同，Joy 与专业旅行顾问共同规划，专属顾问一对一跟进。",
     "ogImageAlt": "云南的雪山风光",
     "heroKicker": "云南私家定制行程",
     "heroTitle": "云南私家之旅",
@@ -551,7 +551,7 @@
     "tailoredQuote": "获取定制报价",
     "customKicker": "一对一行程定制",
     "customTitle": "定制你的云南之旅",
-    "customText": "没有完全合适的路线？从你的日期、兴趣、节奏和预算出发，Joy 会和你一起讨论各种可能。云南行程的后续报价、旅游合同、收付款和当地接待由昆明滇果果国际旅行社有限公司负责。",
+    "customText": "没有完全合适的路线？从你的日期、兴趣、节奏和预算出发，我们的旅行顾问会和你一起讨论各种可能。云南行程的后续报价、旅游合同、收付款和当地接待由昆明滇果果国际旅行社有限公司负责。",
     "customPoints": [
       "天数和路线由你决定",
       "专车、向导与住宿一价安排",
@@ -615,8 +615,8 @@
     "heroEyebrowDefault": "云南私家之旅",
     "heroNoteDefault": "按两位成人合住一间房计算，非每天价格。一般含酒店早餐，午晚餐自理。",
     "chatEmail": "想用邮件沟通？获取我的行程方案 →",
-    "chatWhatsapp": "更方便用 WhatsApp？给 Joy 留言 →",
-    "whatsappMessage": "你好 Joy，我对「{title}」这条路线感兴趣。出行日期是____，同行____人。",
+    "chatWhatsapp": "更方便用 WhatsApp？给旅行顾问团队留言 →",
+    "whatsappMessage": "你好，我对「{title}」这条路线感兴趣。出行日期是____，同行____人。",
     "guestProofKicker": "真实客人留影",
     "guestProofCaption": "照片摄于 4,506 米观景平台与蓝月谷，来自真实客人行程，不对应页面上某条具体的评价。",
     "guestProofSlides": [
@@ -637,8 +637,8 @@
       "Day 5": "玉龙雪山下的蓝月谷",
       "Day 6": "丽江古城的水巷"
     },
-    "quoteFoldText": "{price}。只需提供大致月份、人数和酒店偏好，Joy 就会回复该日期的价格区间——不会替你预订任何东西。签约后支付 20% 定金；出发前超过 7 个完整自然日取消可全额退回。剩余 80% 通常在抵达并与向导会合后支付。",
-    "joyReplies": "这条留言由 Joy 亲自回复。",
+    "quoteFoldText": "{price}。只需提供大致月份、人数和酒店偏好，我们的旅行顾问会回复该日期的价格区间——不会替你预订任何东西。签约后支付 20% 定金；出发前超过 7 个完整自然日取消可全额退回。剩余 80% 通常在抵达并与向导会合后支付。",
+    "joyReplies": "我们的旅行顾问团队会回复。",
     "whyTitle": "为什么和我们一起旅行？",
     "factPartyTitle": "全程私家团",
     "factPartyLines": [
@@ -646,10 +646,10 @@
       "全程无购物点",
       "围绕你的日期安排"
     ],
-    "factJoyTitle": "Joy 为你规划",
+    "factJoyTitle": "Joy 与旅行顾问共同规划",
     "factJoyLines": [
-      "Joy 在昆明为你做方案",
-      "Joy 负责初步规划，昆明滇果果国际旅行社有限公司负责后续报价、签约与接待",
+      "Joy 与专业旅行顾问一起为你设计路线",
+      "Joy 与专业旅行顾问共同负责初步规划，昆明滇果果国际旅行社有限公司负责后续报价、签约与接待",
       "他是土生土长的云南人"
     ],
     "factAgencyTitle": "持牌旅行社",
@@ -668,9 +668,9 @@
       "司机兼向导会在书面方案里写明",
       "你出行日期的具体人选在方案中确认"
     ],
-    "whyHeading": "Joy 为你规划，昆明持牌旅行社签约。",
-    "whyJoyTitle": "你的行程，由 Joy 亲自规划。",
-    "whyJoyCopy": "Joy 是土生土长的云南人，在昆明为你做方案。从第一次咨询到旅途结束，你都直接和他沟通。",
+    "whyHeading": "Joy 与旅行顾问共同规划，昆明持牌旅行社签约。",
+    "whyJoyTitle": "Joy 与专业旅行顾问共同规划",
+    "whyJoyCopy": "Joy 与我们的专业旅行顾问共同为你规划行程。出发前，专属旅行顾问会与你一对一确认路线和出行细节。旅途中，你可以联系专属行程管家，协助处理接送调整、航班延误和临时行程变更。",
     "whyJoyAlt": "Hidden China Travel 旅行顾问 Joy",
     "whyMeetJoy": "认识 Joy →",
     "whyAgencyTitle": "持牌旅行社",
@@ -707,7 +707,7 @@
     "quoteThisStyle": "按此档次询价",
     "priceNoteDefault": "页面价格为美元参考价。最终价格取决于出行日期、人数、酒店房态与路线调整，签约前由持牌旅行社确认报价与合同。",
     "tierQuoteHeading": "按你喜欢的档次获取报价。",
-    "tierQuoteText": "{price}。选定舒适、臻选或轻奢档次，告诉我们月份和人数，Joy 会回复该日期的价格区间——不会替你预订任何东西。签约后支付 20% 定金；出发前超过 7 个完整自然日取消可全额退回。剩余 80% 通常在抵达并与向导会合后支付。",
+    "tierQuoteText": "{price}。选定舒适、臻选或轻奢档次，告诉我们月份和人数，我们的旅行顾问会回复该日期的价格区间——不会替你预订任何东西。签约后支付 20% 定金；出发前超过 7 个完整自然日取消可全额退回。剩余 80% 通常在抵达并与向导会合后支付。",
     "includedLabel": "费用包含",
     "includedHeading": "报价包含什么",
     "notIncludedLabel": "费用不含",
@@ -735,10 +735,10 @@
     "bookingNoteLink": "阅读完整的预订与服务说明 →",
     "finalKicker": "喜欢这条路线，但想按自己的方式走？",
     "finalHeading": "告诉我你的日期，获取这个起价的正式报价。",
-    "finalText": "页面价格是舒适档的起点。提供月份、人数和酒店偏好，Joy 会回复一个价格区间——不会替你预订任何东西。",
+    "finalText": "页面价格是舒适档的起点。提供月份、人数和酒店偏好，我们的旅行顾问会回复一个价格区间——不会替你预订任何东西。",
     "closeHeading": "你的计划，不必塞进固定行程里。",
     "closeText": "家庭出行、更慢的节奏，或在喜欢的地方多待几天——让我们围绕它设计你的云南之旅。",
-    "closeEmailNote": "也可以通过邮件发送同样的信息，Joy 会亲自回复，不会因此产生任何预订。",
+    "closeEmailNote": "也可以通过邮件发送同样的信息，旅行顾问团队会回复，不会因此产生任何预订。",
     "yunnanNotesHeading": "关于云南，你需要知道的几件事。",
     "yunnanNotesSub": "海拔、日照、穿衣、习俗与饮食。",
     "yunnanNotes": [
@@ -782,29 +782,29 @@
     "plansLabelTrip": "这趟旅行想包含什么？",
     "plansLabelAdvice": "你的问题",
     "optional": "（选填）",
-    "plansPlaceholderTrip": "比如酒店档次、想在大理多住一晚；也可以留空，让 Joy 先给你一个建议。",
+    "plansPlaceholderTrip": "比如酒店档次、想在大理多住一晚；也可以留空，让我们的旅行顾问 先给你一个建议。",
     "plansPlaceholderAdvice": "可以问这篇指南相关的问题，或说说你想去的地方。",
     "submitTrip": "获取我的行程方案",
-    "submitAdvice": "向 Joy 提问",
+    "submitAdvice": "向旅行顾问 提问",
     "sending": "发送中……",
-    "whatsappAlt": "或通过 WhatsApp 联系 Joy →",
+    "whatsappAlt": "或通过 WhatsApp 联系旅行顾问 →",
     "sendError": "暂时无法发送，请稍后再试。",
     "sendOnWhatsapp": "改用 WhatsApp 发送",
-    "formNote": "提供日期、人数和预算，Joy 就能回复价格区间。{replyTime}填写此表单不会产生任何预订。",
+    "formNote": "提供日期、人数和预算，我们的旅行顾问可以回复价格区间。{replyTime}填写此表单不会产生任何预订。",
     "replyTime": "通常 15 分钟内回复。",
     "successQuoteTitle": "已收到你的路线咨询。",
-    "successNoteTitle": "Joy 已收到你的留言。",
+    "successNoteTitle": "我们的团队已收到你的留言。",
     "successQuoteText": "你会收到一份简短的路线草案和价格区间，包含费用明细，不需要根据这封回复做任何预订。",
-    "successNoteText": "Joy 会回答你的问题。如需报价，回复时附上日期、人数和预算区间即可。",
+    "successNoteText": "我们的旅行顾问会回答你的问题。如需报价，回复时附上日期、人数和预算区间即可。",
     "downloadSample": "下载 6 天示例行程（PDF）",
     "continueWhatsapp": "在 WhatsApp 上继续沟通",
     "bandKicker": "问问 JOY",
     "bandTitleTrip": "获取一条路线和价格区间。",
     "bandTitleAdvice": "不只要看攻略，还想规划行程？",
-    "bandCopyTrip": "你正在看{sourceTitle}。发来日期、人数和预算，Joy 会回复路线草案和价格区间，不会因此产生任何预订。",
-    "bandCopyAdvice": "大多数读者解决了攻略里的疑问，却卡在路线上。在这里问 Joy，或直接索取云南私家行程与报价。",
+    "bandCopyTrip": "你正在看{sourceTitle}。发来日期、人数和预算，我们的旅行顾问会回复路线草案和价格区间，不会因此产生任何预订。",
+    "bandCopyAdvice": "大多数读者解决了攻略里的疑问，却卡在路线上。在这里问我们的旅行顾问，或直接索取云南私家行程与报价。",
     "defaultPlans": "请为我推荐一条云南私家路线和价格区间。我正在看：{sourceTitle}。",
-    "whatsappPrompt": "你好 Joy，我在看「{sourceTitle}」。我想要一条云南私家路线和价格区间。出行日期____，同行____人，每人预算大约____。",
+    "whatsappPrompt": "你好，我在看「{sourceTitle}」。我想要一条云南私家路线和价格区间。出行日期____，同行____人，每人预算大约____。",
     "partySizeLabels": {
       "1 traveler": "1 人",
       "2 travelers": "2 人",
@@ -829,14 +829,14 @@
   },
   "customTour": {
     "metaTitle": "云南定制私家旅行",
-    "metaDescription": "与旅行顾问 Joy 一起，围绕你的日期、兴趣和节奏定制云南私家行程。看过书面方案之后再决定是否预订，没有任何约束。",
+    "metaDescription": "与 Joy 和专业旅行顾问一起，围绕你的日期、兴趣和节奏定制云南私家行程。看过书面方案之后再决定是否预订，没有任何约束。",
     "ogImageAlt": "云南的山野风光",
     "serviceName": "云南定制旅行",
-    "whatsappMessage": "你好 Joy，我想定制一趟私家旅行，从云南开始。可以聊聊我的想法吗？",
+    "whatsappMessage": "你好，我想定制一趟私家旅行，从云南开始。可以聊聊我的想法吗？",
     "heroTitle": "定制你的云南之旅",
     "heroEyebrow": "云南定制旅行",
     "heroDescription": "围绕你设计的私家之旅",
-    "heroNote": "直接与 Joy 沟通规划。{replyTime}无任何预订约束。",
+    "heroNote": "与旅行顾问团队一起规划。{replyTime}无任何预订约束。",
     "heroSecondary": "看看有哪些可能",
     "navPossibilities": "按你的方式",
     "navMuslim": "清真友好",
@@ -895,7 +895,7 @@
     "midNote": "咨询时可以直接附上看中的现有路线。",
     "processHeading": "从一个最初的想法，到一趟值得期待的旅行。",
     "hostKicker": "你的本地联系人",
-    "hostTitle": "你的行程，由 Joy 亲自规划。",
+    "hostTitle": "Joy 与专业旅行顾问共同规划",
     "hostQuote": "在国外生活的经历让我明白：有一个可以信任的本地人，一个地方的感觉会完全不同。",
     "hostCopy": "Joy 在云南出生长大。{consultant}",
     "hostAlt": "Hidden China Travel 旅行顾问 Joy",
@@ -923,11 +923,11 @@
     "termsHeading": "与其他路线相同的预订条款。",
     "termsIntro": "确认书面行程与旅游合同后支付 20% 定金；出发前超过 7 个完整自然日取消可全额退回。尾款通常在抵达并与向导会合后支付。",
     "plannerHeading": "告诉我们你的想法。",
-    "plannerText": "几个基本信息就能开始。Joy 负责初步沟通与路线规划，昆明滇果果国际旅行社有限公司负责云南行程后续的书面报价与合同。{replyTime}",
+    "plannerText": "几个基本信息就能开始。Joy 与专业旅行顾问共同负责初步沟通与路线规划，昆明滇果果国际旅行社有限公司负责云南行程后续的书面报价与合同。{replyTime}",
     "plannerSample": "想看看云南私家路线长什么样？提交表单后可以下载一份示例行程——它只是示例，不是必须照搬的套餐。如果你已经喜欢某种路线形状，「初见云南」和「云南精华」都是不错的起点。",
     "plannerBeyond": "云南是我们的起点。如果你还想去中国其他地方，写在下面，我们一起讨论可能性。泸沽湖等未列为现成路线的目的地，也可以在这里定制。",
     "plannerPrefer": "更想直接聊？",
-    "plannerWhatsapp": "在 WhatsApp 上联系 Joy →",
+    "plannerWhatsapp": "在 WhatsApp 上联系旅行顾问 →",
     "readyHeading": "或者，从一条喜欢的现成路线开始。",
     "readyText": "选一条私家路线作为基础，再告诉我们你想改哪里。",
     "readyPrice": "{basis} {price} 起",
@@ -961,7 +961,7 @@
       ],
       [
         "可以安排清真友好的行程吗？",
-        "可以。清真友好是每条私家路线（含定制路线）的标配，咨询时告诉 Joy 即可。一般含酒店早餐，可挑选合适餐品或放弃早餐。报价含午晚餐时，我们安排清真餐厅或打包餐，无法确认合适选项时退还该餐费用；报价不含餐时，司机兼向导会协助寻找清真餐厅或外卖。路线允许时可安排礼拜时间提醒与安静场所或清真寺。我们不承诺每家酒店都有清真认证厨房。"
+        "可以。清真友好是每条私家路线（含定制路线）的标配，咨询时告诉我们的旅行顾问 即可。一般含酒店早餐，可挑选合适餐品或放弃早餐。报价含午晚餐时，我们安排清真餐厅或打包餐，无法确认合适选项时退还该餐费用；报价不含餐时，司机兼向导会协助寻找清真餐厅或外卖。路线允许时可安排礼拜时间提醒与安静场所或清真寺。我们不承诺每家酒店都有清真认证厨房。"
       ]
     ],
     "faqFinal": [
@@ -970,11 +970,11 @@
     ]
   },
   "contact": {
-    "metaTitle": "联系 Hidden China Travel | 与 Joy 直接沟通",
-    "metaDescription": "对云南、中国旅行、签证、支付或行程规划有疑问？直接联系旅行顾问 Joy，从一次对话开始。",
+    "metaTitle": "联系 Hidden China Travel | 与旅行顾问团队沟通",
+    "metaDescription": "联系旅行顾问团队，咨询云南私家旅行、路线规划和出行准备。",
     "ogImageAlt": "中国云南的秋日森林与碧绿湖泊",
     "heroImageAlt": "云南秋日树林、碧绿湖泊与森林覆盖的山丘",
-    "whatsappMessage": "你好 Joy，我想聊聊我的中国之旅。",
+    "whatsappMessage": "你好，我想聊聊我的中国之旅。",
     "heroKicker": "一次一对一的沟通",
     "heroTitle": "聊聊你的中国之旅",
     "heroText": "无论你正在计划第一次中国之行、深入了解云南，还是只想问几个实用问题，都很欢迎来信。",
@@ -993,8 +993,8 @@
       ],
       [
         "02",
-        "我们逐条亲自查看",
-        "Joy 负责初步沟通与路线规划，昆明滇果果国际旅行社有限公司负责云南行程的后续报价、签约和接待。"
+        "旅行顾问团队查看你的需求",
+        "Joy 与专业旅行顾问共同负责初步沟通与路线规划，昆明滇果果国际旅行社有限公司负责云南行程的后续报价、签约和接待。"
       ],
       [
         "03",
@@ -1008,7 +1008,7 @@
       ]
     ],
     "founderKicker": "你的本地联系人",
-    "founderTitle": "你将直接与 Joy 本人沟通",
+    "founderTitle": "与我们的旅行顾问团队沟通",
     "founderParagraphs": [
       "我在云南出生长大。",
       "多年在国外生活的经历，让我理解初到一个陌生国家的感觉。",
@@ -1024,7 +1024,7 @@
     "formText2a": "告诉我们你的日期、兴趣和旅行方式。",
     "formText2b": "我们会为你的旅行建议一个专属方向。",
     "planningPoints": [
-      "✓ Joy 亲自回复",
+      "✓ 专属旅行顾问一对一跟进",
       "✓ 定制行程建议",
       "✓ 没有预订义务",
       "✓ 通常 15 分钟内回复"
@@ -1105,11 +1105,11 @@
     "submit": "获取我的行程方案",
     "sending": "发送中……",
     "sendError": "暂时无法发送你的咨询，请稍后重试。",
-    "sendErrorAlt": "暂时无法发送你的咨询，请重试或通过下方方式联系 Joy。",
+    "sendErrorAlt": "暂时无法发送你的咨询，请重试或通过下方方式联系旅行顾问。",
     "noteNoPayment": "无需支付任何费用，你的信息仅用于回复本次旅行咨询。",
     "notePrivacy": "我们尊重你的隐私，绝不发送垃圾邮件，你的信息只用于规划你的行程。",
     "successTitle": "你的咨询已发送。",
-    "successText": "谢谢。Joy 会通过邮件回复，与你讨论路线和下一步。{replyTime}请留意收件箱和垃圾邮件文件夹。",
+    "successText": "谢谢。我们的旅行顾问会通过邮件回复，与你讨论路线和下一步。{replyTime}请留意收件箱和垃圾邮件文件夹。",
     "successSample": "下载云南示例行程（PDF）",
     "successNote": "你正在索取方案，而非完成预订。示例行程只是参考，不是必须照搬的套餐，你的路线会围绕你的想法来设计。",
     "successLink": "看看我们的路线灵感 →",
@@ -1137,8 +1137,8 @@
     "sendError": "暂时无法发送，请稍后再试。",
     "sendOnWhatsapp": "改用 WhatsApp 发送",
     "note": "简单介绍一下你的旅行想法，我们会根据你的日期和兴趣，准备一份专属的路线建议。",
-    "successTitle": "谢谢，Joy 已收到你的留言。",
-    "successText": "Joy 会亲自查看你的咨询。{replyTime}没有任何预订义务。",
+    "successTitle": "谢谢，我们的团队已收到你的留言。",
+    "successText": "我们的旅行顾问团队会查看你的咨询。{replyTime}没有任何预订义务。",
     "successSample": "下载 6 天示例行程（PDF）",
     "successWhatsappNote": "如果你更想用 WhatsApp，现在就可以把同样的内容发过去。",
     "successWhatsapp": "通过 WhatsApp 发送",
@@ -1214,7 +1214,7 @@
     "metaTitle": "认识 Joy | 关于 Hidden China Travel",
     "metaDescription": "认识 Hidden China Travel 的旅行顾问 Joy：生在云南、走过世界的本地人，以及他规划云南私家之旅的用心与理念。",
     "ogImageAlt": "云南秋日田野中的金色银杏树与森林群山",
-    "whatsappMessage": "你好 Joy，我在关于页面读到你的故事，想和你聊聊云南之旅。",
+    "whatsappMessage": "你好，我想咨询云南旅行。",
     "heroImageAlt": "云南秋日田野中的金色银杏树，背景是森林群山",
     "breadcrumbAbout": "关于我们",
     "subnavAria": "本页章节",
@@ -1285,8 +1285,8 @@
     "bookingHeadingA": "有人情味的服务。",
     "bookingHeadingB": "清楚明白的责任。",
     "bookingSub": "信任意味着：你知道自己在和谁沟通、在为什么付费，以及落地后谁来迎接你。",
-    "bookingRoleJoyTitle": "你的旅行顾问：Joy",
-    "bookingRoleJoyText": "我负责初步沟通，了解你的兴趣并协助规划路线。云南行程后续由昆明滇果果国际旅行社有限公司团队负责报价、签约和当地接待。",
+    "bookingRoleJoyTitle": "你的旅行规划团队",
+    "bookingRoleJoyText": "Joy 与我们的专业旅行顾问共同为你规划行程。出发前，专属旅行顾问会与你一对一确认路线和出行细节。旅途中，你可以联系专属行程管家，协助处理接送调整、航班延误和临时行程变更。",
     "bookingAgencyTitle": "你的签约旅行社：{agency}",
     "bookingAgencyText": "云南私人行程的后续报价、旅游合同、收付款和当地接待由{agencyZh}（{agencyEn}）负责。旅行社办公地址：{address}；旅行社业务经营许可证号：{permit}。具体服务以书面方案和合同为准。",
     "bookingAgencyLink": "查看云南签约旅行社资质 →",
@@ -1301,17 +1301,17 @@
     "archiveLabel": "阅读更多客人故事",
     "faqHeading": "你可能想问的几件事",
     "faqSub": "好的旅行，从清楚的答案开始。",
-    "faqDirectQ": "我能直接和 Joy 沟通吗？",
-    "faqDirectA": "Joy 负责初步沟通与路线规划。云南私人行程的后续报价、签约和接待由昆明滇果果国际旅行社有限公司负责，具体服务以书面方案和合同为准。",
+    "faqDirectQ": "谁会协助规划我的行程？",
+    "faqDirectA": "Joy 与我们的专业旅行顾问共同为你规划行程。出发前，专属旅行顾问会与你一对一确认路线和出行细节。旅途中，你可以联系专属行程管家，协助处理接送调整、航班延误和临时行程变更。 云南私人行程的正式报价、签约、收款和当地接待由昆明滇果果国际旅行社有限公司负责。",
     "faqOperatorQ": "谁执行行程并收款？",
     "faqItineraryQ": "我需要先有一份完整的行程吗？",
-    "faqItineraryA": "不需要。告诉 Joy 大概什么时候出发、谁同行、喜欢什么就好。你可以从一条现有路线开始，也可以讨论调整路线、酒店和节奏。",
+    "faqItineraryA": "不需要。告诉我们的旅行顾问 大概什么时候出发、谁同行、喜欢什么就好。你可以从一条现有路线开始，也可以讨论调整路线、酒店和节奏。",
     "faqWeatherQ": "如果天气或房态有变化怎么办？",
     "faqWeatherA": "天气、景点开放和酒店房态都可能变化。替代方案以及对价格或日程的影响会与执行方一起讨论；预订条款里写明了变更与取消规则。",
     "ctaHeading": "从你想要的那种旅行开始。",
     "ctaText": "几个日期、一个心心念念的地方，或者只是你想要怎样的旅行感觉——告诉我你在想什么。",
     "ctaEmail": "想用邮件？联系我们 →",
-    "ctaNote": "直接与 Joy 沟通，没有预订义务。"
+    "ctaNote": "联系旅行顾问团队，没有预订义务。"
   },
   "article": {
     "privateKicker": "云南私人定制",
@@ -1319,7 +1319,7 @@
     "privateHeading": "按你的想法，规划一趟云南之旅。",
     "privatePlaces": "大理 · 沙溪 · 丽江 · 香格里拉",
     "privateDuration": "6–12天灵活定制",
-    "privateSummary": "围绕你的日期、兴趣和节奏，设计只属于你们的云南行程。可以从参考路线开始，也可以请 Joy 为同行伙伴重新规划。",
+    "privateSummary": "围绕你的日期、兴趣和节奏，设计只属于你们的云南行程。可以从参考路线开始，也可以请我们的旅行顾问 为同行伙伴重新规划。",
     "privateCardSubtitle": "你的时间，你的同行伙伴，你的旅行节奏。",
     "privateCta": "了解云南私人定制旅行",
     "privatePlanCta": "获取定制路线与报价",
@@ -1331,7 +1331,7 @@
     "updated": "更新于 {date}",
     "faqKicker": "常见问题",
     "faqHeading": "常见问题解答",
-    "mobileAsk": "向 Joy 咨询路线与报价",
+    "mobileAsk": "向旅行顾问 咨询路线与报价",
     "readTime": "{minutes} 分钟阅读",
     "discoveryTitle": "继续探索中国",
     "discoveryIntro": "实用指南，帮你为第一次中国之行做好准备。",
@@ -1593,18 +1593,18 @@
     }
   },
   "floatingChat": {
-    "bubbleText": "正在计划云南旅行？联系 Joy，免费获取初步路线建议。",
+    "bubbleText": "正在计划云南旅行？联系旅行顾问，免费获取初步路线建议。",
     "bubbleClose": "关闭",
-    "ariaLabel": "在 WhatsApp 上与 Joy 聊天",
+    "ariaLabel": "在 WhatsApp 上与旅行顾问聊天",
     "tooltip": "云南本地团队提供中文或英文旅行建议。 ",
-    "badge": "和 Joy 聊聊"
+    "badge": "和旅行顾问聊聊"
   },
   "mobileCta": {
     "whatsappLabel": "WhatsApp 咨询",
     "formLabel": "获取行程",
     "statusLabel": "云南本地旅行咨询",
-    "whatsappAria": "在 WhatsApp 上与 Joy 聊天",
-    "formAria": "向 Joy 发送咨询"
+    "whatsappAria": "在 WhatsApp 上与旅行顾问聊天",
+    "formAria": "向旅行顾问 发送咨询"
   },
   "contentUi": {
     "home": "首页",
@@ -1651,10 +1651,10 @@
     "privacy": "我们如何处理隐私",
     "tripadvisorText": "这些记录旁没有 Tripadvisor 评分，都是真实行程里留下的记录。",
     "googleText": "本页没有 Google 评分。如果我们能读取到完整的档案，链接会放在这里。",
-    "ctaTitle": "告诉 Joy 谁在旅行。",
+    "ctaTitle": "告诉我们的旅行顾问 谁在旅行。",
     "ctaText": "几个日期，或者只是想聊聊这趟旅行的感觉。你会先看到书面路线，再决定是否付款。",
     "ctaAlt": "洱海岸边一只系泊小船上的吉他手",
-    "whatsapp": "或在 WhatsApp 上联系 Joy",
+    "whatsapp": "或在 WhatsApp 上联系旅行顾问",
     "startPlanning": "开始规划我的行程",
     "colophon": "来自我们实际行程的记录与照片。由旅行者撰写，为篇幅做了轻度编辑。",
     "home": "首页"
