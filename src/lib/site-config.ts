@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Hidden China Travel",
   url: "https://hiddenchinatravel.com",
   locale: "en_US",
-  whatsappUrl: "https://wa.me/message/Z6EPA5QSK6HJK1",
+  whatsappUrl: "https://wa.me/817054817149",
   enquiryEmail: "joy.liu@hiddenchinatravel.com",
   facebook: "https://www.facebook.com/hiddenchinatravel",
   instagram: "https://www.instagram.com/hiddenchina_travel",

@@ -114,7 +114,7 @@ test('A single template and high-entropy reference safely URL encode on mobile a
   const ids = new Set(Array.from({ length: 1000 }, () => w.generateLeadId())); assert.equal(ids.size, 1000);
   for (const platform of ['iPhone Safari', 'Android Chrome', 'Desktop Chrome']) {
     const id = w.generateLeadId(); const url = new URL(w.buildWhatsAppUrl(id));
-    assert.equal(url.hostname, 'wa.me', platform); assert.equal(url.pathname, '/message/Z6EPA5QSK6HJK1');
+    assert.equal(url.hostname, 'wa.me', platform); assert.equal(url.pathname, '/817054817149');
     assert.equal(url.searchParams.get('text'), `${w.WHATSAPP_MESSAGE}\n\nRef: ${id}`);
     assert.match(id, /^HCT-\d{8}-[A-F0-9]{16}$/);
     assert.ok(!url.searchParams.get('text').includes('Campaign:'));
@@ -131,7 +131,7 @@ test('Chinese WhatsApp prefill respects language and retains reference', () => {
   assert.ok(en.includes('Number of travelers:'));
 });
 test('WhatsApp consultation matching excludes social share, another phone, spoof hosts, email and telephone', () => {
-  for (const href of ['https://wa.me/?text=share', 'https://wa.me/1234', 'https://evilwhatsapp.com/?phone=8618880441791', 'mailto:joy@example.com', 'tel:123']) assert.equal(w.isConsultationWhatsApp(href), false, href);
+  for (const href of ['https://wa.me/?text=share', 'https://wa.me/message/Z6EPA5QSK6HJK1', 'https://wa.me/8618880441791', 'https://wa.me/1234', 'https://evilwhatsapp.com/?phone=8618880441791', 'mailto:joy@example.com', 'tel:123']) assert.equal(w.isConsultationWhatsApp(href), false, href);
   assert.equal(w.isConsultationWhatsApp('https://api.whatsapp.com/send?phone=8618880441791'), false);
   assert.equal(w.isConsultationWhatsApp(w.buildWhatsAppUrl()), true);
 });
