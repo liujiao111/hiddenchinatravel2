@@ -49,6 +49,7 @@ export const zhLivePaths = new Set<string>([
   "/traveler-stories",
   "/traveler-stories/singapore-family-yunnan-private-tour",
   "/traveler-stories/from-chinas-cities-to-yunnans-landscapes",
+  "/traveler-stories/dali-shaxi-lijiang-family-private-driver",
 
   // — Blog posts (_posts-zh/) —
   "/alipay-for-foreigners-china",
