@@ -15,6 +15,7 @@ type Props = {
   sourceTitle: string;
   intent: Intent;
   id?: string;
+  emailConfirmation?: boolean;
   layout?: "band" | "embedded" | "plain";
 };
 
@@ -40,7 +41,7 @@ function syncMobileAskBars() {
   });
 }
 
-export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout = "band" }: Props) {
+export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout = "band", emailConfirmation = false }: Props) {
   const t = useTranslations("quickAsk");
   const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -141,6 +142,19 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
       setStatus("error");
       setError(t("sendError"));
     }
+  }
+
+  if (emailConfirmation && status === "success" && sent) {
+    return (
+      <div id={id} className="quick-ask-embedded">
+        <div className="journey-email-confirmation" role="status">
+          <h3>{t("inboxTitle")}</h3>
+          <p>{t("inboxReply", { email: sent.email })}</p>
+          <p>{t("inboxSpam")}</p>
+          <a className="journey-plan-alternative" href={siteConfig.sampleItineraryPdf} download>{t("downloadSample")}</a>
+        </div>
+      </div>
+    );
   }
 
   const form = status === "success" && sent ? (
