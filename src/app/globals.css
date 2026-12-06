@@ -2754,6 +2754,11 @@ body:has(.article-mobile-ask:not(.ask-bar-hidden)) .wa-float {
 
 /* Clear action hierarchy: one submit action, quiet contact alternatives. */
 .journey-plan-alternative { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:16px; color:#e2e2de; font-size:.875rem; text-decoration:underline; text-underline-offset:5px; text-decoration-color:rgba(255,255,255,.45); }
+.journey-plan:has(.journey-email-confirmation) { text-align:left; }
+.journey-email-confirmation { max-width:65ch; border-inline-start:2px solid var(--color-border); padding-inline-start:var(--space-4); }
+.journey-email-confirmation h3 { margin:0 0 var(--space-2); color:inherit; font-size:1.5rem; }
+.journey-email-confirmation p { margin:0; overflow-wrap:anywhere; }
+.journey-email-confirmation p + p { margin-top:var(--space-2); }
 .journey-plan-alternative:hover { color:#fff; text-decoration-color:#fff; }
 .cta-band .hero-actions { align-items:center; gap:16px 28px; }
 .cta-band .hero-actions .button { margin-top:0; }
