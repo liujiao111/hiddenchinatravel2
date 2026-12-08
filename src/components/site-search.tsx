@@ -1,9 +1,10 @@
 "use client";
 
 import { Link, useRouter } from "@/i18n/navigation";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { matchSearchItems, type SearchItem } from "@/lib/search-types";
+import { getSearchCategory, matchSearchItems, searchIndexVersion, type SearchItem } from "@/lib/search-types";
 
 type SiteSearchProps = {
   initialQuery?: string;
@@ -30,8 +31,11 @@ export function SiteSearch({ initialQuery = "", placeholderText, items: supplied
     if (items.length || loading) return;
     setLoading(true);
     try {
-      const response = await fetch(`/api/search-index?locale=${encodeURIComponent(locale)}`);
+      const response = await fetch(`/api/search-index?locale=${encodeURIComponent(locale)}&v=${searchIndexVersion}`);
       if (response.ok) setItems(await response.json() as SearchItem[]);
+    } catch {
+      // Keep the form usable: a submitted query still opens server-side results.
+      setItems([]);
     } finally {
       setLoading(false);
     }
@@ -48,7 +52,7 @@ export function SiteSearch({ initialQuery = "", placeholderText, items: supplied
   useEffect(() => {
     if (!autoOpen || variant !== "header" || !initialQuery.trim() || suppliedItems?.length) return;
     let cancelled = false;
-    fetch(`/api/search-index?locale=${encodeURIComponent(locale)}`)
+    fetch(`/api/search-index?locale=${encodeURIComponent(locale)}&v=${searchIndexVersion}`)
       .then(async (response) => {
         if (response.ok) {
           const index = await response.json() as SearchItem[];
@@ -64,23 +68,24 @@ export function SiteSearch({ initialQuery = "", placeholderText, items: supplied
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const selected = results[activeIndex];
+    const selected = open ? results[activeIndex] : undefined;
     if (selected) router.push(selected.href);
     else if (query.trim()) router.push(`/search?q=${encodeURIComponent(query.trim())}`);
     setOpen(false);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") { setOpen(false); setActiveIndex(-1); return; }
     if (!open || !results.length) return;
     if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex((current) => Math.min(current + 1, results.length - 1)); }
     if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex((current) => Math.max(current - 1, -1)); }
-    if (event.key === "Escape") { setOpen(false); setActiveIndex(-1); }
   }
 
   return <div className={`site-search site-search-${variant}`} ref={rootRef}>
     <form role="search" onSubmit={submit}>
       <label className="sr-only" htmlFor={`${listId}-input`}>{t("label")}</label>
       <input
+        type="search"
         id={`${listId}-input`}
         value={query}
         onChange={(event) => { setQuery(event.target.value); setActiveIndex(-1); setOpen(true); }}
@@ -90,14 +95,18 @@ export function SiteSearch({ initialQuery = "", placeholderText, items: supplied
         autoComplete="off"
         role={variant === "header" ? "combobox" : undefined}
         aria-autocomplete={variant === "header" ? "list" : undefined}
-        aria-controls={listId}
-        aria-expanded={variant === "header" && open}
+        aria-controls={variant === "header" && open && query.trim() ? listId : undefined}
+        aria-expanded={variant === "header" ? open && Boolean(query.trim()) : undefined}
+        aria-activedescendant={variant === "header" && open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
       />
-      <button type="submit" aria-label={t("submit")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+      <button className={variant === "page" ? "button button-primary" : undefined} type="submit" aria-label={t("submit")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>{variant === "page" && <span>{t("submit")}</span>}</button>
     </form>
     {variant === "header" && open && query.trim() && <div className="search-suggestions" id={listId} role="listbox">
       {loading ? <p>{t("searching")}</p> : results.length ? <>
-        {results.map((item, index) => <Link key={item.id} href={item.href} role="option" aria-selected={activeIndex === index} className={activeIndex === index ? "active" : ""} onMouseEnter={() => setActiveIndex(index)} onClick={() => setOpen(false)}><span>{t(`types.${item.type}`)}</span><b>{item.title}</b></Link>)}
+        {results.map((item, index) => <Link key={item.id} id={`${listId}-${index}`} href={item.href} role="option" aria-selected={activeIndex === index} className={`search-suggestion${activeIndex === index ? " active" : ""}`} onMouseEnter={() => setActiveIndex(index)} onClick={() => setOpen(false)}>
+          {item.image && <div className="search-suggestion-image"><Image src={item.image} alt="" fill sizes="64px" unoptimized /></div>}
+          <div className="search-suggestion-copy"><span className="search-result-type">{t(`categories.${getSearchCategory(item)}`)}</span><b>{item.title}</b>{item.duration && <small>{item.duration}</small>}</div>
+        </Link>)}
         <Link className="search-all" href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => setOpen(false)}>{t("seeAll")}</Link>
       </> : <p>{t("none")}</p>}
     </div>}

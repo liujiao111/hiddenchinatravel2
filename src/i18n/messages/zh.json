@@ -115,13 +115,13 @@
     "zh": "中文"
   },
   "search": {
-    "label": "搜索旅行指南",
-    "placeholder": "搜索目的地或旅行指南……",
+    "label": "搜索行程与旅行指南",
+    "placeholder": "搜索云南行程、包车、签证……",
     "submit": "搜索",
     "searching": "搜索中……",
     "guide": "指南",
     "seeAll": "查看全部搜索结果 →",
-    "none": "没有找到相关指南，换个关键词试试。",
+    "none": "没有找到匹配内容，换个关键词试试。",
     "types": {
       "article": "文章",
       "hub": "专题",
@@ -132,19 +132,31 @@
       "article": "阅读文章",
       "hub": "查看专题",
       "journey": "查看行程",
-      "page": "打开页面"
+      "page": "打开页面",
+      "travel": "了解服务"
     },
-    "metaTitle": "旅行指南搜索 | Hidden China Travel",
-    "metaDescription": "搜索签证、付款、上网、地图、交通与云南目的地等实用中国旅行指南。",
+    "metaTitle": "搜索行程与旅行指南",
+    "metaDescription": "搜索云南私家团、包车、当地体验，以及签证、支付和交通等旅行指南。",
     "kicker": "搜索",
-    "heading": "搜索旅行指南",
+    "heading": "搜索行程与旅行指南",
     "resultsCount": "找到 {count} 条与「{query}」相关的结果",
-    "querySubtitle": "匹配的指南、专题页与实用工具。",
+    "querySubtitle": "旅游行程与服务优先展示，其次为攻略、工具和其他页面。",
     "defaultHeading": "你想了解什么？",
-    "defaultSubtitle": "搜索签证、付款、上网、地图、交通与云南旅行指南。",
+    "defaultSubtitle": "输入目的地、行程或你想了解的问题，也可从下方开始探索。",
     "emptyTitle": "没有找到匹配内容",
-    "emptyText": "换个更短的关键词，或从下方浏览指南索引。",
-    "browseGuides": "浏览全部指南"
+    "emptyText": "试试更短的关键词，或浏览云南行程与行前指南。",
+    "browseGuides": "查看中国行前锦囊",
+    "intro": "查找云南行程、当地服务和实用旅行指南。",
+    "emptyCategory": "这个分类暂无匹配内容，可查看全部结果或换个关键词。",
+    "filterLabel": "筛选搜索结果",
+    "browseTours": "探索云南私人游",
+    "categories": {
+      "all": "全部",
+      "travel": "行程与服务",
+      "guides": "旅行攻略",
+      "tools": "实用工具",
+      "pages": "其他页面"
+    }
   },
   "footer": {
     "tagline": "按自己的方式，探索云南。",

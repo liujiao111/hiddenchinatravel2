@@ -6,14 +6,30 @@ export type SearchItem = {
   type: "article" | "hub" | "journey" | "page";
   keywords: string[];
   image?: string;
+  category?: SearchCategory;
+  displayOrder?: number;
+  duration?: string;
+  route?: string;
+  price?: string;
 };
+
+export const searchIndexVersion = "2026-12-unified";
 
 export type SearchMatch = SearchItem & { score: number };
 
-const typePriority: Record<SearchItem["type"], number> = { journey: 0, page: 1, hub: 1, article: 2 };
+export const searchCategories = ["travel", "guides", "tools", "pages"] as const;
+export type SearchCategory = typeof searchCategories[number];
+
+export function getSearchCategory(item: SearchItem): SearchCategory {
+  if (item.category) return item.category;
+  if (item.type === "journey") return "travel";
+  if (["/china-visa-checker", "/china-currency-converter"].includes(item.href)) return "tools";
+  if (item.type === "article" || item.type === "hub") return "guides";
+  return "pages";
+}
 
 function normalize(value: string) {
-  return value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+  return value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 export function matchSearchItems(items: SearchItem[], query: string, limit?: number): SearchMatch[] {
@@ -39,7 +55,12 @@ export function matchSearchItems(items: SearchItem[], query: string, limit?: num
     }
     return [{ ...item, score }];
   }).sort((a, b) => {
-    return typePriority[a.type] - typePriority[b.type] || b.score - a.score || a.title.localeCompare(b.title);
+    const categoryA = getSearchCategory(a);
+    const categoryB = getSearchCategory(b);
+    const categoryOrder = searchCategories.indexOf(categoryA) - searchCategories.indexOf(categoryB);
+    const travelOrder = categoryA === "travel" && categoryB === "travel"
+      ? (a.displayOrder ?? 50) - (b.displayOrder ?? 50) : 0;
+    return categoryOrder || travelOrder || b.score - a.score || a.href.localeCompare(b.href);
   });
 
   return typeof limit === "number" ? matches.slice(0, limit) : matches;

@@ -115,13 +115,13 @@
     "zh": "中文"
   },
   "search": {
-    "label": "Search travel guides",
-    "placeholder": "Search places and guides...",
+    "label": "Search tours and travel guides",
+    "placeholder": "Search Yunnan tours, drivers, visas…",
     "submit": "Search",
     "searching": "Searching…",
     "guide": "Guide",
     "seeAll": "See all search results →",
-    "none": "No guides found. Try another phrase.",
+    "none": "No matches found. Try another phrase.",
     "types": {
       "article": "Article",
       "hub": "Guide",
@@ -132,19 +132,31 @@
       "article": "Read article",
       "hub": "Open guide",
       "journey": "View journey",
-      "page": "Open page"
+      "page": "Open page",
+      "travel": "Explore this service"
     },
-    "metaTitle": "Search travel guides | Hidden China Travel",
-    "metaDescription": "Search practical China travel guides on visas, payments, internet, maps, transport and Yunnan destinations.",
+    "metaTitle": "Search tours and travel guides",
+    "metaDescription": "Search Yunnan private tours, drivers, local experiences and practical China travel guides.",
     "kicker": "SEARCH",
-    "heading": "Search travel guides",
+    "heading": "Search Hidden China Travel",
     "resultsCount": "{count} results for “{query}”",
-    "querySubtitle": "Guides, hubs and tools that match your search.",
+    "querySubtitle": "Journeys and services first, followed by guides, tools and other pages.",
     "defaultHeading": "What are you looking for?",
-    "defaultSubtitle": "Search visas, payments, internet, maps, transport and Yunnan travel guides.",
+    "defaultSubtitle": "Search a destination, journey or travel question, or start exploring below.",
     "emptyTitle": "Nothing matched that search",
-    "emptyText": "Try a shorter phrase, or browse the guide index below.",
-    "browseGuides": "Browse all guides"
+    "emptyText": "Try a shorter phrase, or explore Yunnan journeys and travel essentials.",
+    "browseGuides": "Explore the China Survival Kit",
+    "intro": "Find Yunnan journeys, local services and practical travel advice.",
+    "emptyCategory": "No matches in this category. View all results or try another phrase.",
+    "filterLabel": "Filter search results",
+    "browseTours": "Explore Yunnan tours",
+    "categories": {
+      "all": "All",
+      "travel": "Journeys & services",
+      "guides": "Travel guides",
+      "tools": "Tools",
+      "pages": "Other pages"
+    }
   },
   "footer": {
     "tagline": "Discover Yunnan, Your Way.",
