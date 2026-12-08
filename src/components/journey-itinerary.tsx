@@ -1,14 +1,11 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
 import type { JourneyDay } from "@/lib/journeys";
 import { JourneyDisclosureList } from "@/components/journey-disclosure-list";
 
 /** Full-width itinerary using the same disclosure rows as journey FAQs. */
-export function JourneyItinerary({ title, intro, days, renderImage }: {
+export function JourneyItinerary({ title, intro, days }: {
   title: string;
   intro: string;
   days: JourneyDay[];
-  renderImage?: (day: JourneyDay) => ReactNode;
 }) {
   return <section className="journey-itinerary section" id="itinerary" aria-labelledby="itinerary-heading">
     <div className="shell">
@@ -22,7 +19,6 @@ export function JourneyItinerary({ title, intro, days, renderImage }: {
             {day.description.split(/\n\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             {day.meals ? <p className="journey-itinerary-stay">{day.meals}</p> : null}
           </div>
-          {day.image ? <figure className="journey-itinerary-photo">{renderImage ? renderImage(day) : <Image src={day.image} alt={day.imageAlt || day.title} fill unoptimized sizes="(max-width:700px) 100vw, 42vw" />}</figure> : null}
         </>,
       }))} />
     </div>

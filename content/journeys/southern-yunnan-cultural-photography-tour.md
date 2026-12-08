@@ -28,7 +28,7 @@
   "featured": false,
   "navFeatured": false,
   "heroTitle": "Southern Yunnan",
-  "heroEyebrow": "11 DAYS · PRIVATE JOURNEY",
+  "heroEyebrow": "11 DAYS · CULTURE & PHOTOGRAPHY",
   "heroDescription": "Ancient Jianshui, Hani rice terraces & Luoping’s flower fields.",
   "heroSecondaryLabel": "View itinerary",
   "heroNote": "Based on 2 adults sharing · 4-star hotels",
