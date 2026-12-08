@@ -27,11 +27,11 @@
   "displayOrder": 20,
   "featured": false,
   "navFeatured": false,
-  "heroTitle": "Southern Yunnan Cultural & Photography Journey",
-  "heroEyebrow": "SIGNATURE JOURNEYS · SOUTHERN YUNNAN",
-  "heroDescription": "Discover a quieter side of Yunnan through living traditions, remarkable landscapes and the rhythm of rural life. Three overnight bases, with time to explore at your own pace.",
-  "heroSecondaryLabel": "EXPLORE THE 11-DAY ITINERARY",
-  "heroNote": "Scheduled attraction tickets & Jianshui heritage train included · Best overall window: mid-February to early March.",
+  "heroTitle": "Southern Yunnan",
+  "heroEyebrow": "11 DAYS · PRIVATE JOURNEY",
+  "heroDescription": "Ancient Jianshui, Hani rice terraces & Luoping’s flower fields.",
+  "heroSecondaryLabel": "View itinerary",
+  "heroNote": "Based on 2 adults sharing · 4-star hotels",
   "heroIncludes": [
     "Private car & Chinese-speaking driver",
     "10 nights in 4-star hotels with breakfast",
@@ -60,8 +60,8 @@
   "whoFor": "Couples, friends and mature travelers who enjoy culture, village life and photography without rushing.",
   "whenToGo": "Best combined window: mid-February to early March; winter terraces and spring flowers vary with weather. Other dates can be customized.",
   "itineraryKicker": "YOUR 11 DAYS IN SOUTHERN YUNNAN",
-  "itineraryHeading": "Three places, time to truly explore.",
-  "itineraryIntro": "The route is a flexible reference. Markets, sunrise viewpoints and seasonal activities are adjusted to dates, weather and interests.",
+  "itineraryHeading": "Your 11-day itinerary",
+  "itineraryIntro": "Open a day to see the plan. Timing adapts to the weather, market days and your pace.",
   "travelStyles": [
     "Slow travel",
     "Cultural immersion",
@@ -246,14 +246,6 @@
   ],
   "bookingNotes": [
     {
-      "title": "Driver, activity hosts & guiding",
-      "detail": "The base package includes a Chinese-speaking driver who can use translation tools for simple communication. Dedicated English-speaking hosts lead the arranged cultural activities. A full-time professional English-speaking guide is available by separate quotation, at approximately RMB 1,400 per group per day; arrangements and the final total are confirmed in writing."
-    },
-    {
-      "title": "Base-price conditions",
-      "detail": "From US$1,357 per person, based on 2 adults sharing one double or twin room. Includes 11 days of private transport with a Chinese-speaking driver, 10 nights in 4-star hotels with breakfast, attraction tickets and the Jianshui heritage train in the confirmed itinerary, plus arranged cultural activities with English-speaking hosts. A full-time professional English-speaking guide is optional, at approximately RMB 1,400 per group per day, separately quoted. The base price excludes Chinese winter and summer school holidays and Chinese public holidays. Final hotels, ticket options, availability and the total are confirmed in your written proposal."
-    },
-    {
       "title": "Lantern Festival edition",
       "detail": "Optional 12-day departure with Jianshui evening festivities, subject to the year’s confirmed program."
     },
@@ -309,6 +301,8 @@
     }
   ],
   "heroBounds": "Based on 2 adults sharing one room · 4-star hotels · Excludes Chinese school and public holidays",
-  "priceExplanation": "From US$1,357 per person, based on 2 adults sharing one double or twin room. Includes 11 days of private transport with a Chinese-speaking driver, 10 nights in 4-star hotels with breakfast, attraction tickets and the Jianshui heritage train in the confirmed itinerary, plus arranged cultural activities with English-speaking hosts. A full-time professional English-speaking guide is optional, at approximately RMB 1,400 per group per day, separately quoted. The base price excludes Chinese winter and summer school holidays and Chinese public holidays. Final hotels, ticket options, availability and the total are confirmed in your written proposal."
+  "priceExplanation": "From US$1,357 per person, based on 2 adults sharing one double or twin room. Includes 11 days of private transport with a Chinese-speaking driver, 10 nights in 4-star hotels with breakfast, attraction tickets and the Jianshui heritage train in the confirmed itinerary, plus arranged cultural activities with English-speaking hosts. A full-time professional English-speaking guide is optional, at approximately RMB 1,400 per group per day, separately quoted. The base price excludes Chinese winter and summer school holidays and Chinese public holidays. Final hotels, ticket options, availability and the total are confirmed in your written proposal.",
+  "heroPrimaryLabel": "Get a quote",
+  "pricingIntro": "Starting price is based on 2 adults sharing one room in 4-star hotels, outside Chinese winter/summer school holidays and public holidays. Scheduled tickets, the heritage train and English-hosted cultural activities are included. A full-time English-speaking guide is separately quoted at approximately RMB 1,400 per group per day. Your written proposal confirms hotels, ticket options and the final total."
 }
 ---

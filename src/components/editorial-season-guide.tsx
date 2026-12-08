@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { LocaleLink as Link } from "@/components/locale-link";
 
@@ -15,10 +15,11 @@ type Season = {
 };
 
 /** Shared photographic guide: native buttons, keyboard tabs and one reading panel. */
-export function EditorialSeasonGuide({ seasons, label, linkLabel }: {
+export function EditorialSeasonGuide({ seasons, label, linkLabel, images }: {
   seasons: Season[];
   label: string;
   linkLabel: string;
+  images?: ReactNode[];
 }) {
   const [active, setActive] = useState(0);
   const id = useId();
@@ -59,7 +60,7 @@ export function EditorialSeasonGuide({ seasons, label, linkLabel }: {
       tabIndex={0}
     >
       <figure className="editorial-season-photo">
-        <Image src={season.image} alt={season.alt} fill unoptimized sizes="(max-width: 760px) 100vw, 60vw" />
+        {images?.[index] ?? <Image src={season.image} alt={season.alt} fill unoptimized sizes="(max-width: 760px) 100vw, 60vw" />}
         <figcaption>{season.caption}</figcaption>
       </figure>
       <div className="editorial-season-copy">

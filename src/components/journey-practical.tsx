@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { LocaleLink as Link } from "@/components/locale-link";
 import { bookingDocumentHref } from "@/lib/booking-terms";
+import { JourneyDisclosureList } from "@/components/journey-disclosure-list";
 
 type Note = { title: string; detail: string };
 
@@ -42,12 +43,7 @@ export function JourneyPractical({
       <header className="journey-practical-heading">
         <h2 id="practical-title">{title ?? t("goodToKnow")}</h2>
       </header>
-      <div className="journey-practical-accordion">
-        {uniqueItems.map((item) => <details key={item.title}>
-          <summary><span>{item.title}</span><b aria-hidden="true">+</b></summary>
-          <div className="journey-practical-answer"><p>{item.detail}</p></div>
-        </details>)}
-      </div>
+      <JourneyDisclosureList items={uniqueItems.map(item => ({ id: item.title, title: item.title, content: <p>{item.detail}</p> }))} />
       <p className="journey-practical-source site-notice">
         <a href="https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" target="_blank" rel="noopener noreferrer">{t("cdcLink")}</a><span aria-hidden="true"> · </span><Link href={bookingDocumentHref}>{t("bookingNoteLink")}</Link>
       </p>

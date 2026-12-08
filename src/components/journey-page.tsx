@@ -15,7 +15,8 @@ import { formatPriceLabel } from "@/lib/format-price";
 import { JourneyFactCards, JourneyHero, JourneyOverview, JourneySectionNav } from "@/components/journey-landing";
 import { JourneyTrustSection } from "@/components/journey-trust-section";
 import { JourneyPractical } from "@/components/journey-practical";
-import { SignatureGallery, SignatureStories, SignatureRoute, SignatureSeasons, SignatureComfort, SignaturePhoto } from "@/components/signature-journey";
+import { SignatureGallery, SignatureStories, SignatureSeasons, SignatureComfort, SignaturePhoto } from "@/components/signature-journey";
+import { JourneyItinerary } from "@/components/journey-itinerary";
 import { JourneyWhy } from "@/components/journey-why";
 import { RelatedTravelerStories } from "@/components/related-traveler-stories";
 import { journeyStoryContext } from "@/lib/traveler-story-recommendations";
@@ -65,7 +66,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
     "@graph": [
       {
         "@type": "TouristTrip",
-        name: frontmatter.heroTitle || frontmatter.title,
+        name: isSignature ? frontmatter.title : frontmatter.heroTitle || frontmatter.title,
         description: frontmatter.metaDescription,
         image: [
           new URL(frontmatter.ogImage?.url || frontmatter.coverImage, "https://hiddenchinatravel.com").href,
@@ -115,12 +116,12 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
       imageAlt={frontmatter.coverAlt || "Mountains and countryside along a Yunnan journey"}
       eyebrow={frontmatter.heroEyebrow || t("heroEyebrowDefault")}
       description={frontmatter.heroDescription || frontmatter.excerpt}
-      price={frontmatter.fromPrice > 0 ? completePrice : undefined}
-      includes={heroIncludes}
-      bounds={frontmatter.heroBounds}
-      primary={{ href: isSixDayYunnanJourney ? whatsapp : "#ask-joy", label: t("startPlanning") }}
+      price={frontmatter.fromPrice > 0 ? isSignature ? (lang === "zh" ? `每人 ${formatPriceLabel(frontmatter.fromPrice, frontmatter.currency)} 起` : `From ${formatPriceLabel(frontmatter.fromPrice, frontmatter.currency)} per person`) : completePrice : undefined}
+      includes={isSignature ? undefined : heroIncludes}
+      bounds={isSignature ? undefined : frontmatter.heroBounds}
+      primary={{ href: isSixDayYunnanJourney ? whatsapp : "#ask-joy", label: frontmatter.heroPrimaryLabel || t("startPlanning") }}
       secondary={{ href: "#itinerary", label: frontmatter.heroSecondaryLabel || t("seeDays") }}
-      chat={{ href: isSixDayYunnanJourney ? "#ask-joy" : whatsapp, label: isSixDayYunnanJourney ? t("chatEmail") : t("chatWhatsapp") }}
+      chat={isSignature ? undefined : { href: isSixDayYunnanJourney ? "#ask-joy" : whatsapp, label: isSixDayYunnanJourney ? t("chatEmail") : t("chatWhatsapp") }}
       note={frontmatter.heroNote || t("heroNoteDefault")}
     />
     {isSixDayYunnanJourney ? <JourneyOverview title={frontmatter.overviewTitle || t("overviewTitleDefault")} description={frontmatter.overviewDescription || t("overviewDescriptionDefault")} items={overviewItems} action={{ href: whatsapp, label: t("startPlanning") }} /> : null}
@@ -132,7 +133,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
       { href: "#private-journey", label: t("navDetails") },
       { href: "#questions", label: t("goodToKnow") },
     ]} action={{ href: "#ask-joy", label: t("navAction") }} /> : null}
-    {isSignature ? <><JourneyOverview title={frontmatter.overviewTitle || t("overviewTitleDefault")} description={frontmatter.overviewDescription || ""} items={overviewItems} action={{ href: "#ask-joy", label: t("startPlanning") }} /><SignatureGallery zh={lang === "zh"} /><SignatureStories zh={lang === "zh"} /><JourneySectionNav links={[{href:"#photos",label:lang==="zh"?"照片":"Photos"},{href:"#destinations",label:lang==="zh"?"目的地":"Destinations"},{href:"#itinerary",label:t("navItinerarySix")},{href:"#seasons",label:lang==="zh"?"季节":"Seasons"},{href:"#private-journey",label:lang==="zh"?"住宿车辆":"Comfort"}]} action={{href:"#ask-joy",label:t("navAction")}} /></> : null}
+    {isSignature ? <><JourneyOverview title={frontmatter.overviewTitle || t("overviewTitleDefault")} description={frontmatter.overviewDescription || ""} items={overviewItems} action={{ href: "#ask-joy", label: t("startPlanning") }} /><JourneySectionNav links={[{href:"#photos",label:lang==="zh"?"照片":"Photos"},{href:"#destinations",label:lang==="zh"?"目的地":"Destinations"},{href:"#itinerary",label:lang==="zh"?"完整行程":"Itinerary"},{href:"#seasons",label:lang==="zh"?"季节":"Seasons"},{href:"#private-journey",label:lang==="zh"?"住宿车辆":"Comfort"}]} action={{href:"#ask-joy",label:t("navAction")}} /><SignatureGallery zh={lang === "zh"} /><SignatureStories zh={lang === "zh"} /></> : null}
     {!isSignature ? <section className="journey-fold-ask" id="quote">
       <div className="shell">
         {isSixDayYunnanJourney ? <div className="journey-guest-proof">
@@ -162,18 +163,17 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
     {isSixDayYunnanJourney || isSignature ? null : <JourneyOverview title={frontmatter.overviewTitle || t("overviewTitleDefault")} description={frontmatter.overviewDescription || t("overviewDescriptionDefault")} items={overviewItems} action={{ href: "#ask-joy", label: t("startPlanning") }} />}
     {!isSignature && (frontmatter.whoFor || frontmatter.whenToGo) ? <section className="journey-fit-season"><div className="shell">{frontmatter.whoFor ? <article><span>{t("whoForLabel")}</span><p>{frontmatter.whoFor}</p></article> : null}{frontmatter.whenToGo ? <article><span>{t("whenToGoLabel")}</span><p>{frontmatter.whenToGo}</p></article> : null}</div></section> : null}
 
-    {frontmatter.experiences.length ? <section className="journey-experiences section section-sand" id="experiences"><div className="shell"><div className="section-heading"><h2>{t("experiencesHeading")}</h2><p>{isSixDayYunnanJourney ? t("experiencesIntroSixDay") : t("experiencesIntroDefault")}</p></div><div className="journey-experience-grid">{frontmatter.experiences.map((experience, index) => <article key={experience.title}><div>{isSignature ? <SignaturePhoto src={experience.image} alt={experience.imageAlt || experience.title} zh={lang === "zh"} /> : <Image src={experience.image} alt={experience.imageAlt || experience.title} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized />}</div><span>0{index + 1}</span><h3>{experience.title}</h3><p>{experience.description}</p></article>)}</div></div></section> : null}
+    {!isSignature && frontmatter.experiences.length ? <section className="journey-experiences section section-sand" id="experiences"><div className="shell"><div className="section-heading"><h2>{t("experiencesHeading")}</h2><p>{isSixDayYunnanJourney ? t("experiencesIntroSixDay") : t("experiencesIntroDefault")}</p></div><div className="journey-experience-grid">{frontmatter.experiences.map((experience, index) => <article key={experience.title}><div>{isSignature ? <SignaturePhoto src={experience.image} alt={experience.imageAlt || experience.title} zh={lang === "zh"} /> : <Image src={experience.image} alt={experience.imageAlt || experience.title} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized />}</div><span>0{index + 1}</span><h3>{experience.title}</h3><p>{experience.description}</p></article>)}</div></div></section> : null}
 
-    {isSignature ? <SignatureRoute zh={lang === "zh"} /> : null}
-    <section className="journey-itinerary section" id="itinerary"><div className="shell journey-section-layout"><header><p>{frontmatter.itineraryKicker || t("itineraryKickerDefault")}</p><h2>{frontmatter.itineraryHeading || (isSixDayYunnanJourney ? t("itineraryHeadingSixDay") : t("itineraryHeadingDefault"))}</h2><span>{frontmatter.itineraryIntro || (isSixDayYunnanJourney ? t("itineraryIntroSixDay") : t("itineraryIntroDefault"))}</span></header><div className="journey-days">{frontmatter.itinerary.map((day, dayIndex) => {
+    {isSignature ? <JourneyItinerary title={frontmatter.itineraryHeading || t("itineraryHeadingDefault")} intro={frontmatter.itineraryIntro || ""} days={frontmatter.itinerary} renderImage={day => <SignaturePhoto src={day.image!} alt={day.imageAlt || day.title} zh={lang === "zh"} sizes="(max-width:700px) 100vw, 42vw" />} /> : <section className="journey-itinerary section" id="itinerary"><div className="shell journey-section-layout"><header><p>{frontmatter.itineraryKicker || t("itineraryKickerDefault")}</p><h2>{frontmatter.itineraryHeading || (isSixDayYunnanJourney ? t("itineraryHeadingSixDay") : t("itineraryHeadingDefault"))}</h2><span>{frontmatter.itineraryIntro || (isSixDayYunnanJourney ? t("itineraryIntroSixDay") : t("itineraryIntroDefault"))}</span></header><div className="journey-days">{frontmatter.itinerary.map((day, dayIndex) => {
       const isErhaiDay = isSixDayYunnanJourney && dayIndex === 1;
       const dayPhoto = isErhaiDay ? undefined : day.image ? [day.image, day.imageAlt || day.title] as const : isSixDayYunnanJourney && sixDayPhotoSrc[`Day ${dayIndex + 1}`] ? [sixDayPhotoSrc[`Day ${dayIndex + 1}`], dayPhotoAlts[`Day ${dayIndex + 1}`]] as const : undefined;
       const isShaxiStay = isSixDayYunnanJourney && dayIndex === 2;
       const dayCopy = day.description.split(/\n\n+/);
-      return <details key={day.days}><summary><span>{day.days}</span>{isSignature ? <span className="signature-day-thumb">{dayPhoto ? <SignaturePhoto src={dayPhoto[0]} alt={dayPhoto[1]} zh={lang === "zh"} sizes="120px" /> : null}</span> : null}<div><h3>{day.title}</h3><p>{day.meta}</p></div><b aria-hidden="true">+</b></summary>{dayCopy.map((paragraph, paragraphIndex) => <p key={`${day.days}-${paragraphIndex}`}>{paragraph}</p>)}{/(?:Jade Dragon Snow Mountain|玉龙雪山)/i.test(day.title) ? <p className="journey-day-notice site-notice">{lang === "zh" ? "这一天包含高海拔游览。索道安排以天气、运营和票务情况为准。" : "This day includes a high-altitude visit. Cable car arrangements depend on weather, operation and ticket availability."}</p> : null}{day.meals ? <p className="journey-day-meals"><strong>{/Overnight|Pace:|住宿|节奏/.test(day.meals) ? t("theDayLabel") : t("mealsLabel")}</strong> {day.meals}</p> : null}{dayPhoto && !isSignature ? <figure className="journey-day-photo"><Image src={dayPhoto[0].startsWith("https://") ? dayPhoto[0] : encodeURI(dayPhoto[0])} alt={dayPhoto[1]} fill sizes="(max-width:700px) 100vw, 640px" unoptimized /><figcaption>{dayPhoto[1]}</figcaption></figure> : null}{isErhaiDay ? <div className="journey-day-pair journey-day-pair-landscape"><figure><Image src="/assets/journeys/kunming-dali-shaxi-lijiang-6-days/zhoucheng-indigo-tie-dye-rinsing.webp" alt={t("erhaiPairAltRinsing")} fill sizes="(max-width: 700px) 45vw, 28vw" unoptimized /></figure><figure><Image src="/assets/journeys/kunming-dali-shaxi-lijiang-6-days/zhoucheng-indigo-dye-vat.webp" alt={t("erhaiPairAltVat")} fill sizes="(max-width: 700px) 45vw, 28vw" unoptimized /></figure></div> : null}{isShaxiStay ? <div className="journey-day-pair"><figure><Image src="/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-street-corner.webp" alt={t("shaxiPairAltLane")} fill sizes="(max-width: 700px) 45vw, 28vw" unoptimized /></figure><figure><Image src="/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-river-goats.webp" alt={t("shaxiPairAltGoats")} fill sizes="(max-width: 700px) 45vw, 20vw" unoptimized /></figure></div> : null}</details>;
-    })}</div></div></section>
+      return <details key={day.days}><summary><span>{day.days}</span><div><h3>{day.title}</h3><p>{day.meta}</p></div><b aria-hidden="true">+</b></summary>{dayCopy.map((paragraph, paragraphIndex) => <p key={`${day.days}-${paragraphIndex}`}>{paragraph}</p>)}{/(?:Jade Dragon Snow Mountain|玉龙雪山)/i.test(day.title) ? <p className="journey-day-notice site-notice">{lang === "zh" ? "这一天包含高海拔游览。索道安排以天气、运营和票务情况为准。" : "This day includes a high-altitude visit. Cable car arrangements depend on weather, operation and ticket availability."}</p> : null}{day.meals ? <p className="journey-day-meals"><strong>{/Overnight|Pace:|住宿|节奏/.test(day.meals) ? t("theDayLabel") : t("mealsLabel")}</strong> {day.meals}</p> : null}{dayPhoto && !isSignature ? <figure className="journey-day-photo"><Image src={dayPhoto[0].startsWith("https://") ? dayPhoto[0] : encodeURI(dayPhoto[0])} alt={dayPhoto[1]} fill sizes="(max-width:700px) 100vw, 640px" unoptimized /><figcaption>{dayPhoto[1]}</figcaption></figure> : null}{isErhaiDay ? <div className="journey-day-pair journey-day-pair-landscape"><figure><Image src="/assets/journeys/kunming-dali-shaxi-lijiang-6-days/zhoucheng-indigo-tie-dye-rinsing.webp" alt={t("erhaiPairAltRinsing")} fill sizes="(max-width: 700px) 45vw, 28vw" unoptimized /></figure><figure><Image src="/assets/journeys/kunming-dali-shaxi-lijiang-6-days/zhoucheng-indigo-dye-vat.webp" alt={t("erhaiPairAltVat")} fill sizes="(max-width: 700px) 45vw, 28vw" unoptimized /></figure></div> : null}{isShaxiStay ? <div className="journey-day-pair"><figure><Image src="/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-street-corner.webp" alt={t("shaxiPairAltLane")} fill sizes="(max-width: 700px) 45vw, 28vw" unoptimized /></figure><figure><Image src="/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-river-goats.webp" alt={t("shaxiPairAltGoats")} fill sizes="(max-width: 700px) 45vw, 20vw" unoptimized /></figure></div> : null}</details>;
+    })}</div></div></section>}
 
-    {isSignature ? <><SignatureSeasons zh={lang === "zh"} /><SignatureComfort zh={lang === "zh"} /><section className="section section-sand"><div className="shell"><div className="journey-editorial-heading"><h2>{lang === "zh" ? "定制你的旅行" : "Make this journey your own"}</h2></div><div className="grid gap-6 md:grid-cols-2">{frontmatter.bookingNotes?.map(note=><article key={note.title} className="bg-white p-6"><h3 className="text-2xl mb-2">{note.title}</h3><p>{note.detail}</p><HashLink className="underline" href="#ask-joy">{lang==="zh"?"咨询此选项":"Ask about this option"}</HashLink></article>)}</div></div></section></> : null}
+    {isSignature ? <><SignatureSeasons zh={lang === "zh"} /><SignatureComfort zh={lang === "zh"} /></> : null}
     <Testimonials />
     {storyContext && <RelatedTravelerStories locale={lang} context={storyContext} limit={1} similarRoute />}
 
@@ -189,7 +189,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
       </div></div></section> : <JourneyQuoteBand id={isSixDayYunnanJourney || isSignature ? "ask-joy" : "ask-joy-price"} source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />}
 
       <section className="journey-inclusions section journey-inclusions-compact" id="details">
-        {isSignature && frontmatter.priceExplanation ? <div className="shell"><p className="journey-price-note site-notice">{frontmatter.priceExplanation}</p></div> : null}
+        {isSignature && frontmatter.priceExplanation ? <div className="shell"><p className="journey-price-note site-notice">{frontmatter.pricingIntro || frontmatter.priceExplanation}</p></div> : null}
         <div className="shell journey-inclusion-grid">
           <div>
             <span className="journey-detail-label">{t("includedLabel")}</span>
@@ -232,12 +232,12 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         label: group.label,
         items: group.items.map((item) => ({ title: item.question, detail: item.answer })),
       }))}
-      notes={isSignature || frontmatter.goodToKnow?.length ? undefined : frontmatter.bookingNotes?.map((note) => ({ title: note.title, detail: note.detail }))}
+      notes={frontmatter.goodToKnow?.length ? undefined : frontmatter.bookingNotes?.map((note) => ({ title: note.title, detail: note.detail }))}
       faqs={frontmatter.goodToKnow?.length ? undefined : frontmatter.faqs.map((faq) => ({ title: faq.question, detail: faq.answer }))}
     />
     {frontmatter.bookingNotes?.length ? null : <YunnanTravelNotes />}
 
-    {isSixDayYunnanJourney ? <PlanJourneyClose id="ask-joy-final" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} routeHref="/private-yunnan-tours" showForm={false} /> : <section className="journey-final-cta"><div><p>{t("finalKicker")}</p><h2>{t("finalHeading")}</h2><span>{t("finalText")}</span><HashLink href="#ask-joy" className="button button-light">{t("startPlanning")}</HashLink><Link href={whatsapp} className="journey-final-alt">{t("chatWhatsapp")}</Link><Link href="/private-yunnan-tours" className="journey-final-alt" data-cta-location="journey_custom_alternative">{t("customRouteLink")}</Link></div></section>}
+    {isSixDayYunnanJourney || isSignature ? <PlanJourneyClose id="ask-joy-final" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} routeHref="/private-yunnan-tours" showForm={false} /> : <section className="journey-final-cta"><div><p>{t("finalKicker")}</p><h2>{t("finalHeading")}</h2><span>{t("finalText")}</span><HashLink href="#ask-joy" className="button button-light">{t("startPlanning")}</HashLink><Link href={whatsapp} className="journey-final-alt">{t("chatWhatsapp")}</Link><Link href="/private-yunnan-tours" className="journey-final-alt" data-cta-location="journey_custom_alternative">{t("customRouteLink")}</Link></div></section>}
     <MobileCtaBar
       whatsappHref={whatsapp}
       formHref={isSixDayYunnanJourney ? "#ask-joy-final" : "#ask-joy"}
