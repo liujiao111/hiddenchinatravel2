@@ -14,6 +14,7 @@ import { clearContactOrigin, readContactOrigin } from "@/lib/contact-origin";
 export function ContactForm() {
   const t = useTranslations("contactForm");
   const tq = useTranslations("quickAsk");
+  const privacy = useTranslations("customForm");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [error, setError] = useState("");
   const [whatsappHref, setWhatsappHref] = useState("");
@@ -150,7 +151,7 @@ export function ContactForm() {
       </button>
       {status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error} {whatsappHref ? <a href={whatsappHref}>{t("sendOnWhatsapp")}</a> : null}</p> : null}
       <p className="contact-form-note">{t("note")}</p>
-      <p className="contact-form-note site-notice">{t("notePrivacy")} <Link href="/privacy-policy">{t("privacyLink")}</Link></p>
+      <p className="contact-form-note site-notice">{privacy("notePrivacy")} <Link href="/privacy-policy">{privacy("privacyLink")}</Link></p>
     </form>
   );
 }

@@ -1049,6 +1049,7 @@
     "methodsHeading": "Other Ways to Reach Us",
     "methodWhatsappText": "The fastest way to reach us.",
     "methodWhatsappLink": "Chat on WhatsApp →",
+    "methodEmailTitle": "Email",
     "methodEmailText": "For detailed questions or attachments.",
     "methodResponseTitle": "Response Time",
     "finalHeading": "Not Sure Where to Start?",
@@ -1121,6 +1122,36 @@
     "placeSelectionNote": "Included with your enquiry. These are ideas, not a confirmed route.",
     "removeAria": "Remove {name}",
     "trapLabel": "Leave this field empty"
+  },
+  "businessEnquiry": {
+    "tablist": "Enquiry type",
+    "travel": "Travel Enquiry",
+    "business": "Business & Partnerships",
+    "intro": "For travel trade, suppliers, and media or content partnerships.",
+    "organization": "Company or organization",
+    "website": "Website (optional)",
+    "message": "How would you like to work with us?",
+    "submit": "Send business enquiry",
+    "successTitle": "We received your business enquiry",
+    "successText": "Thank you for getting in touch. We’ll review your message and reply by email.",
+    "sendError": "We couldn’t send your enquiry. Please try again or email us using the address below.",
+    "privacy": "We’ll use your details to respond to your enquiry.",
+    "errors": {
+      "name": "Please enter your name.",
+      "email": "Please enter a valid email address.",
+      "organization": "Please enter your company or organization.",
+      "website": "Please enter a website address starting with https:// or http://.",
+      "message": "Please tell us how you’d like to work with us, using up to 4,000 characters."
+    },
+    "wechat": {
+      "title": "WeChat",
+      "description": "Add Joy on WeChat.",
+      "copy": "Copy WeChat ID",
+      "copied": "WeChat ID copied.",
+      "copyFailed": "Please select and copy the WeChat ID manually.",
+      "showQr": "Show WeChat QR code",
+      "qrAlt": "Scan to add Joy on WeChat"
+    }
   },
   "contactForm": {
     "chooseTravelers": "Select travelers",

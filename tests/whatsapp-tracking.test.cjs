@@ -435,7 +435,7 @@ test('Passive QR events are separated from confirmed form leads and obey the pub
   assert.equal(store.parsePassiveSource({...src,status:'wechat_id_copy',channel:'whatsapp'}),null);
 });
 
-test('Accepted contact form email contains Ref and stores private attribution; rejected email does not store a lead', async () => {
+test('Contact form separates business email from travel attribution and stores only accepted travel enquiries', async () => {
   const route = require('../src/app/api/enquiry/route.ts');
   const oldToken=process.env.BLOB_READ_WRITE_TOKEN, oldKey=process.env.RESEND_API_KEY, oldFrom=process.env.ENQUIRY_FROM_EMAIL, oldFetch=global.fetch;
   const oldEmailError=emailError;
@@ -456,12 +456,34 @@ test('Accepted contact form email contains Ref and stores private attribution; r
     const good=await invoke();
     assert.equal(good.status,200);
     assert.equal((await good.json()).ref,id);
+    assert.match(emails.at(-1).message.subject, /^\[Travel Enquiry\]/);
     assert.match(emails.at(-1).message.text, new RegExp('Ref: '+id));
     assert.ok(saved);
     const decoded=require('../src/lib/whatsapp-ref-store.ts').decryptRecord(saved,process.env.BLOB_READ_WRITE_TOKEN);
     assert.equal(decoded.status,'form_submitted');assert.equal(decoded.form_name,'trip_planning_contact');
     assert.ok(!JSON.stringify(decoded).includes('traveler@example.org'));
     saved=undefined;
+    const businessPayload = {
+      enquiryType: 'business', name: 'Business Contact', email: 'partner@example.org',
+      organization: 'Example DMC', organizationWebsite: 'https://example.org',
+      message: 'We would like to discuss a supplier partnership.',
+      tracking: payload.tracking,
+    };
+    const sendBusiness = (body) => route.POST(new Request('https://hiddenchinatravel.com/api/enquiry', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    }));
+    const business = await sendBusiness(businessPayload);
+    assert.equal(business.status, 200);
+    assert.equal((await business.json()).ref, undefined);
+    assert.equal(saved, undefined);
+    assert.equal(emails.at(-1).message.subject, '[Business Enquiry] Example DMC · Business Contact');
+    assert.equal(emails.at(-1).message.replyTo, 'partner@example.org');
+    assert.match(emails.at(-1).message.text, /Website: https:\/\/example\.org/);
+
+    const emailCount = emails.length;
+    const invalid = await sendBusiness({ ...businessPayload, organization: ' ' });
+    assert.equal(invalid.status, 400);
+    assert.equal(emails.length, emailCount);
     emailError={name:'error',message:'reject',statusCode:502};
     const bad=await invoke();
     assert.equal(bad.status,502);assert.equal(saved,undefined);

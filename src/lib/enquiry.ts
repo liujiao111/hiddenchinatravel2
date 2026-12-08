@@ -87,6 +87,37 @@ export function parseEnquiry(input: Record<string, unknown>): Enquiry | { error:
   return { name, email, whatsapp, travelWindow, interest: interestValue, plans, source: cleanSource(String(input.source ?? "")), originPage: cleanOriginPage(String(input.originPage ?? "")), originCta: cleanOriginCta(String(input.originCta ?? "")), travelers, budget };
 }
 
+export function parseBusinessEnquiry(input: Record<string, unknown>) {
+  const name = String(input.name ?? "").trim();
+  const email = String(input.email ?? "").trim();
+  const organization = String(input.organization ?? "").trim();
+  const organizationWebsite = String(input.organizationWebsite ?? "").trim();
+  const message = String(input.message ?? "").trim();
+  const website = organizationWebsite ? cleanSource(organizationWebsite) : "";
+
+  if (String(input.website ?? "").trim()) return { error: "invalid" } as const;
+  if (!name || name.length > 120 || /[\r\n]/.test(name)) return { error: "name" } as const;
+  if (email.length > 254 || !emailPattern.test(email)) return { error: "email" } as const;
+  if (!organization || organization.length > 160 || /[\r\n]/.test(organization)) return { error: "organization" } as const;
+  if (organizationWebsite && (organizationWebsite.length > 500 || !/^https?:\/\//i.test(website))) return { error: "website" } as const;
+  if (!message || message.length > 4000) return { error: "message" } as const;
+
+  return { name, email, organization, website, message };
+}
+
+export function businessEnquiryEmailText(enquiry: Exclude<ReturnType<typeof parseBusinessEnquiry>, { error: string }>) {
+  return [
+    "Enquiry type: Business & Partnerships",
+    `Name: ${enquiry.name}`,
+    `Email: ${enquiry.email}`,
+    `Company or organization: ${enquiry.organization}`,
+    ...(enquiry.website ? [`Website: ${enquiry.website}`] : []),
+    "",
+    "Partnership details:",
+    enquiry.message,
+  ].join("\n");
+}
+
 export function missingQuoteFacts(enquiry: Enquiry) {
   const missing: string[] = [];
   if (!enquiry.travelWindow || openAnswers.test(enquiry.travelWindow)) missing.push("travel timing");
@@ -100,7 +131,7 @@ export function isQuoteReady(enquiry: Enquiry) {
 
 export function enquirySubject(enquiry: Enquiry) {
   const label = isQuoteReady(enquiry) ? "Quote-ready" : "New enquiry";
-  return `${label}: ${enquiry.name.replace(/[\r\n]/g, " ")} · Yunnan trip`;
+  return `[Travel Enquiry] ${label}: ${enquiry.name.replace(/[\r\n]/g, " ")} · Yunnan trip`;
 }
 
 export function enquiryMessage(enquiry: Enquiry) {
