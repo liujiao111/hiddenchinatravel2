@@ -85,7 +85,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
               "@type": "UnitPriceSpecification",
               price: frontmatter.fromPrice,
               priceCurrency: frontmatter.currency,
-              description: `From ${formatPriceLabel(frontmatter.fromPrice, frontmatter.currency)} ${frontmatter.priceBasis} for the complete journey`,
+              description: frontmatter.priceExplanation || `From ${formatPriceLabel(frontmatter.fromPrice, frontmatter.currency)} ${frontmatter.priceBasis} for the complete journey`,
             },
           },
         } : {}),
@@ -189,6 +189,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
       </div></div></section> : <JourneyQuoteBand id={isSixDayYunnanJourney || isSignature ? "ask-joy" : "ask-joy-price"} source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />}
 
       <section className="journey-inclusions section journey-inclusions-compact" id="details">
+        {isSignature && frontmatter.priceExplanation ? <div className="shell"><p className="journey-price-note site-notice">{frontmatter.priceExplanation}</p></div> : null}
         <div className="shell journey-inclusion-grid">
           <div>
             <span className="journey-detail-label">{t("includedLabel")}</span>
