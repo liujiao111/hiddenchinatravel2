@@ -206,7 +206,6 @@ export default async function Home({ params }: Props) {
     </section>
 
     <JourneyQuoteBand
-      quoteOnly
       id="home-midpage-ask"
       source={lang === "zh" ? "/zh/" : "/"}
       sourceTitle={t("journeysHeading")}
