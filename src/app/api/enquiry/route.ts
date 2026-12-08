@@ -1,7 +1,7 @@
 import { isTransferClaimSpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { Resend } from "resend";
-import { enquiryEmailText, enquirySubject, parseEnquiry } from "@/lib/enquiry";
+import { businessEnquiryEmailText, enquiryEmailText, enquirySubject, parseBusinessEnquiry, parseEnquiry } from "@/lib/enquiry";
 import { getEnquiryMailConfig } from "@/lib/enquiry-mail";
 import { checkDriverRateLimit } from "@/lib/driver-distributed-rate-limit.mjs";
 
@@ -20,12 +20,21 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unable to read this enquiry." }, { status: 400 });
   }
 
-  const parsed = parseEnquiry(body);
-  if ("error" in parsed) {
-    return Response.json({ error: parsed.error }, { status: 400 });
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      (body.enquiryType != null && body.enquiryType !== "travel" && body.enquiryType !== "business")) {
+    return Response.json({ error: "Unable to read this enquiry." }, { status: 400 });
   }
 
-  if (isTransferClaimSpam(parsed.plans)) {
+  const business = body.enquiryType === "business" ? parseBusinessEnquiry(body) : null;
+  const travel = business ? null : parseEnquiry(body);
+  if (business && "error" in business) {
+    return Response.json({ error: business.error }, { status: 400 });
+  }
+  if (travel && "error" in travel) {
+    return Response.json({ error: travel.error }, { status: 400 });
+  }
+
+  if (travel && isTransferClaimSpam(travel.plans)) {
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
 
@@ -39,18 +48,31 @@ export async function POST(request: Request) {
     return Response.json({ error: "The enquiry form is temporarily busy. Please try again shortly." }, { status: 503 });
   }
 
-  // A successful enquiry gets a Ref even for legacy/no-JS clients.
-  const tracking = body.tracking && typeof body.tracking === "object" ? body.tracking as Record<string, unknown> : {};
-  const formName = ["trip_planning_contact", "quick_ask"].includes(String(tracking.form_name || "")) ? String(tracking.form_name) : "contact_enquiry";
-  const fallbackUrl = parsed.source.startsWith("https://hiddenchinatravel.com/") ? parsed.source : "https://hiddenchinatravel.com/contact";
-  const formRecord = prepareFormRecord(tracking, fallbackUrl, formName);
-  const text = "Ref: " + formRecord.ref + "\n\n" + enquiryEmailText(parsed);
+  let formRecord: ReturnType<typeof prepareFormRecord> | undefined;
+  let subject: string;
+  let text: string;
+  if (business) {
+    subject = `[Business Enquiry] ${business.organization} · ${business.name}`;
+    text = businessEnquiryEmailText(business);
+  } else if (travel) {
+    // A successful travel enquiry gets a Ref even for legacy/no-JS clients.
+    const tracking = body.tracking && typeof body.tracking === "object" ? body.tracking as Record<string, unknown> : {};
+    const formName = ["trip_planning_contact", "quick_ask"].includes(String(tracking.form_name || "")) ? String(tracking.form_name) : "contact_enquiry";
+    const fallbackUrl = travel.source.startsWith("https://hiddenchinatravel.com/") ? travel.source : "https://hiddenchinatravel.com/contact";
+    formRecord = prepareFormRecord(tracking, fallbackUrl, formName);
+    subject = enquirySubject(travel);
+    text = "Ref: " + formRecord.ref + "\n\n" + enquiryEmailText(travel);
+  } else {
+    return Response.json({ error: "Unable to read this enquiry." }, { status: 400 });
+  }
+  const replyTo = business?.email ?? travel?.email;
+  const success = { ok: true, ref: formRecord?.ref };
   const { apiKey: key, from, to } = getEnquiryMailConfig();
 
   if (!key) {
     if (process.env.NODE_ENV !== "production") {
       console.info("[enquiry]\n", text);
-      return Response.json({ ok: true, ref: formRecord.ref });
+      return Response.json(success);
     }
     console.error("[enquiry] RESEND_API_KEY is not configured.");
     return Response.json({ error: "Enquiry email is temporarily unavailable. Please use WhatsApp instead." }, { status: 503 });
@@ -68,8 +90,8 @@ export async function POST(request: Request) {
     const { error } = await resend.emails.send({
       from,
       to,
-      replyTo: parsed.email,
-      subject: enquirySubject(parsed),
+      replyTo,
+      subject,
       text,
     });
 
@@ -86,6 +108,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "We could not send this just now. Please try WhatsApp." }, { status: 502 });
   }
 
-  await saveFormRecord(formRecord);
-  return Response.json({ ok: true, ref: formRecord.ref });
+  if (formRecord) await saveFormRecord(formRecord);
+  return Response.json(success);
 }

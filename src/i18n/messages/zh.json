@@ -1049,6 +1049,7 @@
     "methodsHeading": "也可以这样找到我们",
     "methodWhatsappText": "最快的联系方式。",
     "methodWhatsappLink": "在 WhatsApp 上聊聊 →",
+    "methodEmailTitle": "电子邮件",
     "methodEmailText": "适合详细问题或附件。",
     "methodResponseTitle": "回复时效",
     "finalHeading": "不知道从哪里开始？",
@@ -1121,6 +1122,36 @@
     "placeSelectionNote": "将随你的咨询一起发送。这些只是想法，不是已确认的路线。",
     "removeAria": "移除{name}",
     "trapLabel": "请留空此项"
+  },
+  "businessEnquiry": {
+    "tablist": "咨询类型",
+    "travel": "旅游咨询",
+    "business": "商务合作",
+    "intro": "欢迎旅行社、供应商、媒体及内容创作者联系我们洽谈合作。",
+    "organization": "公司或机构名称",
+    "website": "官网（选填）",
+    "message": "你希望如何与我们合作？",
+    "submit": "提交商务咨询",
+    "successTitle": "已收到你的商务咨询",
+    "successText": "感谢联系我们。我们会查看你的留言，并通过邮件回复。",
+    "sendError": "暂时无法发送咨询。请重试，或通过下方邮箱联系我们。",
+    "privacy": "我们会使用你提供的信息回复本次咨询。",
+    "errors": {
+      "name": "请输入你的姓名。",
+      "email": "请输入有效的邮箱地址。",
+      "organization": "请输入公司或机构名称。",
+      "website": "请输入以 https:// 或 http:// 开头的网址。",
+      "message": "请说明合作意向，最多 4,000 字。"
+    },
+    "wechat": {
+      "title": "微信",
+      "description": "添加 Joy 的微信。",
+      "copy": "复制微信号",
+      "copied": "微信号已复制。",
+      "copyFailed": "请手动选择并复制微信号。",
+      "showQr": "查看微信二维码",
+      "qrAlt": "扫码添加 Joy 的微信"
+    }
   },
   "contactForm": {
     "chooseTravelers": "请选择人数",

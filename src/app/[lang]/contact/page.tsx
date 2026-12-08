@@ -1,9 +1,12 @@
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { localizedStaticMetadata, type AppLocale } from "@/lib/i18n-seo";
+import { ContactEnquiryTabs } from "@/components/contact-enquiry-tabs";
+import { ContactWeChat } from "@/components/contact-wechat";
 import { ContactForm } from "@/components/contact-form";
 import { ContentFooter } from "@/components/content-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -107,7 +110,24 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
               {planningPoints.map((point) => <li key={point}>{point}</li>)}
             </ul>
           </header>
-          <ContactForm />
+          <Suspense fallback={<ContactForm />}>
+            <ContactEnquiryTabs />
+          </Suspense>
+        </div>
+      </section>
+
+      <section className="contact-alternatives section">
+        <div className="shell">
+          <header className="contact-section-heading">
+            <h2>{t("methodsHeading")}</h2>
+            <p>{tq("replyTime")}</p>
+          </header>
+          <div className="contact-method-grid">
+            {lang === "zh" ? <ContactWeChat /> : null}
+            <article><h3>WhatsApp</h3><p>{t("methodWhatsappText")}</p><Link className="button button-text" href={whatsapp}>{t("methodWhatsappLink")}</Link></article>
+            {lang !== "zh" ? <ContactWeChat /> : null}
+            <article><h3>{t("methodEmailTitle")}</h3><p>{t("methodEmailText")}</p><a className="button button-text" href="mailto:joy.liu@hiddenchinatravel.com">joy.liu@hiddenchinatravel.com</a></article>
+          </div>
         </div>
       </section>
 
@@ -118,20 +138,6 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             <h2>{t("questionsHeading")}</h2>
           </header>
           <ul>{questions.map((question) => <li key={question}><span>✓</span>{question}</li>)}</ul>
-        </div>
-      </section>
-
-      <section className="contact-alternatives section">
-        <div className="shell">
-          <header className="contact-section-heading">
-            <p className="contact-kicker">{t("methodsKicker")}</p>
-            <h2>{t("methodsHeading")}</h2>
-          </header>
-          <div className="contact-method-grid">
-            <article><span>01</span><h3>WhatsApp</h3><p>{t("methodWhatsappText")}</p><Link href={whatsapp}>{t("methodWhatsappLink")}</Link></article>
-            <article><span>02</span><h3>Email</h3><p>{t("methodEmailText")}</p><a href="mailto:joy.liu@hiddenchinatravel.com">joy.liu@hiddenchinatravel.com</a></article>
-            <article><span>03</span><h3>{t("methodResponseTitle")}</h3><p>{tq("replyTime")}</p></article>
-          </div>
         </div>
       </section>
 

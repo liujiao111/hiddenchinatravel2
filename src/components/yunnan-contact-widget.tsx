@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { WECHAT_ID, WECHAT_QR_IMAGE } from "@/lib/wechat-contact";
 import { trackEvent } from "@/lib/analytics";
 import { analyticsDenied, getAttribution } from "@/lib/attribution";
 import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
@@ -11,7 +12,6 @@ import { QRCode } from "@synapxlab/qrcode";
 import styles from "./yunnan-contact-widget.module.css";
 
 type Channel = "whatsapp" | "wechat";
-const WECHAT_ID = "ll917961898";
 
 function record(event: string, channel?: Channel, ref?: string) {
   if (analyticsDenied()) return;
@@ -164,12 +164,12 @@ export function YunnanContactWidget() {
           <div className={`${styles.qr} ${item === "whatsapp" ? styles.whatsappQr : styles.wechatQr}`}>
             {item === "whatsapp"
               ? (qrImage ? <img src={qrImage} width={360} height={360} alt={zh ? "扫码在手机打开 WhatsApp 咨询" : "Scan to open WhatsApp on your phone"} style={{ width: "100%", height: "auto", background: "#fff" }} /> : <span>{zh ? "正在准备二维码…" : "Preparing QR code..."}</span>)
-              : <Image src="/assets/contact/joy-wechat-qr.jpeg" alt={zh ? "扫码添加 Joy 的微信" : "Scan to add Joy on WeChat"} width={888} height={1137} unoptimized />}
+              : <Image src={WECHAT_QR_IMAGE} alt={zh ? "扫码添加 Joy 的微信" : "Scan to add Joy on WeChat"} width={888} height={1137} unoptimized />}
           </div>
           <div className={styles.channelNotes}>
             <strong>{item === "whatsapp" ? (zh ? "扫码联系旅行顾问" : "Scan to contact our travel team") : (zh ? "添加 Joy 的微信" : "Add Joy on WeChat")}</strong>
             {item === "whatsapp" ? <><p className={styles.desktopHelp}>{zh ? <>用手机相机扫一扫，<br/>在 WhatsApp 上沟通。</> : "Scan with your phone camera to chat on WhatsApp."}</p><p className={styles.mobileHelp}>{zh ? <>用手机浏览？<br/>点击下方直接聊天。</> : "On your phone? Tap below to start chatting."}</p></> : <><p className={styles.desktopHelp}>{zh ? <>打开微信扫一扫，<br/>发送好友申请。</> : "Scan in WeChat and send a friend request."}</p><p className={styles.mobileHelp}>{zh ? <>保存二维码后，<br/>在微信相册中识别。</> : "Save the QR code, then open it in the WeChat scanner."}</p></>}
-            <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : "/assets/contact/joy-wechat-qr.jpeg"} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
+            <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : WECHAT_QR_IMAGE} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         {item === "whatsapp" ? <a className={`button button-primary ${styles.direct}`} href={buildWhatsAppUrl(undefined, locale)} target="_blank" rel="noopener noreferrer" data-cta-location="floating_whatsapp">{zh ? "打开 WhatsApp 聊天" : "Chat on WhatsApp"} <span aria-hidden="true">↗</span></a> : <>
