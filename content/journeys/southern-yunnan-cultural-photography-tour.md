@@ -33,9 +33,9 @@
   "heroSecondaryLabel": "EXPLORE THE 11-DAY ITINERARY",
   "heroNote": "Private quotation · Best overall window: mid-February to early March.",
   "heroIncludes": [
-    "Private car & guide",
-    "10 nights with breakfast",
-    "No compulsory shopping"
+    "Private car & Chinese-speaking driver",
+    "10 nights in 4-star hotels with breakfast",
+    "English hosts for cultural activities"
   ],
   "overviewTitle": "At a glance",
   "overviewDescription": "An unhurried route with three bases.",
@@ -46,7 +46,7 @@
     },
     {
       "label": "PRIVATE JOURNEY",
-      "value": "Your own party · English-speaking guide · Flexible stops"
+      "value": "Your own party · Chinese-speaking driver · Flexible stops"
     },
     {
       "label": "BEST SEASON",
@@ -97,7 +97,7 @@
       "title": "Ethnic villages & local life",
       "image": "https://d.ifengimg.com/q100/img1.ugc.ifeng.com/newugc/20210107/15/wemedia/41ca4751b4536cb23b1fc1649a8414ac23152b83_size747_w1080_h720.jpg",
       "imageAlt": "Village lanes in Azheke",
-      "description": "Explore Hani architecture, farming traditions and village life with a local guide."
+      "description": "Learn about Hani architecture, farming traditions and village life with an English-speaking host during arranged cultural activities."
     },
     {
       "title": "Seasonal golden landscapes",
@@ -135,7 +135,7 @@
       "days": "Day 1",
       "title": "Arrival & journey to Jianshui",
       "meta": "Kunming pickup · Jianshui",
-      "description": "Meet your private driver and guide in Kunming and head to Jianshui. Settle into a hotel near the old town, with a relaxed welcome and briefing if arrival time permits.",
+      "description": "Meet your Chinese-speaking driver in Kunming and travel by private car to Jianshui. Your driver can use translation tools for simple communication. Settle into a hotel near the old town, with time to explore the surroundings if arrival time permits.",
       "meals": "Overnight in Jianshui. Meals as agreed.",
       "image": "https://dimg04.c-ctrip.com/images/0101812000jnc9953FDFE.jpg",
       "imageAlt": "Jianshui old town"
@@ -180,7 +180,7 @@
       "days": "Day 6",
       "title": "A day at the rural market",
       "meta": "Market calendar · Flexible timing",
-      "description": "Visit the most culturally interesting market available during your stay. Your guide helps you interact respectfully and ask permission for portraits. This day may be swapped with Days 5 or 7.",
+      "description": "Visit a local market selected according to its traditional trading calendar. Ask permission before taking portraits. Your Chinese-speaking driver can use translation tools for simple everyday communication. This day may be swapped with Days 5 or 7.",
       "meals": "Overnight in Yuanyang. Breakfast included.",
       "image": "https://data.travelchinaguide.com/tour/image/474202.jpg",
       "imageAlt": "Yuanyang ethnic market"
@@ -231,9 +231,9 @@
   ],
   "tiers": [],
   "inclusions": [
-    "Private vehicle and driver",
-    "English-speaking guide as confirmed",
-    "10 hotel nights with breakfast",
+    "Private vehicle with a Chinese-speaking driver; translation tools support simple everyday communication",
+    "Dedicated English-speaking hosts for arranged cultural activities; no full-time professional English-speaking guide",
+    "10 nights in 4-star hotels with breakfast; room types confirmed in your proposal",
     "Tickets and arranged cultural activities in the confirmed itinerary",
     "Kunming pickup and airport transfer"
   ],
@@ -241,9 +241,18 @@
     "International and domestic flights",
     "Visa and personal travel insurance",
     "Most lunches and dinners",
-    "Tips, personal expenses and optional photography upgrades"
+    "Tips, personal expenses and optional photography upgrades",
+    "Full-time professional English-speaking guide: approximately RMB 1,400 per group per day, separately quoted and subject to confirmation"
   ],
   "bookingNotes": [
+    {
+      "title": "Driver, activity hosts & guiding",
+      "detail": "The base package includes a Chinese-speaking driver who can use translation tools for simple communication. Dedicated English-speaking hosts lead the arranged cultural activities. A full-time professional English-speaking guide is available by separate quotation, at approximately RMB 1,400 per group per day; arrangements and the final total are confirmed in writing."
+    },
+    {
+      "title": "Base-price conditions",
+      "detail": "Base quotations are based on 2 adults and 4-star hotel accommodation, outside Chinese winter and summer school holidays and Chinese public holidays. Dates, room types, activities and the final total are confirmed in your written proposal."
+    },
     {
       "title": "Lantern Festival edition",
       "detail": "Optional 12-day departure with Jianshui evening festivities, subject to the year’s confirmed program."
@@ -262,6 +271,10 @@
     }
   ],
   "faqs": [
+    {
+      "question": "Does the base price include a full-time English-speaking guide?",
+      "answer": "The base package includes a Chinese-speaking driver who can use translation tools for simple communication. Dedicated English-speaking hosts lead the arranged cultural activities. A full-time professional English-speaking guide is available by separate quotation, at approximately RMB 1,400 per group per day; arrangements and the final total are confirmed in writing."
+    },
     {
       "question": "Do I need to be a professional photographer?",
       "answer": "No. Phone photography and casual travelers are welcome; early starts are optional."
