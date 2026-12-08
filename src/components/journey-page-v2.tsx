@@ -177,9 +177,9 @@ export function JourneyPageV2({ journey, alternate }: { journey: Journey; altern
     <Testimonials />
     {storyContext && <RelatedTravelerStories locale={lang} context={storyContext} limit={1} similarRoute />}
 
-    {/* Pricing — same as 6-day: tiers empty → JourneyQuoteBand (not compact, with form) */}
+    {/* Shared quote form — same layout as all JourneyQuoteBand placements */}
     <section className="journey-price-module" id="pricing">
-      <JourneyQuoteBand quoteOnly id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />
+      <JourneyQuoteBand id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />
 
       <section className="journey-inclusions section journey-inclusions-compact" id="details">
         <div className="shell journey-inclusion-grid">

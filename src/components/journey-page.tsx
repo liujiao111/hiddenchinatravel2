@@ -186,7 +186,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
           <p className="journey-price-note site-notice">{frontmatter.priceExplanation || t("priceNoteDefault")}</p>
         </div>
         <div className="journey-quote-ask"><h3>{t("tierQuoteHeading")}</h3><p>{t("tierQuoteText", { price: completePrice })}</p><QuickAsk layout="embedded" id="ask-joy-price" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} intent="trip" /><p className="journey-quote-contract site-notice">{t("joyReplies")}</p></div>
-      </div></div></section> : isSixDayYunnanJourney || isSignature ? <JourneyQuoteBand quoteOnly={isSixDayYunnanJourney} priceNote={frontmatter.priceExplanation} id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} /> : <JourneyQuoteBand priceNote={frontmatter.priceExplanation} id="ask-joy-price" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} compact />}
+      </div></div></section> : <JourneyQuoteBand id={isSixDayYunnanJourney || isSignature ? "ask-joy" : "ask-joy-price"} source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />}
 
       <section className="journey-inclusions section journey-inclusions-compact" id="details">
         <div className="shell journey-inclusion-grid">
