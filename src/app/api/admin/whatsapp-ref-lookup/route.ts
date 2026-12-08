@@ -80,7 +80,7 @@ button:disabled{opacity:.55}#result{margin-top:20px;overflow-wrap:anywhere;line-
 </section>
 <small>历史归因在浏览器内最多保留 90 天。来源参数不等于来源真实性证明；仅展示新系统上线后成功保存的记录。</small>
 </main>
-<script>
+<script data-cfasync="false">
 (function(){
 const form=document.getElementById('lookup'),result=document.getElementById('result'),button=document.getElementById('button');
 let group;

@@ -320,6 +320,7 @@ test('Ref lookup is authenticated, and returns original source data', async () =
 test('Operator lookup prioritizes Direct session and labels old ChatGPT UTM attribution as unverified', async () => {
   const admin = require('../src/app/api/admin/whatsapp-ref-lookup/route.ts');
   const html = await (await admin.GET()).text();
+  assert.match(html, /<script data-cfasync="false">/);
   const view = new JSDOM(html, {url:'https://hiddenchinatravel.com/api/admin/whatsapp-ref-lookup', runScripts:'dangerously'});
   const win = view.window;
   const now = '2026-11-19T03:10:08.848Z';
