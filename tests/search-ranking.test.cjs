@@ -39,3 +39,8 @@ test('Chinese queries, punctuation and all-term matching work in both search sur
   assert.deepEqual(matchSearchItems(entries, '云南 隐私'), []);
   assert.deepEqual(matchSearchItems(entries, '  云南！ '), matchSearchItems(entries, '云南'));
 });
+
+ test('hyphenated day queries match ordinary duration text', async () => {
+ const { matchSearchItems } = await import('../src/lib/search-types.ts');
+ assert.equal(matchSearchItems([item('journey', { type: 'journey', keywords: ['6 days'] })], '6-day').length, 1);
+ });

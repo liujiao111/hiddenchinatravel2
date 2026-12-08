@@ -4,7 +4,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { FormEvent, KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { getSearchCategory, matchSearchItems, type SearchItem } from "@/lib/search-types";
+import { getSearchCategory, matchSearchItems, searchIndexVersion, type SearchItem } from "@/lib/search-types";
 
 type SiteSearchProps = {
   initialQuery?: string;
@@ -31,7 +31,7 @@ export function SiteSearch({ initialQuery = "", placeholderText, items: supplied
     if (items.length || loading) return;
     setLoading(true);
     try {
-      const response = await fetch(`/api/search-index?locale=${encodeURIComponent(locale)}`);
+      const response = await fetch(`/api/search-index?locale=${encodeURIComponent(locale)}&v=${searchIndexVersion}`);
       if (response.ok) setItems(await response.json() as SearchItem[]);
     } catch {
       // Keep the form usable: a submitted query still opens server-side results.
@@ -52,7 +52,7 @@ export function SiteSearch({ initialQuery = "", placeholderText, items: supplied
   useEffect(() => {
     if (!autoOpen || variant !== "header" || !initialQuery.trim() || suppliedItems?.length) return;
     let cancelled = false;
-    fetch(`/api/search-index?locale=${encodeURIComponent(locale)}`)
+    fetch(`/api/search-index?locale=${encodeURIComponent(locale)}&v=${searchIndexVersion}`)
       .then(async (response) => {
         if (response.ok) {
           const index = await response.json() as SearchItem[];

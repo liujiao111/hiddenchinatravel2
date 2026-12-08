@@ -13,6 +13,8 @@ export type SearchItem = {
   price?: string;
 };
 
+export const searchIndexVersion = "2026-12-unified";
+
 export type SearchMatch = SearchItem & { score: number };
 
 export const searchCategories = ["travel", "guides", "tools", "pages"] as const;
@@ -27,7 +29,7 @@ export function getSearchCategory(item: SearchItem): SearchCategory {
 }
 
 function normalize(value: string) {
-  return value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+  return value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 export function matchSearchItems(items: SearchItem[], query: string, limit?: number): SearchMatch[] {

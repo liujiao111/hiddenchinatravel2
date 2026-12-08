@@ -51,7 +51,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
         return <section className="search-result-group" key={group} aria-label={t(`categories.${group}`)}>
           <h2>{t(`categories.${group}`)}</h2>
           <div className="search-result-grid">{entries.map(item => {
-            if (group === "travel" && item.image) return <JourneyCard key={item.id} compact journey={{ title: item.title, subtitle: item.description, href: item.href, image: item.image, destination: item.route, duration: item.duration, fromPrice: item.price, ctaLabel: t(`view.${item.type}`), trackingLocation: "search_results" }} />;
+            if (group === "travel" && item.image) return <JourneyCard key={item.id} compact journey={{ title: item.title, subtitle: item.description, href: item.href, image: item.image, destination: item.route, duration: item.duration, fromPrice: item.price, ctaLabel: t(item.type === "journey" ? "view.journey" : "view.travel"), trackingLocation: "search_results" }} />;
             if (group === "guides" && item.type === "article" && item.image) return <GuideCard key={item.id} guide={{ title: item.title, excerpt: item.description, href: item.href, image: item.image, readLabel: t(`view.${item.type}`), trackingLocation: "search_results" }} />;
             return <Link href={item.href} key={item.id} className="search-text-result">
               <span className="search-result-type">{t(`categories.${group}`)}</span><h3>{item.title}</h3><p>{item.description}</p><span className="traveler-story-action">{t(`view.${item.type}`)} →</span>
