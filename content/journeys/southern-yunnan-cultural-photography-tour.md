@@ -233,7 +233,7 @@
   "inclusions": [
     "Private vehicle with a Chinese-speaking driver; translation tools support simple everyday communication",
     "Dedicated English-speaking hosts for arranged cultural activities; no full-time professional English-speaking guide",
-    "10 nights in 4-star hotels with breakfast; room types confirmed in your proposal",
+    "10 nights in 4-star hotels with breakfast, based on 2 adults sharing one double or twin room; specific hotels and rooms confirmed in your proposal",
     "Tickets and arranged cultural activities in the confirmed itinerary",
     "Kunming pickup and airport transfer"
   ],
@@ -251,7 +251,7 @@
     },
     {
       "title": "Base-price conditions",
-      "detail": "Base quotations are based on 2 adults and 4-star hotel accommodation, outside Chinese winter and summer school holidays and Chinese public holidays. Dates, room types, activities and the final total are confirmed in your written proposal."
+      "detail": "Base quotations are based on 2 adults sharing one double or twin room in 4-star hotels with breakfast, outside Chinese winter and summer school holidays and Chinese public holidays. Arranged cultural activities and their English-speaking hosts are included. Dates, activities and the final total are confirmed in your written proposal."
     },
     {
       "title": "Lantern Festival edition",
