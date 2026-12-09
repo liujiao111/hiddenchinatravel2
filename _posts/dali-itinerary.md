@@ -80,7 +80,7 @@ Keep the first two days above. The extra day is where we would make a decision b
 
 **Choose Cangshan for mountain scenery.** The Ximatan cable car reaches high elevations, so check the operating sections, forecast and your comfort with altitude before setting out. Bring layers and avoid treating the upper station as a guaranteed part of the day. If a lower-elevation mountain outing suits you better, investigate the Zhonghe or Gantong cable car options and their current operating arrangements.
 
-**Choose Zhoucheng for culture.** A hands-on Bai tie-dye workshop is a good alternative, especially if you are travelling with children or prefer making something to another sightseeing stop. Ask whether you will fold, bind and dye the fabric yourself, how long the session lasts, and what language the host can use.
+**Choose Zhoucheng for culture.** A hands-on Bai tie-dye workshop is a good alternative, especially if you are travelling with children or prefer making something to another sightseeing stop. Ask whether you will fold, bind and dye the fabric yourself, how long the session lasts, and what language the host can use. See our [Dali Bai tie-dye workshop](/experiences/dali-tie-dye-workshop) for available sessions and booking options.
 
 A mountain day and a village day are not interchangeable experiences, but both make sense here. Keep the mountain day flexible until you have a better idea of the weather.
 
@@ -145,7 +145,7 @@ Walk in the Old Town and use a taxi for the Three Pagodas. Xizhou, Longkan and S
 
 Save Chinese place names on your phone: 喜洲古镇 (Xizhou), 龙龛码头 (Longkan), 周城 (Zhoucheng), 双廊 (Shuanglang). For cycling, confirm the rental return location before setting off; do not assume a bicycle can be dropped anywhere along the shore.
 
-A private driver makes most sense when you want to combine several villages, travel with luggage or continue to Shaxi. You can [ask our team about transport](/contact) without booking a complete tour. An English-speaking guide can be arranged separately, subject to availability.
+A private driver makes most sense when you want to combine several villages, travel with luggage or continue to Shaxi. Explore our [Yunnan private driver service](/yunnan-private-driver) for vehicle options and transfers, or [ask our team about your route](/contact). You do not need to book a complete tour. An English-speaking guide can be arranged separately, subject to availability.
 
 ## Local experiences worth making time for
 
@@ -159,4 +159,4 @@ For Lijiang directly, the train is a practical option. Allow time to reach Dali 
 
 For Shaxi, travel by road and consider an overnight stay. Allow roughly two to three hours from the Dali area, depending on your starting point and road conditions. Shaxi is known for its Friday market; if that is important to you, check the market arrangements and build your onward dates around it.
 
-For a longer journey, explore our [Yunnan travel guide](/china-destinations/yunnan) or [private Yunnan tours](/private-yunnan-tours). You do not have to book the entire journey with us: tell us which parts you would like help with.
+For a longer journey, explore our [Yunnan travel guide](/china-destinations/yunnan). If you are combining Dali, Shaxi and Lijiang and would like help coordinating transport, accommodation or guides, [plan a private Yunnan journey with our team](/private-yunnan-tours). You do not have to book the entire journey with us: tell us which parts you would like help with.
