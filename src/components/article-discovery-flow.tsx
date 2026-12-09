@@ -46,8 +46,8 @@ export async function ArticleDiscoveryFlow({
   };
 
   return <>
-    {!compact && <>
     <RelatedExperienceProducts products={relatedExperiences} lang={lang} location="article_related_experience" />
+    {!compact && <>
     <section className="article-discovery article-yunnan">
       <div className="shell article-yunnan-layout">
         <div className="article-yunnan-copy">
