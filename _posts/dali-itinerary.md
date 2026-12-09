@@ -8,8 +8,7 @@ coverAlt: "Cangshan mountains and Erhai Lake near Dali"
 date: "2026-12-09T08:00:00+08:00"
 dateModified: "2026-12-09T08:00:00+08:00"
 author:
-  name: "Joy Liu"
-  picture: "/brand/founder/avatar-joy.webp"
+  name: "Lea"
 ogImage:
   url: "/assets/blog/dali-travel-guide/cover-cangshan-erhai.webp"
 canonical: "https://hiddenchinatravel.com/dali-itinerary"
