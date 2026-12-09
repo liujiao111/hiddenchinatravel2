@@ -42,7 +42,7 @@ heroNote: "From US$799 per person for the complete 8 days, based on two adults s
 heroIncludes:
   - "Tailor-made to your pace and interests"
   - "Private party · no shopping stops"
-  - "20% deposit refundable under written booking terms"
+  - "20% deposit after signing"
 whoFor: "First-time visitors who want Yunnan’s classic lakes, old towns, snow mountains and Shangri-La in one private journey, and can accept a few longer transfer days."
 whenToGo: "Spring and autumn are the most comfortable. Shangri-La is high and colder; winter can close some plateau roads and cable cars."
 overviewTitle: "At a glance."
@@ -189,7 +189,7 @@ faqs:
   - question: "Does the driver-guide come into the attractions with us?"
     answer: "The driver-guide looks after transport, route coordination and local context. This is not a separate attraction lecturer inside every site. A specialist site guide can be added in your proposal."
   - question: "How do payment and cancellation work?"
-    answer: "After confirming the written itinerary and signing your travel contract with Kunming Dianguoguo International Travel Agency Co., Ltd., pay a 20% deposit by a supported secure payment method. The remaining 80% is normally due after you arrive in Kunming and meet your guide; any earlier due date is disclosed before booking. Cancel more than 7 full days before departure for a full deposit refund. At 7 days or fewer, the deposit is non-refundable, subject to the signed agreement and mandatory law."
+    answer: "After confirming the written itinerary and signing your travel contract with Kunming Dianguoguo International Travel Agency Co., Ltd., pay a 20% deposit by a supported secure payment method. The remaining 80% is normally due after you arrive in Kunming and meet your guide; any earlier due date is disclosed before booking. Cancellation and change terms are provided in writing before payment."
   - question: "Is travel insurance included?"
     answer: "Your own international medical and evacuation insurance is not included. The licensed agency arranges applicable agency liability insurance; guests must be registered with their real name and passport information before coverage can apply. The new operator’s insurer, policy number, coverage limits and dates should be confirmed with your written quotation. The previous agency’s insurance policy is not evidence of this operator’s coverage."
   - question: "Can the itinerary be adjusted?"
