@@ -20,15 +20,15 @@ export const insuranceCopy = {
 } as const;
 
 export const paymentCopy = {
-  deposit: "20% deposit after you confirm the written itinerary and travel contract; fully refundable more than 7 full days before departure",
+  deposit: "20% deposit after you confirm the written itinerary and travel contract",
   balance: "The remaining 80% is normally due after you arrive in Kunming and meet your guide; supplier-heavy itineraries may require payment 7–14 days before departure when disclosed in writing",
   methods: "Pay securely by Visa, Mastercard, Apple Pay or Google Pay through Stripe, or by Alipay or WeChat Pay. We add no payment-method surcharge.",
-  product: `After you confirm the written itinerary and travel contract, pay a 20% deposit to secure your vehicle and begin confirming hotels. It is fully refundable when you cancel more than 7 full days before departure. Pay securely by Visa, Mastercard, Apple Pay or Google Pay through Stripe, or by Alipay or WeChat Pay. The remaining 80% is normally due after you arrive in Kunming and meet your guide. If an itinerary requires advance supplier settlement, a date 7–14 days before departure is disclosed in writing before you pay.`,
-  full: `After you confirm the written itinerary and travel contract, pay a 20% deposit to secure your vehicle and begin confirming hotels. It is fully refundable when you cancel more than 7 full days before departure. Pay securely by Visa, Mastercard, Apple Pay or Google Pay through Stripe, or by Alipay or WeChat Pay. The remaining 80% is normally due after you arrive in Kunming and meet your guide. If an itinerary requires advance supplier settlement, a date 7–14 days before departure is disclosed in writing before you pay.`,
+  product: `After you confirm the written itinerary and travel contract, pay a 20% deposit to secure your vehicle and begin confirming hotels. Pay securely by Visa, Mastercard, Apple Pay or Google Pay through Stripe, or by Alipay or WeChat Pay. The remaining 80% is normally due after you arrive in Kunming and meet your guide. If an itinerary requires advance supplier settlement, a date 7–14 days before departure is disclosed in writing before you pay.`,
+  full: `After you confirm the written itinerary and travel contract, pay a 20% deposit to secure your vehicle and begin confirming hotels. Pay securely by Visa, Mastercard, Apple Pay or Google Pay through Stripe, or by Alipay or WeChat Pay. The remaining 80% is normally due after you arrive in Kunming and meet your guide. If an itinerary requires advance supplier settlement, a date 7–14 days before departure is disclosed in writing before you pay.`,
 } as const;
 
 export const cancellationCopy = {
-  full: "Cancel more than 7 full days before the journey starts and the 20% deposit is refunded in full to the original payment method. At 7 days or fewer, the deposit is non-refundable. One date change has no administration fee for a documented flight cancellation, sudden serious illness or comparable event outside your reasonable control; availability, seasonal price differences and unrecoverable supplier costs still apply.",
+  full: "Cancellation and change terms are provided in writing before payment.",
 } as const;
 
 export const contractCopy = {
@@ -48,7 +48,7 @@ export const operatorFaq = {
 export const bookingSteps = [
   ["01", "Share your plans", "Send your dates, group size and what you would like the journey to feel like."],
   ["02", "Review the written proposal", "Joy and our travel specialists shape the route together. The licensed Yunnan operator confirms the written itinerary, inclusions and quotation for you to review before booking."],
-  ["03", "Confirm and pay the deposit", "Sign the travel contract with the licensed agency and pay a 20% deposit. It is fully refundable when cancelled more than 7 full days before departure."],
+  ["03", "Confirm and pay the deposit", "Sign the travel contract with the licensed agency and pay a 20% deposit."],
   ["04", "Travel, then settle the balance", "The remaining 80% is normally due after you arrive in Kunming and meet your guide; any earlier due date is disclosed before booking."],
 ] as const;
 

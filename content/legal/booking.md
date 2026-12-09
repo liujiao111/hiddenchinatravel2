@@ -3,9 +3,9 @@ type: legal
 title: "Payment & Refund Policy"
 eyebrow: "Clear terms · secure payment"
 seoTitle: "Payment & Refund Policy | Hidden China Travel"
-metaDescription: "Review secure payment methods, the 20% deposit, final-payment timing, cancellation terms and free rescheduling for private Yunnan tours."
+metaDescription: "Review secure payment methods, the 20% deposit, final-payment timing, cancellation terms and date changes for private Yunnan tours."
 canonical: "/booking"
-dateModified: "2026-11-21"
+dateModified: "2026-12-09"
 ogImage:
   url: "/home/hero.webp"
 lastUpdated: "November 21, 2026"
@@ -18,7 +18,7 @@ This policy covers private tour itineraries. For airport and station transfers, 
 ## Payment schedule
 
 1. **Review everything first.** Your proposal states the route, accommodation, vehicle, included services, exclusions, currency and total price. You may request changes before signing.
-2. **Pay a 20% deposit to confirm.** After you accept the proposal and sign the travel contract, a **20% deposit** secures your dedicated vehicle and allows the operator to begin confirming the boutique hotels and other reserved services shown in your itinerary. It is fully refundable when you cancel more than 7 full days before departure, as explained below.
+2. **Pay a 20% deposit to confirm.** After you accept the proposal and sign the travel contract, a **20% deposit** secures your dedicated vehicle and allows the operator to begin confirming the boutique hotels and other reserved services shown in your itinerary.
 3. **Pay the remaining 80% on arrival.** For most private Yunnan journeys, the balance is due after you arrive in Kunming and meet your guide, at the time and place stated in your written proposal.
 4. **Earlier balance dates are disclosed in advance.** If your itinerary includes high-demand holiday dates, premium hotels, permits, flights or other services that require advance settlement, the remaining balance may be due **7–14 days before departure**. This will be stated clearly in your proposal and contract before you pay the deposit.
 
@@ -31,20 +31,17 @@ This policy covers private tour itineraries. For airport and station transfers, 
 
 Card and digital-wallet details are entered on the payment provider's secure checkout rather than shared with us. A receipt is issued for every payment.
 
-## Flexible cancellation & refund policy
+## Cancellations, changes & refunds
 
-The cancellation clock is measured in local Yunnan time against the scheduled start date in your confirmed itinerary.
+If you cancel a private tour, the licensed operator calculates the necessary cancellation costs based on when it receives notice, the total tour price and your written travel contract. Cancellation costs close to departure or after the tour starts may exceed the deposit paid. Your contract sets out the applicable cancellation deadlines and how payments are settled. We provide these terms in writing before payment.
 
-- **More than 7 full days before departure:** your 20% deposit is fully refundable. We return the deposit to the original payment method. If early payment of the balance is required, the operator will specify in writing, before you pay the deposit, how much of that balance is refundable if you cancel during this period.
-- **7 days or fewer before departure:** the 20% deposit is non-refundable because vehicle, accommodation and operational commitments have entered the final confirmation period. If you have already paid any part of the 80% balance, we refund the recoverable portion after deducting documented, non-refundable third-party costs.
-- **After departure or for a no-show:** services already provided, missed or committed to suppliers are non-refundable. We will still seek any recoverable amount from hotels or other suppliers on your behalf.
+If you end the tour after departure, the calculation also takes into account the number of days already travelled. Where the actual necessary costs exceed the amount calculated under the contractual schedule, actual necessary costs apply, up to the total tour price. The operator assists with return travel, and responsibility for those costs depends on the reason for termination and your contract.
+
 - **Operator cancellation:** if the licensed operator cancels the journey and cannot provide an agreed alternative, you receive a full refund of tour payments made for the cancelled services.
 
-### Free rescheduling for serious disruption
+If you need to change your dates, contact us as early as possible. Changes depend on availability and your written terms. Any price difference or supplier charge will be explained before you confirm new dates.
 
-If a documented flight cancellation, sudden serious illness, natural disaster, government restriction or comparable event outside your reasonable control prevents the journey, contact us as soon as possible. We offer **one change of travel dates without an administrative change fee**, subject to guide, vehicle and hotel availability. Any seasonal price difference and any supplier charge that cannot be moved or recovered will be explained before you approve the new dates.
-
-To request a cancellation, refund or date change, reply to your booking email or contact our travel team using the same WhatsApp conversation used for planning. We acknowledge the request and, once approved, initiate the refund promptly to the original payment method. Card refunds processed by Stripe usually take **5–10 business days** to appear after initiation; Alipay, WeChat Pay and issuing banks may use different posting times. We provide the refund reference if a payment needs to be traced.
+To request a cancellation, change or refund, reply to your booking email or contact us in your existing WhatsApp conversation. The operator completes any applicable refund procedures within five working days of receiving notice of termination. Refunds go to the original payment method. The payment provider determines when the funds appear in your account.
 
 ## Booking protection & licensed operator
 
