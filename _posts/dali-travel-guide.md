@@ -14,8 +14,6 @@ ogImage:
 canonical: "https://hiddenchinatravel.com/dali-travel-guide"
 keywords:
   - dali travel guide
-  - how many days in dali
-  - where to stay in dali
   - things to do in dali
 section: "China Itinerary Planning"
 sourceUrl: "https://hiddenchinatravel.com/dali-travel-guide"
