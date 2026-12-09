@@ -17,7 +17,6 @@ keywords:
   - how many days in dali
   - where to stay in dali
   - things to do in dali
-  - dali itinerary
 section: "China Itinerary Planning"
 sourceUrl: "https://hiddenchinatravel.com/dali-travel-guide"
 relatedExperiences:
@@ -45,6 +44,8 @@ Dali is worth visiting if you want to slow down—not if you want to collect eve
 The city sits between Cangshan and Erhai Lake. Its best days are not usually the loudest ones: a walk through the old town before the holiday crowds arrive, a stretch of the lakeside ecological corridor, a village meal away from the souvenir streets, or coffee under a very blue Yunnan sky.
 
 For a first independent visit, I recommend **three nights**. That gives you one old-town day, one Erhai day, and a third day to leave open for Cangshan, Xizhou, or simply a slower morning. Trying to fit Dali, Erhai, Cangshan, Xizhou, Shuanglang, and Lijiang into one or two nights turns the place into a transport problem.
+
+For specific day-by-day routes, compare our [2, 3 and 4-day Dali itineraries](/dali-itinerary).
 
 If you are building a first Yunnan week, Dali usually fits between Kunming and Lijiang. See the practical [Kunming–Dali–Lijiang route](/china-destinations/yunnan) before treating it as a separate day trip.
 
