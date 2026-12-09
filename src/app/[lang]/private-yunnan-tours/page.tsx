@@ -208,15 +208,15 @@ const cta = L("Get a Suggested Route & Price");
   const whatsapp = buildWhatsAppUrl(undefined, lang);
 
   return <main className="tailor-preview">
-    <SiteHeader cta={{ href: "#plan", label: cta }} />
-    <JourneyHero title={L("Private Yunnan Tours, Designed Around You")} eyebrow={L("TAILOR-MADE YUNNAN")} image="/home/hero.webp" imageAlt={L("Yunnan's Jade Dragon Snow Mountain")} description={L("Explore Dali, Shaxi, Lijiang, Tiger Leaping Gorge and Shangri-La on a private journey shaped around your dates, interests and pace.")} primary={{href:"#plan",label:cta}} secondary={{href:"#routes",label:L("Explore Route Ideas")}} price={L("6-Day Private Yunnan Tour · From US$680 per person")} note={L("Based on two adults sharing one room. Final prices depend on travel dates, group size, hotels and confirmed services.")}/>
+    <SiteHeader cta={{ href: "#plan-form", label: cta }} />
+    <JourneyHero title={L("Private Yunnan Tours, Designed Around You")} eyebrow={L("TAILOR-MADE YUNNAN")} image="/home/hero.webp" imageAlt={L("Yunnan's Jade Dragon Snow Mountain")} description={L("Explore Dali, Shaxi, Lijiang, Tiger Leaping Gorge and Shangri-La on a private journey shaped around your dates, interests and pace.")} primary={{href:"#plan-form",label:cta}} secondary={{href:"#routes",label:L("Explore Route Ideas")}} price={L("6-Day Private Yunnan Tour · From US$680 per person")} note={L("Based on two adults sharing one room. Final prices depend on travel dates, group size, hotels and confirmed services.")}/>
     <section className="payment-trust-band"><div className="shell"><PaymentTrust locale={lang} /></div></section>
     <JourneyFactCards id="glance" title={L("At a glance")} cards={[
       { icon:"calendar", title:L("Flexible Duration"), lines:[L("6–12 Days"),L("A route shaped around your available time, interests and preferred pace.")] },
       { icon:"route", title:L("100% Tailor-Made & No Shopping"), lines:[L("Just Your Group"),L("Private travel shaped to your group, with no shared departures or compulsory shopping stops.")] },
       { icon:"star", title:L("One Guide, Your Language"), lines:[L("Chinese or English Included"),L("Choose your guide language at no extra charge; one dedicated driver-guide throughout.")] },
       { icon:"note", title:L("Transparent Booking"), lines:[L("20% Deposit"),L("Cancellation and change terms are provided in writing before payment.")] },
-    ]} action={{href:"#plan",label:L("Get My Route & Price")}} />
+    ]} action={{href:"#plan-form",label:L("Get My Route & Price")}} />
     <section className="section preview-fit"><div className="shell preview-two">
       <article><p className="kicker">{L("YOUR KIND OF TRIP")}</p><h2>{L("Who it's for")}</h2><p>{L("For couples, families, friends and small private groups who want local guidance without joining a scheduled tour.")}</p><p>{L("You do not need to know the exact route. A rough trip length and group size are enough.")}</p></article>
       <article><p className="kicker">{L("SEASONAL ADVICE")}</p><h2>{L("When to go")}</h2><p>{L("March to May and September to November are generally the most comfortable periods for classic Dali, Lijiang and Shangri-La routes.")}</p><p>{L("Summer is greener but wetter. Winter is quieter, with colder conditions at higher elevations.")}</p></article>
@@ -231,7 +231,7 @@ const cta = L("Get a Suggested Route & Price");
         title: r.title, subtitle: r.description, href: r.href, image: r.image, imageAlt: r.alt,
         destination: r.places, fromPrice: r.price, features: [`${L("Best for ")}${r.best}`],
         ctaLabel: r.num === "01" ? L("View the 6-Day Journey") : L("View the 8-Day Journey"),
-        secondaryHref: "#plan", secondaryLabel: L("Customize This Route"),
+        secondaryHref: "#plan-form", secondaryLabel: L("Customize This Route"),
         trackingLocation: "preview_route_" + r.num,
       }} />
     )}</div>
@@ -247,7 +247,7 @@ const cta = L("Get a Suggested Route & Price");
           <p>{L("Share your trip length, group size and interests. Our travel team will suggest a suitable route and initial price range.")}</p>
         </div>
         <div className="preview-longer-action">
-          <a className="button button-light" href="#plan" data-cta-location="preview_longer_journey">{L("Design My Longer Yunnan Journey →")}</a>
+          <a className="button button-light" href="#plan-form" data-cta-location="preview_longer_journey">{L("Design My Longer Yunnan Journey →")}</a>
         </div>
       </div>
     </div>
@@ -268,7 +268,7 @@ const cta = L("Get a Suggested Route & Price");
             <p className="sample-itinerary-note">{lang === "zh" ? "昆明接机 · 丽江送机 · 英文版 PDF · 可按日期、酒店和兴趣调整 · 不含机票及个人消费" : "Kunming arrival · Lijiang departure · English PDF · Flexible dates, hotels and experiences · Flights and personal expenses excluded"}</p>
             <div className="sample-itinerary-actions">
               <a className="button button-primary" href="/assets/samples/Hidden_China_Travel_Yunnan_Hidden_Explorer_8D7N_EN.pdf" target="_blank" rel="noopener noreferrer" data-cta-location="private_yunnan_sample_pdf">{lang === "zh" ? "查看示例行程 PDF ↗" : "View Sample Itinerary (PDF) ↗"}</a>
-              <a className="sample-itinerary-plan" href="#plan" data-cta-location="private_yunnan_sample_plan">{lang === "zh" ? "定制类似行程 →" : "Plan a Similar Trip →"}</a>
+              <a className="sample-itinerary-plan" href="#plan-form" data-cta-location="private_yunnan_sample_plan">{lang === "zh" ? "定制类似行程 →" : "Plan a Similar Trip →"}</a>
             </div>
           </div>
         </div>
@@ -323,8 +323,8 @@ const cta = L("Get a Suggested Route & Price");
       <p className="preview-centered">{L("Your signed contract controls the payment schedule, cancellation terms and refunds.")}</p><p className="preview-centered"><Link href="/booking">{lang === "zh" ? "查看完整预订、付款和取消政策 →" : "Read the full booking, payment and cancellation information →"}</Link></p>
     </div></section>
     <section className="section journey-faq" id="questions"><div className="narrow"><h2>{L("Frequently Asked Questions")}</h2>{faqs.map(([q,a])=><details key={q} id={q === faqs[faqs.length - 1][0] ? "muslim-friendly" : undefined}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></section>
-    <section className="journey-final-cta"><div><h2>{L("Your Yunnan journey starts with a conversation.")}</h2><span>{L("Tell us about your party and interests. Get a suggested route and initial price range, with no commitment to book.")}</span><a className="button button-light" href="#plan">{L("Get a Suggested Route & Price")}</a></div></section>
-    <MobileCtaBar whatsappHref={whatsapp} formHref="#plan" whatsappLabel="" formLabel={L("Get a Suggested Route & Price")} formOnly formCtaLocation="preview_mobile_route_price" />
+    <section className="journey-final-cta"><div><h2>{L("Your Yunnan journey starts with a conversation.")}</h2><span>{L("Tell us about your party and interests. Get a suggested route and initial price range, with no commitment to book.")}</span><a className="button button-light" href="#plan-form">{L("Get a Suggested Route & Price")}</a></div></section>
+    <MobileCtaBar whatsappHref={whatsapp} formHref="#plan-form" whatsappLabel="" formLabel={L("Get a Suggested Route & Price")} formOnly formCtaLocation="preview_mobile_route_price" />
     <JsonLd data={{ "@context": "https://schema.org", "@graph": [
       { "@type": "Service", name: lang === "zh" ? "云南私人定制旅行" : "Private and Tailor-Made Yunnan Tours", url: localeUrl(lang, "/private-yunnan-tours"), areaServed: { "@type": "Place", name: "Yunnan, China" }, provider: { "@type": "Organization", name: "Hidden China Travel", url: "https://hiddenchinatravel.com" } },
       { "@type": "FAQPage", mainEntity: faqs.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
