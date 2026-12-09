@@ -137,21 +137,3 @@ Leave part of the third day of the four-day route free if you would like a portr
 Take the train if you are going directly to Lijiang, allowing time to reach Dali Railway Station. If you want to visit Shaxi, travel by road and consider staying overnight. Allow roughly two to three hours from the Dali area, depending on your starting point and road conditions.
 
 For a wider trip, see our [Yunnan travel guide](/china-destinations/yunnan) and [private Yunnan tours](/private-yunnan-tours).
-
-## Frequently asked questions
-
-### Are two nights enough for Dali?
-
-Two nights may leave only one full sightseeing day. For the complete two-day itinerary, choose arrival and departure times that leave two usable days.
-
-### Which shore should I visit if I have time for just one?
-
-Choose the west shore for Xizhou and a lakeside walk or cycle ride. Give Shuanglang on the northeast shore a separate day if you have time.
-
-### What if the Cangshan cable car closes?
-
-Swap the mountain day with the lake day if the weather improves, or choose a Bai tie-dye workshop instead.
-
-### Do I need a private driver in Dali?
-
-Not for the Old Town itself. A private driver can be useful for combining villages, visiting Shuanglang or continuing to Shaxi with luggage.
