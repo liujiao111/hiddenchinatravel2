@@ -105,9 +105,9 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
     }
   }
 
-  if (status === "success") return <div data-enquiry-scroll-target className="preview-success site-notice" role="status" tabIndex={-1} ref={scrollToConfirmation}><h3>{zh ? "感谢咨询，我们已收到你的旅行需求。" : "Thank you — we received your enquiry."}</h3><p>{zh ? `我们会通过你留下的${replyChannel === "whatsapp" ? " WhatsApp" : "邮箱"}联系你，沟通云南私人路线和初步报价；提交咨询不代表预订。` : `We’ll follow up using your ${replyChannel === "whatsapp" ? "WhatsApp number" : "email address"} about a suitable Yunnan route and an initial price. No booking commitment.`}</p></div>;
+  if (status === "success") return <div id="plan-form" style={{ scrollMarginTop: 90 }} data-enquiry-scroll-target className="preview-success site-notice" role="status" tabIndex={-1} ref={scrollToConfirmation}><h3>{zh ? "感谢咨询，我们已收到你的旅行需求。" : "Thank you — we received your enquiry."}</h3><p>{zh ? `我们会通过你留下的${replyChannel === "whatsapp" ? " WhatsApp" : "邮箱"}联系你，沟通云南私人路线和初步报价；提交咨询不代表预订。` : `We’ll follow up using your ${replyChannel === "whatsapp" ? "WhatsApp number" : "email address"} about a suitable Yunnan route and an initial price. No booking commitment.`}</p></div>;
 
-  return <form data-enquiry-scroll-target className="contact-form preview-enquiry" onSubmit={submit} onFocus={() => {
+  return <form id="plan-form" style={{ scrollMarginTop: 90 }} data-enquiry-scroll-target className="contact-form preview-enquiry" onSubmit={submit} onFocus={() => {
     if (!startedRef.current) {
       startedRef.current = true;
       trackEvent("custom_journey_form_start", { form_name: "custom_journey_enquiry", page_path: window.location.pathname });
