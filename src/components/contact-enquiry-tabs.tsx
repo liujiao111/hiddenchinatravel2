@@ -16,7 +16,7 @@ export function ContactEnquiryTabs() {
   const active = selection ?? (searchParams.get("type") === "business" ? "business" : "travel");
 
   return (
-    <div>
+    <div data-enquiry-scroll-target>
       <div className="contact-enquiry-tabs" role="tablist" aria-label={t("tablist")}>
         {enquiryTypes.map((type) => (
           <button

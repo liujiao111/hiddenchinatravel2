@@ -5,6 +5,7 @@ import { createFormTracking } from "@/lib/lead-ref-client";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { scrollToConfirmation } from "@/components/hash-link";
 import { scheduleScrollToEnquire, scrollToEnquire } from "@/components/enquire-link";
 import { parseEnquiry, partySizes, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
@@ -83,7 +84,7 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="contact-form-success site-notice" role="status">
+      <div className="contact-form-success site-notice" role="status" tabIndex={-1} ref={scrollToConfirmation}>
         <h3>{t("successTitle")}</h3>
         <p>{t("successText", { replyTime: tq("replyTime") })}</p>
         {sent ? <p><a href={siteConfig.sampleItineraryPdf} download>{t("successSample")}</a></p> : null}

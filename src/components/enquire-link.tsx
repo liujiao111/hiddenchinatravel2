@@ -8,10 +8,11 @@ const retryDelays = [0, 50, 120, 250, 500, 900];
 
 export function scrollToEnquire() {
   if (typeof window === "undefined" || window.location.hash !== "#enquire") return false;
-  const form = document.getElementById("enquire");
+  const anchor = document.getElementById("enquire");
+  const form = anchor?.querySelector<HTMLElement>("[data-enquiry-scroll-target]") ?? anchor;
   if (!form) return false;
-  form.scrollIntoView({ behavior: "auto", block: "start" });
-  return Math.abs(form.getBoundingClientRect().top) < 48;
+  window.scrollTo({ top: Math.max(0, window.scrollY + form.getBoundingClientRect().top - 90), behavior: "instant" });
+  return Math.abs(form.getBoundingClientRect().top) < 100;
 }
 
 export function scheduleScrollToEnquire() {
