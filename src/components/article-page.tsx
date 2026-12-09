@@ -30,6 +30,7 @@ function formatDate(value: string, locale: AppLocale) {
 
 export async function ArticlePage({ item, alternate, lang }: { item: ContentItem; alternate?: LocaleAlternate; lang: AppLocale }) {
   const { frontmatter } = item;
+  const compactConversion = item.slug === "dali-itinerary";
   const heroImage = frontmatter.heroImage || frontmatter.coverImage;
   const heroAlt = frontmatter.heroAlt || frontmatter.coverAlt || frontmatter.title;
   const t = await getTranslations({ locale: lang, namespace: "article" });
@@ -87,11 +88,11 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
       {frontmatter.excerpt && <div className="article-intro shell"><p>{frontmatter.excerpt}</p></div>}
       <div className="article-layout shell">
         <div className="article-body"><MarkdownContent>{item.body}</MarkdownContent><TravelerStoryInline locale={lang} context={articleStoryContext(item.slug)} /></div>
-        <ArticleGuideAside section={frontmatter.section} isTransport={isTransport} lang={lang} experience={asideExperience} />
+        <ArticleGuideAside section={frontmatter.section} isTransport={isTransport} lang={lang} experience={asideExperience} editorialOnly={compactConversion} />
       </div>
     </article>
     {frontmatter.faqs?.length ? <section className="article-faq"><div className="narrow"><p className="article-section">{t("faqKicker")}</p><h2>{t("faqHeading")}</h2>{frontmatter.faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<span>+</span></summary><MarkdownContent compact>{faq.answer}</MarkdownContent></details>)}</div></section> : null}
-    <ArticleDiscoveryFlow related={related} relatedExperiences={relatedExperiences} isTransport={isTransport} sourceTitle={frontmatter.title} sourcePath={`/${item.slug}`} lang={lang} />
+    <ArticleDiscoveryFlow related={related} relatedExperiences={relatedExperiences} isTransport={isTransport} sourceTitle={frontmatter.title} sourcePath={`/${item.slug}`} lang={lang} compact={compactConversion} />
     <MobileCtaBar
       whatsappHref={whatsapp}
       formHref="#ask-joy"
