@@ -1,6 +1,7 @@
 ---
 title: "Dali Itinerary: 2, 3 or 4 Days"
-seoTitle: "Dali Itinerary: 2, 3 or 4 Days in Dali, China"
+seoTitle: "Dali Itinerary: How to Spend 2, 3 or 4 Days"
+metaDescription: "Plan 2, 3 or 4 days in Dali, China, with local advice on Erhai Lake, Bai villages and Cangshan. Compare daily routes, transport options and what to skip."
 excerpt: "Compare 2, 3 and 4-day Dali itineraries, with practical routes through the Old Town, Erhai Lake, Bai villages and Cangshan."
 coverImage: "/assets/blog/dali-travel-guide/cover-cangshan-erhai.webp"
 coverAlt: "Cangshan mountains and Erhai Lake near Dali"
@@ -123,7 +124,7 @@ In December 2026, we arranged transport for a family of four travelling with the
 
 Their route began at Dali Airport, continued through Xizhou and Shaxi, and finished at Lijiang Railway Station, with Baisha along the way. Their request was to have the freedom to stop at local markets, small shops and villages, rather than follow a fixed sightseeing checklist.
 
-This is a useful example of why the number of attractions is not always the right measure of a trip. If you have already booked a village hotel, build the route around that location instead of automatically returning to Dali Old Town each evening. Transport can be arranged separately from accommodation and guided activities.
+This is a useful example of why the number of attractions is not always the right measure of a trip. If you have already booked a village hotel, build the route around that location instead of automatically returning to Dali Old Town each evening. Transport can be arranged separately from accommodation and guided activities. For other published examples of independent travel and trip planning, explore our [traveler stories](/traveler-stories).
 
 ## Arrival and departure days
 
@@ -145,7 +146,7 @@ Walk in the Old Town and use a taxi for the Three Pagodas. Xizhou, Longkan and S
 
 Save Chinese place names on your phone: 喜洲古镇 (Xizhou), 龙龛码头 (Longkan), 周城 (Zhoucheng), 双廊 (Shuanglang). For cycling, confirm the rental return location before setting off; do not assume a bicycle can be dropped anywhere along the shore.
 
-A private driver makes most sense when you want to combine several villages, travel with luggage or continue to Shaxi. Explore our [Yunnan private driver service](/yunnan-private-driver) for vehicle options and transfers, or [ask our team about your route](/contact). You do not need to book a complete tour. An English-speaking guide can be arranged separately, subject to availability.
+Hidden China Travel helps independent travellers plan private transport, Bai cultural experiences and tailor-made journeys in Dali and across Yunnan, with services arranged through our licensed local travel agency partner. A private driver makes most sense when you want to combine several villages, travel with luggage or continue to Shaxi. Explore our [Yunnan private driver service](/yunnan-private-driver) for vehicle options and transfers, or [ask our team about your route](/contact). You do not need to book a complete tour. An English-speaking guide can be arranged separately, subject to availability.
 
 ## Local experiences worth making time for
 
