@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n-seo";
 import { experiencePath, experienceStartingPrice, type ExperienceProduct } from "@/lib/experiences";
 
-export async function ArticleGuideAside({ section, isTransport, lang, experience }: { section?: string; isTransport: boolean; lang: AppLocale; experience?: ExperienceProduct }) {
+export async function ArticleGuideAside({ section, isTransport, lang, experience, editorialOnly = false }: { section?: string; isTransport: boolean; lang: AppLocale; experience?: ExperienceProduct; editorialOnly?: boolean }) {
   const t = await getTranslations({ locale: lang, namespace: "article" });
 
   const hubs = [
@@ -28,7 +28,7 @@ export async function ArticleGuideAside({ section, isTransport, lang, experience
   const productTracking = experience ? "article_aside_experience" : isTransport ? "article_aside_private_driver" : "article_aside_featured_journey";
 
   return <aside className="article-aside" aria-label={t("asideAria")}>
-    <article className="article-aside-journey">
+    {!editorialOnly && <article className="article-aside-journey">
       <Link className="article-aside-image" href={productHref} data-cta-location={productTracking} tabIndex={-1} aria-hidden="true">
         <Image src={experience?.hero.src || (isTransport ? "/assets/partners/vehicles/five-seat-toyota.webp" : "/home/hero.webp")} alt="" fill sizes="(max-width: 900px) 100vw, 276px" />
       </Link>
@@ -41,7 +41,7 @@ export async function ArticleGuideAside({ section, isTransport, lang, experience
         <Link className="article-aside-primary" href={productHref} data-cta-location={productTracking}>{experience ? (lang==="zh"?"查看体验":"Explore this experience") : t(isTransport ? "driverCta" : "privateCta")} <span aria-hidden="true">→</span></Link>
         <Link className="article-aside-all-journeys" href={productQuoteHref} data-cta-location={experience ? "article_aside_experience_collection" : isTransport ? "article_aside_driver_quote" : "article_aside_all_journeys"}>{experience ? (lang==="zh"?"查看全部特色体验":"Explore all experiences") : t(isTransport ? "driverQuoteCta" : "privatePlanCta")} →</Link>
       </div>
-    </article>
+    </article>}
     <div className="article-aside-related">
       <span>{t("asideRelatedLabel")}</span>
       <Link href={hub.href}>{hub.label} →</Link>
