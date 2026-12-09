@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollToConfirmation } from "@/components/hash-link";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -40,7 +41,7 @@ export function BusinessEnquiryForm() {
 
   if (status === "success") {
     return (
-      <div className="contact-form-success site-notice" role="status">
+      <div className="contact-form-success site-notice" role="status" tabIndex={-1} ref={scrollToConfirmation}>
         <h3>{t("successTitle")}</h3>
         <p>{t("successText")}</p>
       </div>
