@@ -12,8 +12,22 @@ const topics = [
   { key: "tickets", href: "/attraction-tickets-in-china", matches: ["ticket", "attraction"] },
 ] as const;
 
-export async function TopicNavigation({ active, lang }: { active?: string; lang: AppLocale }) {
+export async function TopicNavigation({ active, lang, destination }: {
+  active?: string;
+  lang: AppLocale;
+  destination?: { name: string; links: readonly { name: string; href: string }[] };
+}) {
   const t = await getTranslations({ locale: lang, namespace: "topicNav" });
+  if (destination) {
+    return <nav className="topic-nav" aria-label={lang === "zh" ? `${destination.name}旅行攻略` : `${destination.name} travel guides`}>
+      <div className="shell topic-nav-inner">
+        {destination.links.map(({ name, href }) => (
+          <Link key={href} href={href} className={href === active ? "active" : undefined} aria-current={href === active ? "page" : undefined}>{name}</Link>
+        ))}
+      </div>
+    </nav>;
+  }
+
   const activeTopic = active?.toLowerCase() || "";
   return <nav className="topic-nav" aria-label={t("aria")}>
     <div className="shell topic-nav-inner">

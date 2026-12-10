@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { ContentItem } from "@/lib/content";
 import { getRelatedArticles, isTransportArticle } from "@/lib/content";
+import { getDestinationGuideNavigation } from "@/lib/destination-guide-navigation";
 import { experiences } from "@/lib/experiences";
 import { recommendExperiences } from "@/lib/experience-recommendations";
 import type { LocaleAlternate } from "@/lib/i18n-seo";
@@ -41,6 +43,12 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
   const relatedExperiences = recommendExperiences(item, experiences, isTransport);
   const asideExperience = !isTransport && frontmatter.primaryService !== "private_tours" && frontmatter.primaryService !== "private_driver" ? relatedExperiences[0] : undefined;
   const localizedArticlePath = `${lang === "zh" ? "/zh" : ""}/${item.slug}`;
+  const destination = getDestinationGuideNavigation(item.slug, lang);
+  const breadcrumbs = [
+    { name: t("breadcrumbHome"), href: "/" },
+    ...(destination?.breadcrumbs ?? [{ name: t("breadcrumbGuides"), href: "/china-travel-essentials" }]),
+    { name: frontmatter.title, href: `/${item.slug}` },
+  ];
   const articleJsonLd = {
     "@type": "Article",
     headline: frontmatter.title,
@@ -56,11 +64,10 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
     "@context": "https://schema.org",
     "@graph": [
       articleJsonLd,
-      breadcrumbList([
-        { name: t("breadcrumbHome"), href: lang === "zh" ? "/zh" : "/" },
-        { name: t("breadcrumbGuides"), href: lang === "zh" ? "/zh/china-travel-essentials" : "/china-travel-essentials" },
-        { name: frontmatter.title, href: localizedArticlePath },
-      ]),
+      breadcrumbList(breadcrumbs.map(({ name, href }) => ({
+        name,
+        href: lang === "zh" ? `/zh${href === "/" ? "" : href}` : href,
+      }))),
       ...(frontmatter.faqs?.length ? [{
         "@type": "FAQPage",
         mainEntity: frontmatter.faqs.map((faq) => ({
@@ -74,12 +81,17 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
 
   return <main>
     <SiteHeader alternate={alternate} />
-    <TopicNavigation active={frontmatter.section} lang={lang} />
+    <TopicNavigation active={destination ? `/${item.slug}` : frontmatter.section} lang={lang} destination={destination} />
     <article>
       <header className={heroImage ? "article-hero has-image" : "article-hero"}>
         {heroImage && <Image src={heroImage} alt={heroAlt} fill priority unoptimized sizes="100vw" />}
         <div className="article-hero-shade" />
-        <nav className="breadcrumbs article-breadcrumbs shell" aria-label="Breadcrumb"><Link href="/">{t("breadcrumbHome")}</Link><span>›</span><Link href="/china-travel-essentials">{t("breadcrumbGuides")}</Link><span>›</span><span>{frontmatter.title}</span></nav>
+        <nav className="breadcrumbs article-breadcrumbs shell" aria-label={lang === "zh" ? "面包屑导航" : "Breadcrumb"}>
+          {breadcrumbs.slice(0, -1).map(({ name, href }) => (
+            <Fragment key={href}><Link href={href}>{name}</Link><span aria-hidden="true">›</span></Fragment>
+          ))}
+          <span aria-current="page">{frontmatter.title}</span>
+        </nav>
         <div className="article-hero-copy shell">
           <h1>{frontmatter.title}</h1>
           <div className="article-byline"><span>{t("by", { name: frontmatter.author?.name || "Joy Liu" })}</span>{(frontmatter.dateModified || frontmatter.date) && <span>{t("updated", { date: formatDate((frontmatter.dateModified || frontmatter.date)!, lang) })}</span>}</div>
