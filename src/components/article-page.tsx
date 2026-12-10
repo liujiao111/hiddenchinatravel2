@@ -100,7 +100,10 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
       {frontmatter.excerpt && <div className="article-intro shell"><p>{frontmatter.excerpt}</p></div>}
       <div className="article-layout shell">
         <div className="article-body"><MarkdownContent>{item.body}</MarkdownContent><TravelerStoryInline locale={lang} context={articleStoryContext(item.slug)} /></div>
-        <ArticleGuideAside section={frontmatter.section} isTransport={isTransport} lang={lang} experience={asideExperience} editorialOnly={compactConversion} />
+        <ArticleGuideAside section={frontmatter.section} isTransport={isTransport} lang={lang} experience={asideExperience} editorialOnly={compactConversion} destination={destination && {
+          name: destination.name,
+          links: destination.links.filter(({ href }) => href !== `/${item.slug}`),
+        }} />
       </div>
     </article>
     {frontmatter.faqs?.length ? <section className="article-faq"><div className="narrow"><p className="article-section">{t("faqKicker")}</p><h2>{t("faqHeading")}</h2>{frontmatter.faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<span>+</span></summary><MarkdownContent compact>{faq.answer}</MarkdownContent></details>)}</div></section> : null}

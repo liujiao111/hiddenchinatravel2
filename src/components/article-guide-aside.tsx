@@ -4,7 +4,14 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/lib/i18n-seo";
 import { experiencePath, experienceStartingPrice, type ExperienceProduct } from "@/lib/experiences";
 
-export async function ArticleGuideAside({ section, isTransport, lang, experience, editorialOnly = false }: { section?: string; isTransport: boolean; lang: AppLocale; experience?: ExperienceProduct; editorialOnly?: boolean }) {
+export async function ArticleGuideAside({ section, isTransport, lang, experience, editorialOnly = false, destination }: {
+  section?: string;
+  isTransport: boolean;
+  lang: AppLocale;
+  experience?: ExperienceProduct;
+  editorialOnly?: boolean;
+  destination?: { name: string; links: readonly { name: string; href: string }[] };
+}) {
   const t = await getTranslations({ locale: lang, namespace: "article" });
 
   const hubs = [
@@ -43,9 +50,14 @@ export async function ArticleGuideAside({ section, isTransport, lang, experience
       </div>
     </article>}
     <div className="article-aside-related">
-      <span>{t("asideRelatedLabel")}</span>
-      <Link href={hub.href}>{hub.label} →</Link>
-      <Link href="/survival-kit">{t("asideKitCta")} →</Link>
+      {destination ? <>
+        <span>{lang === "zh" ? `更多${destination.name}攻略` : `More ${destination.name} guides`}</span>
+        {destination.links.map(({ name, href }) => <Link key={href} href={href}>{name} →</Link>)}
+      </> : <>
+        <span>{t("asideRelatedLabel")}</span>
+        <Link href={hub.href}>{hub.label} →</Link>
+        <Link href="/survival-kit">{t("asideKitCta")} →</Link>
+      </>}
     </div>
   </aside>;
 }
