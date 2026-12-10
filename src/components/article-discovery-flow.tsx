@@ -22,6 +22,7 @@ export async function ArticleDiscoveryFlow({
   sourceTitle,
   sourcePath,
   lang,
+  compact = false,
 }: {
   related: ContentItem[];
   relatedExperiences?: ExperienceProduct[];
@@ -29,6 +30,7 @@ export async function ArticleDiscoveryFlow({
   sourceTitle: string;
   sourcePath: string;
   lang: AppLocale;
+  compact?: boolean;
 }) {
   const t = await getTranslations({ locale: lang, namespace: "article" });
   const whatsapp = buildWhatsAppMessageUrl(`Hi Hidden China Travel team, I was reading "${sourceTitle}" and would like some help planning my first trip to China.`);
@@ -45,6 +47,7 @@ export async function ArticleDiscoveryFlow({
 
   return <>
     <RelatedExperienceProducts products={relatedExperiences} lang={lang} location="article_related_experience" />
+    {!compact && <>
     <section className="article-discovery article-yunnan">
       <div className="shell article-yunnan-layout">
         <div className="article-yunnan-copy">
@@ -73,7 +76,8 @@ export async function ArticleDiscoveryFlow({
 
     <Testimonials firstReview={/stone-forest|shilin/.test(sourcePath) ? "stone-forest" : undefined} />
 
-    <JourneyQuoteBand id="ask-joy" source={sourcePath} sourceTitle={sourceTitle} whatsapp={whatsapp} />
+    </>}
+    {!compact && <JourneyQuoteBand id="ask-joy" source={sourcePath} sourceTitle={sourceTitle} whatsapp={whatsapp} />}
 
     <section className="article-discovery article-explore">
       <div className="shell">
@@ -99,6 +103,6 @@ export async function ArticleDiscoveryFlow({
       </div>
     </section>
 
-    <PlanJourneyClose id="ask-joy-close" source={sourcePath} sourceTitle={sourceTitle} whatsapp={whatsapp} />
+    {compact ? <JourneyQuoteBand id="ask-joy" source={sourcePath} sourceTitle={sourceTitle} whatsapp={whatsapp} /> : <PlanJourneyClose id="ask-joy-close" source={sourcePath} sourceTitle={sourceTitle} whatsapp={whatsapp} />}
   </>;
 }

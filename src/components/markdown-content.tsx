@@ -26,7 +26,7 @@ const components = {
     }
     if (href.startsWith("#")) return <a href={href} {...props}>{children}</a>;
     if (href.startsWith("/go/")) return <a href={href} rel="sponsored nofollow">{children}</a>;
-    if (href.startsWith("/")) return <Link href={href} data-cta-location={href.startsWith("/experiences/") || href==="/yunnan-experiences" ? "article_inline_experience" : undefined}>{children}</Link>;
+    if (href.startsWith("/")) return <Link href={href} data-cta-location={href.startsWith("/experiences/") || href==="/yunnan-experiences" ? "article_inline_experience" : href === "/yunnan-private-driver" ? "article_inline_private_driver" : href === "/private-yunnan-tours" ? "article_inline_private_tours" : undefined}>{children}</Link>;
     return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
   },
   img: ({ src = "", alt = "" }: ComponentPropsWithoutRef<"img">) => (

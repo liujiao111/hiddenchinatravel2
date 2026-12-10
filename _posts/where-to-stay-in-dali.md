@@ -129,7 +129,7 @@ If rice noodles every morning is not for you, there is a Western-style breakfast
 
 For **2–3 nights** total, keep the whole stay in or near the Ancient Town. Splitting a short stay across two areas usually costs more time in transfers than it gives back in variety.
 
-For **4–5 nights**, splitting the stay — most nights in the Ancient Town, one or two by the lake — is a workable pattern. See the [Dali travel guide's day-count breakdown](/dali-travel-guide#how-many-days-do-you-need-in-dali) if you have not settled on a number yet.
+For **4–5 nights**, splitting the stay — most nights in the Ancient Town, one or two by the lake — is a workable pattern. See the [Dali travel guide's day-count breakdown](/dali-itinerary) if you have not settled on a number yet.
 
 With **a week or more** in Yunnan, adding a night in Xizhou or on the east shore near Shuanglang is worth considering. Keep the Ancient Town or Caicun as your base for the rest of the stop rather than moving accommodation every night.
 
