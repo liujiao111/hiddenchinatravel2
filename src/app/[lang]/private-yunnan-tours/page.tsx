@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ContentFooter } from "@/components/content-footer";
 import { JourneyHero, JourneyFactCards } from "@/components/journey-landing";
 import { RealJourneyEvidence } from "@/components/real-journey-evidence";
-import { getTravelJournal } from "@/lib/travel-journals";
+import { getTravelJournals } from "@/lib/travel-journals";
 import { JourneyCard } from "@/components/journey-card";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { PreviewEnquiryForm } from "@/components/preview-enquiry-form";
@@ -180,7 +180,7 @@ const chineseCopy: Record<string,string> = {
 export default async function PrivateYunnanTours({ params }: Props) {
   const { lang } = await params;
   setRequestLocale(lang);
-  const travelerStory = getTravelJournal("singapore-family-yunnan-private-tour", lang);
+  const travelerStories = getTravelJournals(lang);
   const L = (text: string) => lang === "zh" ? (chineseCopy[text] ?? text) : text;
   const routes = [
   { num: "01", title: L("6-Day First Encounter"), places: L("6 DAYS · KUNMING → DALI · SHAXI · LIJIANG"), image: "/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-street-corner.webp", alt: L("A stone-paved street in Shaxi"), description: L("Meet Bai artisans beside Erhai Lake, spend a quiet night in Shaxi’s old Tea Horse Road town, then give Jade Dragon Snow Mountain a full day — without rushing between stops."), best: L("First-time visitors with limited time"), price: L("From US$680 per person"), href: "/journeys/kunming-dali-shaxi-lijiang-6-days" },
@@ -276,9 +276,9 @@ const cta = L("Get a Suggested Route & Price");
         </div>
       </div>
     </section>
-    <RealJourneyEvidence locale={lang} travelerStories={travelerStory ? <>
-      <div className="traveler-story-grid traveler-story-single">
-        <TravelerStoryCard journal={travelerStory} locale={lang} />
+    <RealJourneyEvidence locale={lang} travelerStories={travelerStories.length ? <>
+      <div className={travelerStories.length === 1 ? "traveler-story-grid traveler-story-single" : "traveler-story-grid"}>
+        {travelerStories.map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={lang} />)}
       </div>
       <p className="traveler-story-archive">
         <Link className="section-heading-link" href="/traveler-stories">{lang === "zh" ? "查看全部游客故事 →" : "Explore all traveler stories →"}</Link>
