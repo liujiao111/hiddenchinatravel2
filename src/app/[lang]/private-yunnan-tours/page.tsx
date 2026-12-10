@@ -1,4 +1,4 @@
-import { RelatedTravelerStories } from "@/components/related-traveler-stories";
+import { SaraTravelerStoryCard, TravelerStoryCard } from "@/components/related-traveler-stories";
 import { Testimonials } from "@/components/testimonials";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ContentFooter } from "@/components/content-footer";
 import { JourneyHero, JourneyFactCards } from "@/components/journey-landing";
 import { RealJourneyEvidence } from "@/components/real-journey-evidence";
+import { getTravelJournals } from "@/lib/travel-journals";
 import { JourneyCard } from "@/components/journey-card";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { PreviewEnquiryForm } from "@/components/preview-enquiry-form";
@@ -179,6 +180,7 @@ const chineseCopy: Record<string,string> = {
 export default async function PrivateYunnanTours({ params }: Props) {
   const { lang } = await params;
   setRequestLocale(lang);
+  const travelerStories = getTravelJournals(lang);
   const L = (text: string) => lang === "zh" ? (chineseCopy[text] ?? text) : text;
   const routes = [
   { num: "01", title: L("6-Day First Encounter"), places: L("6 DAYS · KUNMING → DALI · SHAXI · LIJIANG"), image: "/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-street-corner.webp", alt: L("A stone-paved street in Shaxi"), description: L("Meet Bai artisans beside Erhai Lake, spend a quiet night in Shaxi’s old Tea Horse Road town, then give Jade Dragon Snow Mountain a full day — without rushing between stops."), best: L("First-time visitors with limited time"), price: L("From US$680 per person"), href: "/journeys/kunming-dali-shaxi-lijiang-6-days" },
@@ -274,7 +276,15 @@ const cta = L("Get a Suggested Route & Price");
         </div>
       </div>
     </section>
-    <RealJourneyEvidence locale={lang} />
+    <RealJourneyEvidence locale={lang} travelerStories={<>
+      <div className={travelerStories.length === 0 ? "traveler-story-grid traveler-story-single" : "traveler-story-grid"}>
+        {travelerStories.map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={lang} />)}
+        <SaraTravelerStoryCard locale={lang} />
+      </div>
+      <p className="traveler-story-archive">
+        <Link className="section-heading-link" href="/traveler-stories">{lang === "zh" ? "查看全部游客故事 →" : "Explore all traveler stories →"}</Link>
+      </p>
+    </>} />
     <section className="section preview-inclusions" id="included-excluded"><span id="quote" /><div className="shell">
       <div className="preview-heading"><p className="kicker">{L("THE 6-DAY REFERENCE JOURNEY")}</p><h2>{L("What’s Included — and What’s Not")}</h2><p>{L("The same inclusions and exclusions listed on our 6-day journey page. For the 8-day route or custom plans, your written proposal confirms the exact services.")}</p></div>
       <div className="preview-inclusion-grid">
@@ -308,7 +318,6 @@ const cta = L("Get a Suggested Route & Price");
       <article><span>03</span><h3>{L("Adjust before booking")}</h3><p>{L("Review changes to hotels, pace and experiences before booking; any change to included services or price is confirmed in writing.")}</p></article>
     </div><p className="preview-centered">{L("There is no payment or booking commitment when requesting an initial proposal.")}</p></div></section>
     <Testimonials firstReview="melissa-planning" />
-    <RelatedTravelerStories locale={lang} context={{ services: ["trip-planning"] }} focus="planning" limit={1} />
     <section className="section preview-plan" id="plan"><span id="ask-joy" /><div className="shell preview-plan-grid">
       <div className="preview-plan-joy"><div className="preview-joy-photo"><Image src="/brand/founder/portrait.webp" alt={L("Joy, founder of Hidden China Travel")} fill sizes="(max-width:700px) 100vw, 42vw" /></div><p className="kicker">{L("LOCAL PLANNING, LICENSED DELIVERY")}</p><h2>{L("Get a Suggested Yunnan Route & Price")}</h2><p>{L("You do not need a finished itinerary. Share your approximate number of days and group size, and we will suggest a realistic starting route and price range based on your interests, with bookings and on-the-ground arrangements coordinated by our licensed local team.")}</p><p><strong>{L("Yunnan-based operations team")}</strong> · Chinese- or English-speaking service · Licensed local delivery</p><p className="preview-quiet">{L("Prefer WhatsApp?")} <Link href={whatsapp} data-cta-location="preview_form_whatsapp">{L("Chat with our travel team →")}</Link></p></div>
       <PreviewEnquiryForm locale={lang} />

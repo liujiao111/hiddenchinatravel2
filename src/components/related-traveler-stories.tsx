@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LocaleLink as Link } from "@/components/locale-link";
+import { saraStory } from "@/lib/sara-traveler-story";
 import { guestReviews } from "@/lib/guest-reviews";
 import type { TravelJournal } from "@/lib/travel-journals";
 import { selectTravelerStories, type StoryContext } from "@/lib/traveler-story-recommendations";
@@ -23,6 +24,22 @@ export function TravelerStoryCard({ journal, locale, focus }: { journal: TravelJ
         <h3>{journal.title}</h3>
         {quote ? <><p>“{quote}”</p><small>{journal.traveler} · {review?.source}{review?.receivedBeforeDeparture ? (zh ? " · 返程送机前收到的反馈" : " · Feedback before final airport transfer") : ""}</small></> : <p>{journal.subtitle}</p>}
         <span className="traveler-story-action">{zh ? "阅读完整旅行故事 →" : "Read their full story →"}</span>
+      </div>
+    </Link>
+  );
+}
+
+export function SaraTravelerStoryCard({ locale }: { locale: Locale }) {
+  return (
+    <Link className="traveler-story-card" href="/traveler-stories/dali-shaxi-lijiang-family-private-driver">
+      <figure className="traveler-story-media">
+        <Image src="/assets/traveler-stories/sara-dali-lijiang/hero-family-valley.webp" alt={locale === "zh" ? "一个西班牙家庭从山景处望向云南山谷" : "A Spanish family looking across a Yunnan mountain valley"} fill sizes="(max-width: 700px) 90vw, 560px" />
+      </figure>
+      <div className="traveler-story-copy">
+        <p className="kicker">{saraStory[locale].traveler} · {locale === "zh" ? "云南家庭旅行" : "Yunnan family travel"}</p>
+        <h3>{saraStory[locale].title}</h3>
+        <p>{saraStory[locale].subtitle}</p>
+        <span className="traveler-story-action">{locale === "zh" ? "阅读完整旅行故事 →" : "Read their full story →"}</span>
       </div>
     </Link>
   );
