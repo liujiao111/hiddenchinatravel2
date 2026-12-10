@@ -13,8 +13,7 @@ import { JsonLd, breadcrumbList } from "@/components/json-ld";
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/lib/site-config";
 import { getTravelerStoryPage, type TravelerStory } from "@/lib/traveler-stories";
-import { saraStory } from "@/lib/sara-traveler-story";
-import { TravelerStoryCard } from "@/components/related-traveler-stories";
+import { SaraTravelerStoryCard, TravelerStoryCard } from "@/components/related-traveler-stories";
 import { getFeaturedJournals } from "@/lib/travel-journals";
 import styles from "./stories.module.css";
 
@@ -124,17 +123,7 @@ export default function TravelerStoriesPage() {
         <div className="shell">
             <div className="traveler-story-grid">
             {getFeaturedJournals(locale).map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={locale} />)}
-            <Link className="traveler-story-card" href="/traveler-stories/dali-shaxi-lijiang-family-private-driver">
-              <figure className="traveler-story-media">
-                <Image src="/assets/traveler-stories/sara-dali-lijiang/hero-family-valley.webp" alt={locale === "zh" ? "一个西班牙家庭从山景处望向云南山谷" : "A Spanish family looking across a Yunnan mountain valley"} fill sizes="(max-width: 700px) 90vw, 560px" />
-              </figure>
-              <div className="traveler-story-copy">
-                <p className="kicker">{saraStory[locale].traveler} · {locale === "zh" ? "云南家庭旅行" : "Yunnan family travel"}</p>
-                <h3>{saraStory[locale].title}</h3>
-                <p>{saraStory[locale].subtitle}</p>
-                <span className="traveler-story-action">{locale === "zh" ? "阅读完整旅行故事 →" : "Read their full story →"}</span>
-              </div>
-            </Link>
+            <SaraTravelerStoryCard locale={locale} />
           </div>
         </div>
         {featured.map((story, index) => (

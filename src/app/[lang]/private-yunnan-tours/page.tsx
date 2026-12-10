@@ -1,4 +1,4 @@
-import { TravelerStoryCard } from "@/components/related-traveler-stories";
+import { SaraTravelerStoryCard, TravelerStoryCard } from "@/components/related-traveler-stories";
 import { Testimonials } from "@/components/testimonials";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
@@ -276,14 +276,15 @@ const cta = L("Get a Suggested Route & Price");
         </div>
       </div>
     </section>
-    <RealJourneyEvidence locale={lang} travelerStories={travelerStories.length ? <>
-      <div className={travelerStories.length === 1 ? "traveler-story-grid traveler-story-single" : "traveler-story-grid"}>
+    <RealJourneyEvidence locale={lang} travelerStories={<>
+      <div className={travelerStories.length === 0 ? "traveler-story-grid traveler-story-single" : "traveler-story-grid"}>
         {travelerStories.map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={lang} />)}
+        <SaraTravelerStoryCard locale={lang} />
       </div>
       <p className="traveler-story-archive">
         <Link className="section-heading-link" href="/traveler-stories">{lang === "zh" ? "查看全部游客故事 →" : "Explore all traveler stories →"}</Link>
       </p>
-    </> : undefined} />
+    </>} />
     <section className="section preview-inclusions" id="included-excluded"><span id="quote" /><div className="shell">
       <div className="preview-heading"><p className="kicker">{L("THE 6-DAY REFERENCE JOURNEY")}</p><h2>{L("What’s Included — and What’s Not")}</h2><p>{L("The same inclusions and exclusions listed on our 6-day journey page. For the 8-day route or custom plans, your written proposal confirms the exact services.")}</p></div>
       <div className="preview-inclusion-grid">
