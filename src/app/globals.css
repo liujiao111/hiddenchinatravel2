@@ -1477,6 +1477,18 @@ a.footer-trust-item:hover { color:#fff; }
   margin-inline: auto;
   aspect-ratio: 3/4;
 }
+.markdown-content p:has(> .article-image img[src$="/dali-itinerary/lakeside-portrait.webp"]):has(> .article-image img[src$="/dali-itinerary/erhai-garden-swing.webp"]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 600px;
+  margin-inline: auto;
+}
+.article-image:has(img[src$="/dali-itinerary/lakeside-portrait.webp"]),
+.article-image:has(img[src$="/dali-itinerary/erhai-garden-swing.webp"]) {
+  aspect-ratio: 3/5;
+  margin: 0;
+}
 .article-image:has(img[src*="/lijiang-shangri-la/"]) { aspect-ratio:4/3; }
 .article-image:has(img[src*="yangtze-first-bend-shigu.webp"]) { aspect-ratio:1200/842; }
 .article-image:has(img[src*="dukezong-old-town-shangri-la.webp"]) { aspect-ratio:1080/1089; }

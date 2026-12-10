@@ -159,6 +159,8 @@ Bai tie-dye is particularly easy to fit into a Xizhou day. Ask about the actual 
 
 If you want a portrait session by Erhai, leave a flexible afternoon rather than placing it between two distant attractions. Check the photographer's location, outfit options and what the price includes before booking.
 
+![Portrait with an embroidered outfit and silver headdress](/assets/blog/dali-itinerary/lakeside-portrait.webp) ![Garden swing overlooking Erhai Lake and the snowy mountains](/assets/blog/dali-itinerary/erhai-garden-swing.webp)
+
 ## Continuing to Shaxi or Lijiang
 
 For Lijiang directly, the train is a practical option. Allow time to reach Dali Railway Station, which is away from the Old Town.
