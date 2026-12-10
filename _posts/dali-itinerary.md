@@ -3,14 +3,14 @@ title: "Dali Itinerary: 2, 3 or 4 Days"
 seoTitle: "Dali Itinerary: How to Spend 2, 3 or 4 Days"
 metaDescription: "Plan 2, 3 or 4 days in Dali, China, with local advice on Erhai Lake, Bai villages and Cangshan. Compare daily routes, transport options and what to skip."
 excerpt: "Compare 2, 3 and 4-day Dali itineraries, with practical routes through the Old Town, Erhai Lake, Bai villages and Cangshan."
-coverImage: "/assets/blog/dali-travel-guide/cover-cangshan-erhai.webp"
-coverAlt: "Cangshan mountains and Erhai Lake near Dali"
+coverImage: "/assets/blog/dali-itinerary/three-pagodas-reflection.webp"
+coverAlt: "The Three Pagodas of Chongsheng Temple reflected in a pond in Dali"
 date: "2026-12-09T08:00:00+08:00"
 dateModified: "2026-12-09T08:00:00+08:00"
 author:
   name: "Lea"
 ogImage:
-  url: "/assets/blog/dali-travel-guide/cover-cangshan-erhai.webp"
+  url: "/assets/blog/dali-itinerary/three-pagodas-reflection.webp"
 canonical: "https://hiddenchinatravel.com/dali-itinerary"
 keywords:
   - dali itinerary
@@ -80,7 +80,11 @@ Keep the first two days above. The extra day is where we would make a decision b
 
 **Choose Cangshan for mountain scenery.** The Ximatan cable car reaches high elevations, so check the operating sections, forecast and your comfort with altitude before setting out. Bring layers and avoid treating the upper station as a guaranteed part of the day. If a lower-elevation mountain outing suits you better, investigate the Zhonghe or Gantong cable car options and their current operating arrangements.
 
+![Erhai Lake seen between forested slopes on Cangshan](/assets/blog/dali-itinerary/cangshan-view-over-erhai.webp)
+
 **Choose Zhoucheng for culture.** A hands-on Bai tie-dye workshop is a good alternative, especially if you are travelling with children or prefer making something to another sightseeing stop. Ask whether you will fold, bind and dye the fabric yourself, how long the session lasts, and what language the host can use. See our [Dali Bai tie-dye workshop](/experiences/dali-tie-dye-workshop) for available sessions and booking options.
+
+![An artisan stitching cloth by hand in front of indigo tie-dyed textiles](/assets/blog/dali-itinerary/bai-tie-dye-artisan.webp)
 
 A mountain day and a village day are not interchangeable experiences, but both make sense here. Keep the mountain day flexible until you have a better idea of the weather.
 
@@ -105,6 +109,8 @@ Leave the afternoon open for Longkan, a café, a portrait session or simply retu
 ### Day 4: Shuanglang and the far shore
 
 Travel around the northern end of Erhai to Shuanglang. Its waterfront gives you a different perspective on the lake, looking back toward Cangshan. Have lunch there and walk rather than planning a string of roadside photo stops.
+
+![Lakeside buildings and flowers along Erhai Lake](/assets/blog/dali-itinerary/erhai-waterfront.webp)
 
 If you are staying near the Old Town, this is a longer road outing than Longkan. Agree on a pickup point before entering the pedestrian areas.
 
