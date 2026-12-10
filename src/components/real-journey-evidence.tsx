@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { hotelProof, vehicleProof } from "@/lib/journey-trust";
 import { getVehicleProof } from "@/lib/journey-trust-i18n";
 
@@ -86,12 +86,13 @@ const notes: Record<Category, string> = {
   planning: "These are planning conversation examples with identifying information obscured. Final booking terms are issued by the currently licensed operator.",
 };
 
-export function RealJourneyEvidence({ locale = "en" }: { locale?: "en" | "zh" }) {
+export function RealJourneyEvidence({ locale = "en", travelerStories }: { locale?: "en" | "zh"; travelerStories?: ReactNode }) {
   const zh = locale === "zh";
   const [active, setActive] = useState<Category>("travelers");
   const [expanded, setExpanded] = useState<Partial<Record<Category, boolean>>>({});
   const [viewing, setViewing] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const showTravelerStories = active === "travelers" && Boolean(travelerStories);
   const items = active === "vehicles" && zh ? vehiclePhotosZh : records[active];
   const selected = viewing === null ? null : items[viewing];
   const categoryTitle = (id: Category) => zh ? ({ travelers:"旅客旅程", vehicles:"车辆", hotels:"酒店实景", planning:"行程沟通" } as Record<Category,string>)[id] : categories.find(c=>c.id===id)?.label || id;
@@ -119,7 +120,9 @@ export function RealJourneyEvidence({ locale = "en" }: { locale?: "en" | "zh" })
       <div className="journey-editorial-heading real-evidence-heading">
         <span>{zh ? "真实云南旅行服务" : "BEHIND YOUR YUNNAN JOURNEY"}</span>
         <h2 id="real-evidence-title">{zh ? "真实旅程，真实安排" : "Real Journeys, Real Arrangements"}</h2>
-        <p>{zh ? "看看云南私人旅行的车辆、酒店及行程沟通示例。" : "See vehicle, hotel and planning examples from private Yunnan journeys."}</p>
+        <p>{travelerStories
+          ? (zh ? "看看客人的云南旅行故事，以及实际用车、酒店和行程沟通示例。" : "Read guest stories and see vehicle, hotel and planning examples from private Yunnan journeys.")
+          : (zh ? "看看云南私人旅行的车辆、酒店及行程沟通示例。" : "See vehicle, hotel and planning examples from private Yunnan journeys.")}</p>
       </div>
       <div className="proof-group-switch journey-proof-tabs real-evidence-tabs" role="tablist" aria-label={zh ? "真实旅行资料分类" : "Real journey evidence categories"}>
         {categories.map(category => <button key={category.id} type="button"
@@ -130,7 +133,7 @@ export function RealJourneyEvidence({ locale = "en" }: { locale?: "en" | "zh" })
           onClick={() => changeCategory(category.id)}>{categoryTitle(category.id)}</button>)}
       </div>
       <div id="real-evidence-panel" role="tabpanel" aria-labelledby={`evidence-tab-${active}`}>
-        {items.length ? <>
+        {showTravelerStories ? travelerStories : items.length ? <>
           <div className={`real-evidence-grid real-evidence-grid-${active}`}>
             {items.slice(0, expanded[active] ? items.length : 4).map((item, i) =>
               <button className="real-evidence-item" key={item.src} type="button" onClick={() => setViewing(i)} aria-label={zh ? `查看图片：${titleFor(item, i)}` : `View photo: ${item.title}`}>
@@ -141,7 +144,7 @@ export function RealJourneyEvidence({ locale = "en" }: { locale?: "en" | "zh" })
           </div>
           {items.length > 4 ? <div className="real-evidence-more"><button type="button" className="button button-light" onClick={() => setExpanded(value => ({...value, [active]: !value[active]}))}>{expanded[active] ? (zh ? "收起" : "Show fewer") : (zh ? `查看更多（${items.length-4}）` : `View more (${items.length - 4})`)}</button></div> : null}
         </> : <div className="real-evidence-pending"><h3>{zh ? "更多真实预订资料审核中" : "Real planning records, coming after review"}</h3><p>{noteFor("planning")}</p></div>}
-        <p className="real-evidence-note">{noteFor(active)}</p>
+        {!showTravelerStories && <p className="real-evidence-note">{noteFor(active)}</p>}
       </div>
     </div>
     <div className="journey-final-cta real-evidence-cta">
