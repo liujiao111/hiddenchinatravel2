@@ -66,7 +66,7 @@ export async function createLead(input: Intake): Promise<string | null> {
   const timing=clean(input.travelTiming,180), party=clean(input.party,100), service=clean(input.service,200), requirements=clean(input.requirements,12000);
   const country=clean(input.country,100), tripDays=optionalDays(input.tripDays??tripDaysFromText(input.details?.tripLength)), departure=optionalDate(input.departureDate), returnDate=optionalDate(input.returnDate), source=clean(input.source,200), notes=clean(input.notes,4000);
   const intakeOriginal={travel_timing:timing,party,service,country,trip_days:tripDays,departure_date:departure,return_date:returnDate};
-  const details=JSON.stringify({...input.details,intake_original:intakeOriginal,ai_locked_fields:input.channel==="form"?[]:Object.keys(intakeOriginal).filter(k=>{const v=intakeOriginal[k as keyof typeof intakeOriginal];return v!==""&&v!==null;})});
+  const details=JSON.stringify({...input.details,intake_original:intakeOriginal,ai_locked_fields:input.channel==="form"&&!input.details?.operator_created?[]:Object.keys(intakeOriginal).filter(k=>{const v=intakeOriginal[k as keyof typeof intakeOriginal];return v!==""&&v!==null;})});
   const digest=createHash("sha256").update(JSON.stringify([input.channel,name,email,whatsapp,timing,party,service,requirements,details,country,tripDays,departure,returnDate])).digest("hex");
   const key=ref?"ref:"+ref:input.channel+":"+(clean(input.requestId,100)||digest);
   if(ref){const existing=await crmSql("SELECT lead_id AS id FROM lead_refs WHERE ref=$1",[ref]);if(typeof existing[0]?.id==="string")return existing[0].id;}
