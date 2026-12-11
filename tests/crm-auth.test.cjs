@@ -57,11 +57,13 @@ test("Authenticated CRM record creation, edit, detail, note and REF association"
 test("CRM accepts inclusive consultation range, rejects invalid and reversed dates",async()=>{
  attempts=0;const login=await post({action:"login",password});const cookie=login.headers.get("set-cookie").split(";")[0];
  assert.equal((await post({action:"list",from:"2026-11-01",to:"2026-11-30",page:0},cookie)).status,200);
- assert.deepEqual(listArgs.slice(3),[0,"2026-11-01","2026-11-30"]);
+ assert.deepEqual(listArgs.slice(3),[0,"2026-11-01","2026-11-30","",false]);
  assert.equal((await post({action:"list",from:"2026-11-01"},cookie)).status,200);assert.equal(listArgs[5],null);
  assert.equal((await post({action:"list",from:"2026-12-01",to:"2026-11-30"},cookie)).status,400);
  assert.equal((await post({action:"list",from:"2026-02-30"},cookie)).status,400);
  assert.equal((await post({action:"list",from:123},cookie)).status,400);
+ assert.equal((await post({action:"list",view:"orders",status:"converted",reviewOnly:true},cookie)).status,200);assert.deepEqual(listArgs.slice(1),["","converted",0,null,null,"orders",true]);
+ assert.equal((await post({action:"list",view:"unknown"},cookie)).status,400);
 });
 test("CRM HTML returns login and finance UI; embedded JS parses",async()=>{
  const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/历史导入经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
