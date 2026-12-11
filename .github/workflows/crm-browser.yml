@@ -1,0 +1,27 @@
+name: CRM browser acceptance
+on:
+  push:
+    branches: [feature/crm-workspace-redesign]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install isolated browser test dependency
+        run: |
+          mkdir -p "$RUNNER_TEMP/crm-browser"
+          npm install --prefix "$RUNNER_TEMP/crm-browser" --no-save --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/crm-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test actual Chromium rendering
+        run: NODE_PATH="$RUNNER_TEMP/crm-browser/node_modules" node tests/crm-browser.cjs
+      - name: Save synthetic UI screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crm-browser-screenshots
+          path: artifacts/crm-browser/
+          retention-days: 7
