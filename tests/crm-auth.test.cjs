@@ -66,6 +66,6 @@ test("CRM accepts inclusive consultation range, rejects invalid and reversed dat
  assert.equal((await post({action:"list",view:"unknown"},cookie)).status,400);
 });
 test("CRM HTML returns login and finance UI; embedded JS parses",async()=>{
- const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/历史导入经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
+ const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/累计经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
 });
 test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;});
