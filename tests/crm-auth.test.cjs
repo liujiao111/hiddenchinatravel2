@@ -11,10 +11,10 @@ delete process.env.CRM_ADMIN_SECRET;
 const password="crm-test-secret-not-a-real-password";
 process.env.WHATSAPP_REF_LOOKUP_SECRET=password;
 let attempts=0, dbFailure=false;
-const id="aaaaaaaa-1111-4111-8111-111111111111";let saved=null,notes=[],attached=[];
+const id="aaaaaaaa-1111-4111-8111-111111111111";let saved=null,notes=[],attached=[],listArgs=[];
 const native=Module._load;
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,createLead:async v=>{saved={...v,id};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>notes.push(n),attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:async()=>{if(dbFailure)throw Error("test database unavailable");return [{attempts:++attempts}];},dashboard:async()=>({travel:1,finance:[]}),listLeads:async()=>({items:[],hasMore:false})};
+ if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>notes.push(n),attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:async()=>{if(dbFailure)throw Error("test database unavailable");return [{attempts:++attempts}];},dashboard:async()=>({travel:1,finance:[]}),listLeads:async(...args)=>{listArgs=args;return {items:[],hasMore:false};}};
  if(request==="@/lib/whatsapp-ref-store")return {WHATSAPP_REF_PATTERN:/^HCT-\d{8}-[A-F0-9]{16}$/,findWhatsAppSource:async()=>({status:"form_submitted"})};
  if(request==="@/lib/crm-ai")return {};
  return native.call(this,request,parent,isMain);
@@ -54,7 +54,16 @@ test("Authenticated CRM record creation, edit, detail, note and REF association"
  assert.equal((await post({action:"attach",id,ref:"HCT-20261211-0123456789ABCDEF"},cookie)).status,200);assert.equal(attached.length,1);
  assert.equal((await post({action:"edit",id,patch},cookie+"tampered")).status,401);
 });
+test("CRM accepts inclusive consultation range, rejects invalid and reversed dates",async()=>{
+ attempts=0;const login=await post({action:"login",password});const cookie=login.headers.get("set-cookie").split(";")[0];
+ assert.equal((await post({action:"list",from:"2026-11-01",to:"2026-11-30",page:0},cookie)).status,200);
+ assert.deepEqual(listArgs.slice(3),[0,"2026-11-01","2026-11-30"]);
+ assert.equal((await post({action:"list",from:"2026-11-01"},cookie)).status,200);assert.equal(listArgs[5],null);
+ assert.equal((await post({action:"list",from:"2026-12-01",to:"2026-11-30"},cookie)).status,400);
+ assert.equal((await post({action:"list",from:"2026-02-30"},cookie)).status,400);
+ assert.equal((await post({action:"list",from:123},cookie)).status,400);
+});
 test("CRM HTML returns login and finance UI; embedded JS parses",async()=>{
- const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/历史导入经营数据/);assert.match(html,/服务天数/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
+ const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/历史导入经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
 });
 test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;});
