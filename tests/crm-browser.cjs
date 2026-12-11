@@ -1,0 +1,25 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {chromium}=require("playwright");
+const html=fs.readFileSync(path.join(__dirname,"../src/app/api/admin/crm/ui.ts"),"utf8").split("String.raw"+String.fromCharCode(96))[1].split(String.fromCharCode(96)+";")[0];
+const row={id:"11111111-1111-4111-8111-111111111111",name:"Synthetic Customer with a moderately long name",country:"意大利",party:"3",trip_days:7,departure_date:"2027-03-25",return_date:"2027-03-31",service:"私家团",category:"travel",status:"following",channel:"email",source:"Google Organic",currency:"CNY",payment_status:"unknown",personal_profit_mode:"fixed",created_at:"2026-12-11T01:00:00Z",requirements:"Original synthetic consultation",refs:[],activities:[]};
+(async()=>{const browser=await chromium.launch({headless:true});try{
+const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];page.on("pageerror",e=>errors.push(e.message));let saved=structuredClone(row);
+await page.route("https://crm.test/api/admin/crm",async route=>{if(route.request().method()==="GET")return route.fulfill({status:200,contentType:"text/html",body:html});const p=route.request().postDataJSON();let result=p.action==="summary"?{travel:1,finance:[],historical:[]}:p.action==="list"?{items:[saved],total:1,hasMore:false}:p.action==="detail"?saved:{ok:true};if(p.action==="edit")saved={...saved,...p.patch};await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});});
+await page.goto("https://crm.test/api/admin/crm");await page.locator("#rows tr").first().waitFor();
+assert.equal(await page.locator("#tableHead th").first().textContent(),"客户姓名");
+assert.equal(await page.locator("#tableHead th").last().textContent(),"操作");
+const sizing=()=>page.locator("#tableScroll").evaluate(n=>({width:n.clientWidth,scroll:n.scrollWidth}));
+let size=await sizing();assert.ok(size.scroll<=size.width+2,"1366 compact must fit: "+JSON.stringify(size));
+fs.mkdirSync("artifacts/crm-browser",{recursive:true});await page.screenshot({path:"artifacts/crm-browser/desktop-1366.png"});
+await page.locator("#columnView").selectOption("full");await page.locator("#tableScroll").evaluate(n=>{n.scrollLeft=650;});await page.waitForTimeout(60);
+const edges=await page.evaluate(()=>{const t=document.querySelector("#tableScroll").getBoundingClientRect(),a=document.querySelector("#rows .nameCell").getBoundingClientRect(),b=document.querySelector("#rows .editCell").getBoundingClientRect();return {left:a.left-t.left,right:t.right-b.right,nameWidth:a.width,editWidth:b.width};});
+assert.ok(Math.abs(edges.left)<3&&Math.abs(edges.right)<3&&edges.nameWidth>100&&edges.editWidth>50,"sticky columns "+JSON.stringify(edges));
+await page.screenshot({path:"artifacts/crm-browser/full-sticky.png"});
+await page.locator("#rows .editBtn").click();await page.locator("#detailPanel").waitFor();assert.ok(await page.locator("#listPanel").isVisible());await page.locator('#detailForm [name="country"]').fill("法国");await page.screenshot({path:"artifacts/crm-browser/drawer.png"});await page.locator("#saveDetail").click();await page.locator("#detailPanel").waitFor({state:"hidden"});await page.waitForFunction(()=>document.querySelector("#rows").textContent.includes("法国"));assert.equal(saved.country,"法国");
+await page.locator("#columnView").selectOption("compact");await page.setViewportSize({width:1093,height:614});await page.screenshot({path:"artifacts/crm-browser/desktop-125pct-equivalent.png"});
+await page.setViewportSize({width:1920,height:1080});await page.screenshot({path:"artifacts/crm-browser/desktop-1920.png"});
+await page.setViewportSize({width:390,height:844});size=await sizing();assert.ok(size.scroll<=size.width+2,"mobile card must fit: "+JSON.stringify(size));await page.screenshot({path:"artifacts/crm-browser/mobile.png"});await page.locator("#rows .editBtn").click();await page.locator("#detailPanel").waitFor();assert.ok(Math.abs((await page.locator("#detailPanel").boundingBox()).width-390)<2);await page.screenshot({path:"artifacts/crm-browser/mobile-edit.png"});
+assert.deepEqual(errors,[]);console.log("Real Chromium workspace layout, sticky edges, drawer save and mobile checks passed");
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
