@@ -1,7 +1,7 @@
 name: CRM browser acceptance
 on:
   push:
-    branches: [feature/crm-workspace-redesign]
+    branches: [feature/crm-workspace-redesign, feature/crm-action-workbench]
   workflow_dispatch:
 permissions:
   contents: read
