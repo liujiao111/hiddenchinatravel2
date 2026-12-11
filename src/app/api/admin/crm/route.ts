@@ -96,7 +96,7 @@ export async function POST(request:Request){
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
         const ref=clean(data.ref,60).toUpperCase();if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const attribution=ref?await findWhatsAppSource(ref).catch(()=>null):null;
-        const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
+        const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,details:{operator_created:true},travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
         return id?json({id}):json({error:"客户保存结果待核实，请先搜索再重试"},409);
       }
       case "edit": {
@@ -116,7 +116,7 @@ export async function POST(request:Request){
       }
       case "ai":{
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
-        return json(await processLeadAI(data.id));
+        return json(await processLeadAI(data.id,true));
       }
       default:return json({error:"Unknown action"},400);
     }
