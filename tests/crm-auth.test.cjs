@@ -13,7 +13,7 @@ process.env.WHATSAPP_REF_LOOKUP_SECRET=password;
 let attempts=0, dbFailure=false;
 const native=Module._load;
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {crmConfigured:()=>true,crmSql:async()=>{if(dbFailure)throw Error("test database unavailable");return [{attempts:++attempts}];},dashboard:async()=>({travel:1,finance:[]}),listLeads:async()=>({items:[],hasMore:false})};
+ if(request==="@/lib/crm-store")return {clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:async()=>{if(dbFailure)throw Error("test database unavailable");return [{attempts:++attempts}];},dashboard:async()=>({travel:1,finance:[]}),listLeads:async()=>({items:[],hasMore:false})};
  if(request==="@/lib/whatsapp-ref-store")return {};
  if(request==="@/lib/crm-ai")return {};
  return native.call(this,request,parent,isMain);
