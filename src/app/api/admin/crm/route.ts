@@ -8,7 +8,7 @@ import { crmHtml } from "./ui";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
-const headers={"Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY"};
+const headers={"Cache-Control":"private, no-store, no-cache, max-age=0, must-revalidate","CDN-Cache-Control":"no-store","Cloudflare-CDN-Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY"};
 const cookie="hct_crm_session";
 const base="/api/admin/crm";
 const json=(body:unknown,status=200,extra:Record<string,string>={})=>Response.json(body,{status,headers:{...headers,...extra}});
@@ -74,15 +74,15 @@ export async function POST(request:Request){
     switch(data.action){
       case "summary": return json(await dashboard());
       case "list": {
-        const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0);
-        if((category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number]))||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
+        const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0),view=clean(data.view,20);
+        if((category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number])&&!["active","converted"].includes(status))||!["","customers","orders","business"].includes(view)||(data.reviewOnly!=null&&typeof data.reviewOnly!=="boolean")||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
         let from:string|null=null,to:string|null=null;
         try{
           if((data.from!=null&&typeof data.from!=="string")||(data.to!=null&&typeof data.to!=="string"))throw Error("Invalid date");
           from=optionalDate(data.from);to=optionalDate(data.to);
         }catch{return json({error:"咨询日期格式无效"},400);}
         if(from&&to&&from>to)return json({error:"开始日期不能晚于结束日期"},400);
-        return json(await listLeads(clean(data.search,120),category,status,page,from,to));
+        return json(await listLeads(clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true));
       }
       case "detail": {
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
