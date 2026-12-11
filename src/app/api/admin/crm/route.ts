@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { checkDriverRateLimit } from "@/lib/driver-distributed-rate-limit.mjs";
+
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
-import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays } from "@/lib/crm-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, crmSql } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { crmHtml } from "./ui";
 
@@ -21,6 +21,14 @@ function validSession(request:Request){
   const parts=token.split(".");
   return parts.length===3 && /^\d+$/.test(parts[0]) && Number(parts[0])>Date.now() && equal(parts[2],signature(parts[0]+"."+parts[1]));
 }
+async function loginLimit(request:Request) {
+  const now=Date.now(), bucket=Math.floor(now/600000);
+  const addr=(request.headers.get("x-vercel-forwarded-for")||request.headers.get("x-real-ip")||"unknown").trim().slice(0,100);
+  const hash=createHmac("sha256",secret()).update("crm-login:"+addr).digest("hex");
+  const rows=await crmSql("WITH expired AS (DELETE FROM crm_login_limits WHERE bucket<$1::bigint-2), attempt AS (INSERT INTO crm_login_limits(bucket,client_hash) VALUES($1::bigint,$2) ON CONFLICT(bucket,client_hash) DO UPDATE SET attempts=LEAST(crm_login_limits.attempts+1,7) RETURNING attempts) SELECT attempts FROM attempt",[bucket,hash]);
+  if(!rows.length)throw Error("CRM login rate limit returned no row");
+  return {allowed:Number(rows[0].attempts)<=6,retryAfter:Math.max(1,Math.ceil(((bucket+1)*600000-now)/1000))};
+}
 function sessionCookie(value:string,age:number){return cookie+"="+value+"; Path="+base+"; HttpOnly; Secure; SameSite=Strict; Max-Age="+age;}
 export async function GET(){
   return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
@@ -33,7 +41,7 @@ export async function POST(request:Request){
   let data:Record<string,unknown>;
   try{const raw=await request.text();if(raw.length>30000)return json({error:"请求过长"},413);data=JSON.parse(raw);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();}catch{return json({error:"Invalid JSON"},400);}
   if(data.action==="login"){
-    try{const limit=await checkDriverRateLimit(request,"crm-login");if(!limit.allowed)return json({error:"尝试次数过多，请稍后再试"},429,{"Retry-After":String(limit.retryAfter)});}catch{return json({error:"登录暂不可用"},503);}
+    try{const limit=await loginLimit(request);if(!limit.allowed)return json({error:"尝试次数过多，请稍后再试"},429,{"Retry-After":String(limit.retryAfter)});}catch(error){console.error("[crm] login limit unavailable",error instanceof Error?error.message:"unknown");return json({error:"登录服务数据库连接异常"},503);}
     if(typeof data.password!=="string"||data.password.length>512||!equal(data.password,secret()))return json({error:"登录密钥错误"},401);
     const payload=String(Date.now()+8*3600000)+"."+randomBytes(24).toString("base64url");
     return json({ok:true},200,{"Set-Cookie":sessionCookie(payload+"."+signature(payload),8*3600)});
