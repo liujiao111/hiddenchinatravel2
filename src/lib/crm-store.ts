@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 
 type Params = (string | number | null)[];
 type Row = Record<string, unknown>;
-export const categories = ["travel","business","spam","review"] as const;
-export const statuses = ["new","following","quote_pending","quoted","payment_pending","booked","completed","paused","lost","cancelled"] as const;
+export const categories = ["travel","business","spam","review","invalid"] as const;
+export const statuses = ["new","following","quote_pending","quoted","payment_pending","booked","in_progress","completed","paused","lost","cancelled"] as const;
 export const channels = ["form","email","whatsapp","wechat","manual"] as const;
 export const paymentStatuses = ["unknown","unpaid","deposit_confirmed","paid_confirmed"] as const;
 export const currencies = ["CNY","USD","EUR","GBP","JPY","MYR","SGD","AUD","THB"] as const;
@@ -37,19 +37,40 @@ export type Intake = {
   channel: typeof channels[number]; category?: typeof categories[number];
   name?: string; email?: string; whatsapp?: string; travelTiming?: string; party?: string;
   service?: string; requirements: string; ref?: string; attribution?: unknown;
-  requestId?: string; details?: Record<string,unknown>;
+  requestId?: string; details?: Record<string,unknown>; country?: string; tripDays?: number | null; departureDate?: string; returnDate?: string; source?: string; notes?: string;
 };
+export function tripDaysFromText(value: unknown): number | null {
+  const text=clean(value,100);
+  const m=text.match(/^\s*(\d{1,3})\s*(?:days?\b|天|日|D(?:\b|\d))/i)||text.match(/^\s*(\d{1,3})\s*$/);
+  const n=m?Number(m[1]):0;
+  return Number.isInteger(n)&&n>=1&&n<=366?n:null;
+}
+export function optionalDate(value:unknown): string | null {
+  const d=clean(value,30);
+  if(!d)return null;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))throw Error("Invalid date");
+  const parsed=new Date(d+"T00:00:00Z");
+  if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==d)throw Error("Invalid date");
+  return d;
+}
+export function optionalDays(value:unknown): number | null {
+  if(value===null||value===undefined||value==="")return null;
+  const n=Number(value);
+  if(!Number.isInteger(n)||n<1||n>366)throw Error("Invalid trip days");
+  return n;
+}
 export async function createLead(input: Intake): Promise<string | null> {
   const ref = clean(input.ref,60).toUpperCase();
   if (ref && !/^HCT-\d{8}-[A-F0-9]{16}$/.test(ref)) throw Error("Invalid Ref");
   const name=clean(input.name,120), email=clean(input.email,254).toLowerCase(), whatsapp=clean(input.whatsapp,40);
   const timing=clean(input.travelTiming,180), party=clean(input.party,100), service=clean(input.service,200), requirements=clean(input.requirements,12000);
   const details=JSON.stringify(input.details || {});
-  const digest=createHash("sha256").update(JSON.stringify([input.channel,name,email,whatsapp,timing,party,service,requirements,details])).digest("hex");
+  const country=clean(input.country,100), tripDays=optionalDays(input.tripDays??tripDaysFromText(input.details?.tripLength)), departure=optionalDate(input.departureDate), returnDate=optionalDate(input.returnDate), source=clean(input.source,200), notes=clean(input.notes,4000);
+  const digest=createHash("sha256").update(JSON.stringify([input.channel,name,email,whatsapp,timing,party,service,requirements,details,country,tripDays,departure,returnDate])).digest("hex");
   const key=input.channel+":"+(clean(input.requestId,100)||digest);
   const rows=await crmSql(
-    "WITH added AS (INSERT INTO leads(intake_key,channel,category,name,email,whatsapp,travel_timing,party,service,requirements,details,ai_status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,'pending') ON CONFLICT(intake_key) DO NOTHING RETURNING id), event AS (INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'intake',$10 FROM added), refs AS (INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $12,id,$13::jsonb FROM added WHERE $12 <> '' ON CONFLICT(ref) DO NOTHING), job AS (INSERT INTO crm_jobs(lead_id,kind) SELECT id,'classify' FROM added) SELECT id FROM added UNION ALL SELECT id FROM leads WHERE intake_key=$1 LIMIT 1",
-    [key,input.channel,input.category||"review",name,email,whatsapp,timing,party,service,requirements,details,ref,JSON.stringify(input.attribution||null)]);
+    "WITH added AS (INSERT INTO leads(intake_key,channel,category,name,email,whatsapp,travel_timing,party,service,requirements,details,ai_status,country,trip_days,departure_date,return_date,source_override,internal_notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,'pending',$14,$15::int,$16::date,$17::date,$18,$19) ON CONFLICT(intake_key) DO NOTHING RETURNING id), event AS (INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'intake',$10 FROM added), refs AS (INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $12,id,$13::jsonb FROM added WHERE $12 <> '' ON CONFLICT(ref) DO NOTHING), job AS (INSERT INTO crm_jobs(lead_id,kind) SELECT id,'classify' FROM added) SELECT id FROM added UNION ALL SELECT id FROM leads WHERE intake_key=$1 LIMIT 1",
+    [key,input.channel,input.category||"review",name,email,whatsapp,timing,party,service,requirements,details,ref,JSON.stringify(input.attribution||null),country,tripDays,departure,returnDate,source,notes]);
   return typeof rows[0]?.id==="string"?rows[0].id:null;
 }
 
@@ -68,7 +89,7 @@ export async function captureCrm(input: Intake): Promise<string | null> {
   } catch { console.error("[crm] intake unavailable; existing mail path retained"); return null; }
 }
 export async function listLeads(search: string, category: string, status: string, page: number) {
-  const rows=await crmSql("SELECT row_to_json(t)::text AS data FROM (SELECT l.id,l.name,l.email,l.whatsapp,l.channel,l.category,l.status,l.travel_timing,l.party,l.service,l.summary,l.owner,l.followup_date,l.quote_amount,l.currency,l.payment_status,l.ai_status,l.created_at,l.updated_at,(SELECT min(ref) FROM lead_refs WHERE lead_id=l.id) AS ref FROM leads l WHERE ($1='' OR concat_ws(' ',l.name,l.email,l.whatsapp,l.travel_timing,l.service,l.requirements,l.summary) ILIKE '%'||$1||'%' OR EXISTS(SELECT 1 FROM lead_refs r WHERE r.lead_id=l.id AND r.ref ILIKE '%'||$1||'%')) AND ($2='' OR category=$2) AND ($3='' OR status=$3) ORDER BY updated_at DESC,id LIMIT 51 OFFSET $4) t",[clean(search,120),category,status,page*50]);
+  const rows=await crmSql("SELECT row_to_json(t)::text AS data FROM (SELECT l.id,l.name,l.email,l.whatsapp,l.channel,l.category,l.status,l.country,l.travel_timing,l.departure_date,l.return_date,l.effective_trip_days,l.party,l.service,l.summary,l.internal_notes,l.owner,l.followup_date,l.quote_amount,l.ground_cost,l.extra_cost,l.total_profit,l.personal_profit,l.personal_profit_mode,l.personal_profit_ratio,l.personal_profit_fixed,l.actual_profit,l.actual_personal_profit,l.settled_on,l.booked_at,l.currency,l.payment_status,l.ai_status,l.created_at,l.updated_at,COALESCE(NULLIF(l.source_override,''),(SELECT COALESCE(NULLIF(attribution#>>'{last,source_label}',''),NULLIF(attribution#>>'{last,source}',''),NULLIF(attribution#>>'{session,source_label}','')) FROM lead_refs WHERE lead_id=l.id AND attribution IS NOT NULL ORDER BY created_at DESC,ref LIMIT 1),'未知') AS source,(SELECT min(ref) FROM lead_refs WHERE lead_id=l.id) AS ref FROM leads l WHERE ($1='' OR concat_ws(' ',l.name,l.email,l.whatsapp,l.country,l.travel_timing,l.service,l.requirements,l.summary,l.internal_notes,l.source_override) ILIKE '%'||$1||'%' OR EXISTS(SELECT 1 FROM lead_refs r WHERE r.lead_id=l.id AND r.ref ILIKE '%'||$1||'%')) AND ($2='' OR category=$2) AND ($3='' OR status=$3) ORDER BY updated_at DESC,id LIMIT 51 OFFSET $4) t",[clean(search,120),category,status,page*50]);
   return {items:rows.slice(0,50).map(unpack),hasMore:rows.length>50};
 }
 export async function leadDetail(id: string) {
@@ -76,13 +97,15 @@ export async function leadDetail(id: string) {
   return unpack(rows[0]);
 }
 export async function dashboard() {
-  const rows=await crmSql("SELECT json_build_object('travel',count(*) FILTER(WHERE category='travel'),'review',count(*) FILTER(WHERE category='review'),'business',count(*) FILTER(WHERE category='business'),'spam',count(*) FILTER(WHERE category='spam'),'followup',count(*) FILTER(WHERE followup_date<=CURRENT_DATE AND status NOT IN ('completed','lost','cancelled') AND category IN ('travel','business')),'quote_pending',count(*) FILTER(WHERE category='travel' AND status='quote_pending'),'payment_pending',count(*) FILTER(WHERE category='travel' AND status='payment_pending'),'ai_pending',count(*) FILTER(WHERE ai_status IN ('pending','failed')))::text AS data FROM leads");
-  return unpack(rows[0]);
+  const rows=await crmSql("SELECT json_build_object('travel',count(*) FILTER(WHERE category='travel'),'review',count(*) FILTER(WHERE category='review'),'business',count(*) FILTER(WHERE category='business'),'invalid',count(*) FILTER(WHERE category='invalid'),'spam',count(*) FILTER(WHERE category='spam'),'followup',count(*) FILTER(WHERE followup_date<=CURRENT_DATE AND status NOT IN ('completed','lost','cancelled') AND category IN ('travel','business')),'quote_pending',count(*) FILTER(WHERE category='travel' AND status='quote_pending'),'payment_pending',count(*) FILTER(WHERE category='travel' AND status='payment_pending'),'ai_pending',count(*) FILTER(WHERE ai_status IN ('pending','failed')),'booked',count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')))::text AS data FROM leads");
+  const data=unpack(rows[0])||{};
+  const finance=await crmSql("SELECT row_to_json(t)::text AS data FROM (SELECT currency,count(*) FILTER(WHERE status IN ('booked','in_progress','completed') AND booked_at>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai') AS month_booked_count,sum(quote_amount) FILTER(WHERE status IN ('booked','in_progress','completed') AND booked_at>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai') AS month_booked_amount,sum(ground_cost) FILTER(WHERE status IN ('booked','in_progress','completed') AND booked_at>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai') AS month_ground_cost,sum(total_profit) FILTER(WHERE status IN ('booked','in_progress','completed') AND booked_at>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai') AS month_estimated_profit,sum(personal_profit) FILTER(WHERE status IN ('booked','in_progress','completed') AND booked_at>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai') AS month_personal_profit,sum(actual_profit) FILTER(WHERE settled_on>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai')::date) AS month_actual_profit,sum(actual_personal_profit) FILTER(WHERE settled_on>=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai')::date) AS month_actual_personal_profit FROM leads WHERE category='travel' GROUP BY currency ORDER BY currency) t");
+  return {...data,finance:finance.map(unpack)};
 }
 export async function updateLead(id:string, patch:Row) {
   const sets:string[]=[], params:Params=[id];
-  const allowed: Record<string,readonly string[]>={category:categories,status:statuses,payment_status:paymentStatuses,currency:currencies};
-  const limits:Record<string,number>={name:120,email:254,whatsapp:40,travel_timing:180,party:100,service:200,requirements:12000,summary:4000,next_action:2000,owner:100};
+  const allowed: Record<string,readonly string[]>={category:categories,status:statuses,payment_status:paymentStatuses,currency:currencies,personal_profit_mode:["fixed","ratio"],channel:channels};
+  const limits:Record<string,number>={name:120,email:254,whatsapp:40,travel_timing:180,party:100,service:200,requirements:12000,summary:4000,next_action:2000,owner:100,country:100,source_override:200,internal_notes:4000};
   for(const [key,options] of Object.entries(allowed)) if(Object.hasOwn(patch,key)){
     if(typeof patch[key]!=="string"||!options.includes(patch[key] as string)) throw Error("Invalid "+key);
     params.push(patch[key] as string); sets.push(key+"=$"+params.length);
@@ -90,14 +113,21 @@ export async function updateLead(id:string, patch:Row) {
   for(const [key,limit] of Object.entries(limits)) if(Object.hasOwn(patch,key)){
     params.push(clean(patch[key],limit));sets.push(key+"=$"+params.length);
   }
-  if(Object.hasOwn(patch,"followup_date")){
-    const d=clean(patch.followup_date,10); if(d&&!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw Error("Invalid date");
-    params.push(d||null);sets.push("followup_date=$"+params.length+"::date");
+  for(const key of ["followup_date","departure_date","return_date","settled_on"]){
+    if(!Object.hasOwn(patch,key))continue;
+    params.push(optionalDate(patch[key]));sets.push(key+"=$"+params.length+"::date");
   }
-  if(Object.hasOwn(patch,"quote_amount")){
-    const q=clean(String(patch.quote_amount??""),30); if(q&&!/^\d{1,10}(\.\d{1,2})?$/.test(q)) throw Error("Invalid quote");
-    params.push(q||null);sets.push("quote_amount=$"+params.length+"::numeric");
+  if(Object.hasOwn(patch,"trip_days")){
+    params.push(optionalDays(patch.trip_days));sets.push("trip_days=$"+params.length+"::int");
   }
+  for(const key of ["quote_amount","ground_cost","extra_cost","personal_profit_fixed","personal_profit_ratio","actual_profit","actual_personal_profit"]){
+    if(!Object.hasOwn(patch,key))continue;
+    const q=clean(String(patch[key]??""),30),signed=["personal_profit_fixed","actual_profit","actual_personal_profit"].includes(key);
+    if(q&&!(signed?/^-?\d{1,10}(\.\d{1,2})?$/:/^\d{1,10}(\.\d{1,2})?$/).test(q))throw Error("Invalid "+key);
+    if(key==="personal_profit_ratio"&&q&&Number(q)>100)throw Error("Invalid ratio");
+    params.push(q||(key==="extra_cost"?"0":null));sets.push(key+"=$"+params.length+"::numeric");
+  }
+  if(typeof patch.status==="string"&&["booked","in_progress","completed"].includes(patch.status)) sets.push("booked_at=COALESCE(booked_at,now())");
   if(!sets.length) return false;
   params.push("Updated: "+sets.map(s=>s.split("=")[0]).join(", "));
   const rows=await crmSql("WITH changed AS (UPDATE leads SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'update',$"+params.length+" FROM changed) SELECT id FROM changed",params);
