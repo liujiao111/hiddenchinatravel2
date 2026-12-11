@@ -481,6 +481,15 @@ test('Contact form separates business email from travel attribution and stores o
     assert.match(emails.at(-1).message.text, /Website: https:\/\/example\.org/);
 
     const emailCount = emails.length;
+    for (const spam of [
+      {...payload,name:"Synthetic Guest",email:"bot@SMAQTY.COM",plans:"Please design a Yunnan trip"},
+      {...payload,name:"Класс! Вы получили ценный выигрыш! Перейдите по ссылке https://example.invalid",plans:"random123"},
+      {...payload,plans:"Супер! Личный эксклюзивный бонус ждёт вас! Откройте подробности по ссылке https://example.invalid"},
+      {...businessPayload,email:"bot@smaqty.com"}
+    ]) {
+      const result=await sendBusiness(spam);assert.equal(result.status,422);assert.equal(emails.length,emailCount);assert.equal(saved,undefined);
+    }
+    const trapped=await sendBusiness({...payload,website:"",company:"filled by bot"});assert.equal(trapped.status,400);assert.equal(emails.length,emailCount);
     const invalid = await sendBusiness({ ...businessPayload, organization: ' ' });
     assert.equal(invalid.status, 400);
     assert.equal(emails.length, emailCount);
@@ -524,4 +533,24 @@ test('PC WhatsApp QR scan creates a separate phone Ref linked to its parent PC a
     assert.equal(saved.ref,outboundRef);assert.equal(saved.parent_ref,parentRef);
     assert.equal(saved.status,'qr_link_open');assert.equal(saved.first.source,'google');
   }finally{global.fetch=oldFetch;if(oldToken===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=oldToken;}
+});
+
+test("High confidence enquiry spam rules do not reject legitimate languages, links or short requests",()=>{
+ const {isEnquirySpam}=require("../src/lib/enquiry-spam.ts");
+ const base={name:"Synthetic Guest",email:"guest@example.org",message:"Yunnan"};
+ for(const input of [
+   {...base,email:"guest@smaqty.com"},
+   {...base,email:"guest@SMAQTY.COM."},
+   {...base,name:"Ура! Вы стали обладателем замечательный вознаграждение! Перейдите по ссылке https://example.invalid"},
+   {...base,message:"Вам перевод 179141 руб. получить тут https://example.invalid"},
+   {...base,message:"Супер! Личный эксклюзивный бонус ждёт вас! Откройте подробности по ссылке https://example.invalid"}
+ ])assert.equal(isEnquirySpam(input),true,JSON.stringify(input));
+ for(const input of [
+   base,{...base,name:"Анна Иванова",message:"Здравствуйте! Хотим посетить Юньнань."},
+   {...base,name:"张三",message:"云南包车"},
+   {...base,email:"guest@unusual.example",message:"Please see my route at https://example.org/itinerary"},
+   {...base,email:"guest@smaqty.com.example.org"},
+   {...base,message:"We have a hotel bonus and want to visit Yunnan."},
+   {...base,message:"Пожалуйста, посмотрите маршрут по ссылке https://example.org"}
+ ])assert.equal(isEnquirySpam(input),false,JSON.stringify(input));
 });
