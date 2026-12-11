@@ -1,3 +1,4 @@
+import { captureCrm } from "@/lib/crm-store";
 import { isTransferClaimSpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { Resend } from "resend";
@@ -64,6 +65,17 @@ export async function POST(request: Request) {
     text = "Ref: " + formRecord.ref + "\n\n" + enquiryEmailText(travel);
   } else {
     return Response.json({ error: "Unable to read this enquiry." }, { status: 400 });
+  }
+  // CRM capture is independent of email delivery. Keep legacy notification and
+  // response behavior when CRM is unavailable; exact retries dedupe by content.
+  if (business) {
+    await captureCrm({ channel:"form", category:"business", name:business.name, email:business.email,
+      service:"B2B / "+business.organization, requirements:business.message,
+      details:{organization:business.organization,website:business.website} });
+  } else if (travel && formRecord) {
+    await captureCrm({channel:"form",name:travel.name,email:travel.email,whatsapp:travel.whatsapp,
+      travelTiming:travel.travelWindow,party:travel.travelers,service:travel.interest,requirements:travel.plans,
+      ref:formRecord.ref,attribution:formRecord,details:{budget:travel.budget,originPage:travel.originPage,originCta:travel.originCta}});
   }
   const replyTo = business?.email ?? travel?.email;
   const success = { ok: true, ref: formRecord?.ref };
