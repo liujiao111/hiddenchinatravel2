@@ -31,30 +31,85 @@ function exactDateEvidence(value:string,evidence:string):boolean {
   return new RegExp("\\b"+monthName+"\\s+"+n+"(?:st|nd|rd|th)?\\b|\\b"+n+"(?:st|nd|rd|th)?\\s+"+monthName+"\\b","i").test(evidence)
     ||new RegExp(year+"年0?"+m+"月0?"+n+"日").test(evidence);
 }
+
+const numberWords:Record<string,number>={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,"一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};
+const numberToken="\\d{1,3}|"+Object.keys(numberWords).filter(k=>/^[a-z]+$/.test(k)).join("|")+"|[一二两三四五六七八九十]";
+const num=(v:string)=>numberWords[v.toLowerCase()]??Number(v);
+function counts(text:string){
+  const totals=new Set<number>(),groups=new Map<string,Set<number>>();
+  const add=(k:string,n:number)=>{if(Number.isInteger(n)&&n>0&&n<=366){if(k==="total")totals.add(n);else{const a=groups.get(k)||new Set<number>();a.add(n);groups.set(k,a);}}};
+  const kind=(s:string)=>/adult|成人|大人/i.test(s)?"adult":/teen|青少年/i.test(s)?"teen":/child|children|kid|儿童|小孩/i.test(s)?"child":"total";
+  const pattern=new RegExp("("+numberToken+")\\s*(adults?\\b|teenagers?\\b|teens?\\b|children\\b|child\\b|kids?\\b|travel(?:l)?ers?\\b|people\\b|persons?\\b|pax\\b|guests?\\b|成人|大人|青少年|儿童|小孩|人)","gi");
+  for(const m of text.matchAll(pattern))add(kind(m[2]),num(m[1]));
+  for(const m of text.matchAll(new RegExp("\\b(?:family|group|party)\\s+of\\s+("+numberToken+")\\b","gi")))add("total",num(m[1]));
+  if(totals.size===0&&groups.size&&[...groups.values()].every(v=>v.size===1))totals.add([...groups.values()].reduce((a,b)=>a+[...b][0],0));
+  return {totals,groups};
+}
+function consistentParty(value:string,evidence:string){
+  if(/(?:\d|人)\s*[-–—~至到]\s*\d|\b(?:maybe|might|possibly|up to|at least|approximately|around)\b|可能|大约|左右/i.test(evidence))return false;
+  const a=counts(value),b=counts(evidence);
+  if(a.totals.size!==1||b.totals.size!==1||[...a.totals][0]!==[...b.totals][0])return false;
+  for(const [k,v] of a.groups){const actual=b.groups.get(k);if(v.size!==1||!actual||actual.size!==1||[...v][0]!==[...actual][0])return false;}
+  return true;
+}
+const countryAliases:Record<string,string[]>={"美国":["american","united states","usa","u.s.","美国"],"英国":["british","united kingdom","uk","英国"],"意大利":["italian","italy","意大利"],"法国":["french","france","法国"],"德国":["german","germany","德国"],"荷兰":["dutch","netherlands","荷兰"],"澳大利亚":["australian","australia","澳大利亚","澳洲"],"加拿大":["canadian","canada","加拿大"],"新加坡":["singaporean","singapore","新加坡"],"马来西亚":["malaysian","malaysia","马来西亚"],"泰国":["thai","thailand","泰国"],"印度":["indian","india","印度"],"印度尼西亚":["indonesian","indonesia","印尼","印度尼西亚"],"日本":["japanese","japan","日本"],"韩国":["korean","south korea","韩国"],"葡萄牙":["portuguese","portugal","葡萄牙"],"中国":["chinese","china","中国"],"菲律宾":["filipino","philippines","菲律宾"],"西班牙":["spanish","spain","西班牙"],"瑞士":["swiss","switzerland","瑞士"],"新西兰":["new zealand","新西兰"],"阿联酋":["emirati","united arab emirates","uae","阿联酋"]};
+const containsAlias=(s:string,a:string)=>/^[a-z0-9 .]+$/i.test(a)?new RegExp("(^|[^a-z])"+a.replace(/[.*+?^$(){}|[\]\\]/g,"\\export function normalizeExtraction")+"($|[^a-z])","i").test(s):s.includes(a);
+function consistentCountry(value:string,evidence:string){
+  const match=Object.entries(countryAliases).find(([k,a])=>normalize(k)===normalize(value)||a.some(v=>normalize(v)===normalize(value)));
+  if(!match)return normalize(evidence)===normalize(value);
+  const found=Object.entries(countryAliases).filter(([,a])=>a.some(v=>containsAlias(evidence,v)));
+  return found.length===1&&found[0][0]===match[0];
+}
+function dateContext(source:string,evidence:string){
+  const start=normalize(source).indexOf(normalize(evidence));
+  if(start<0)return false;
+  const normalized=normalize(source);
+  const before=normalized.slice(Math.max(0,start-220),start),after=normalized.slice(start+normalize(evidence).length,start+normalize(evidence).length+80);
+  const lead=before.split(/[.!?;。！？；\n]/).at(-1)||"";
+  const context=lead+" "+normalize(evidence);
+  // Exclude dates whose nearest clause describes an avoidance period, deadline or sub-activity.
+  if(/\b(?:avoid|avoiding|holiday|festival|crowds?|deadline|available until|flight|layover|hotel check|trek|hike)\b|清明|假期|避开|截止|航班|徒步/i.test(context)&&!/\b(?:whole trip|entire trip|travel dates|trip dates|tour dates|overall trip)\b|全程|出行日期|旅行日期/i.test(context))return false;
+  return /\b(?:trip|tour|travel|journey|visit|adventure|vacation|holiday|itinerary|from|between|arriv|depart|stay)\w*\b|旅行|出行|行程|旅游|抵达|出发|游玩/i.test(context+" "+after.split(/[.!?;。！？；]/)[0]);
+}
+function consistentDays(value:number,evidence:string){
+  const hits=[...evidence.matchAll(new RegExp("("+numberToken+")\\s*[- ]?\\s*(?:days?\\b|天|日)","gi"))].map(m=>num(m[1]));
+  return hits.length>0&&hits.every(n=>n===value);
+}
+function consistentService(value:string,evidence:string){
+  const v=normalize(value),e=normalize(evidence);
+  if(/包车|private car|driver/.test(v))return /private car|car service|driver|chauffeur|vehicle|包车|司机|用车/.test(e);
+  if(/私家团|私人定制|private tour|tailor|private journey/.test(v))return /private|tailor|custom|fully organized|private tour|私家|定制|私人/.test(e);
+  if(/小团|small group/.test(v))return /small group|小团|拼团/.test(e);
+  return normalize(value)===e;
+}
+
 export function normalizeExtraction(parsed:Row,source:string) {
   const evidence=object(parsed.evidence);
   const fields:Row={};
   for(const [key,max] of [["country",100],["party",100],["travel_timing",180],["service",200]] as const){
-    const v=str(parsed[key],max);if(v&&supported(source,evidence[key]))fields[key]=v;
+    const v=str(parsed[key],max),proof=supported(source,evidence[key]);if(!v||!proof)continue;
+    if(key==="country"&&consistentCountry(v,proof))fields[key]=v;
+    if(key==="party"&&consistentParty(v,proof))fields[key]=v;
+    if(key==="service"&&consistentService(v,proof))fields[key]=v;
+    if(key==="travel_timing"&&dateContext(source,proof)&&normalize(v)===normalize(proof))fields[key]=v;
   }
   const rangeEvidence=supported(source,evidence.travel_dates);
-  const deterministic=explicitRange(source);
+  
   let departure=date(parsed.departure_date),returning=date(parsed.return_date);
-  if(rangeEvidence){
+  if(rangeEvidence&&dateContext(source,rangeEvidence)){
     const range=explicitRange(rangeEvidence);
     if(range){departure=range[0];returning=range[1];}
     else {if(departure&&!exactDateEvidence(departure,rangeEvidence))departure=null;if(returning&&!exactDateEvidence(returning,rangeEvidence))returning=null;}
   }else {departure=null;returning=null;}
-  // Exact single date range in the original body is an independent fallback.
-  if(!departure&&!returning&&deterministic){departure=deterministic[0];returning=deterministic[1];}
+  // No body-wide date fallback: an unrelated holiday or flight date must not become travel dates.
   const n=span(departure,returning);
   if(departure&&returning&&(n===null||n<1||n>366)){departure=null;returning=null;}
   if(departure)fields.departure_date=departure;if(returning)fields.return_date=returning;
   if(departure&&returning)fields.travel_timing=departure+" – "+returning;
   const serviceDays=days(parsed.service_days);
   // Service days and travel span are distinct. Only compute trip_days for full-trip private tours.
-  if(serviceDays&&supported(source,evidence.service_days))fields.trip_days=serviceDays;
-  else if(departure&&returning&&parsed.full_trip_service===true&&supported(source,evidence.full_trip_service))fields.trip_days=span(departure,returning);
+  if(serviceDays&&supported(source,evidence.service_days)&&consistentDays(serviceDays,str(evidence.service_days,600)))fields.trip_days=serviceDays;
+  else if(departure&&returning&&parsed.full_trip_service===true&&supported(source,evidence.full_trip_service)&&/fully organized|full.trip|whole trip|entire trip|all.inclusive|全程|全包/i.test(str(evidence.full_trip_service,600)))fields.trip_days=span(departure,returning);
   const supplemental:Row={};
   for(const [key,max] of [["residence",150],["possible_additional_travelers",250],["contact_preference",300],["special_requirements",1500]] as const){
     const value=str(parsed[key],max);if(value&&supported(source,evidence[key]))supplemental[key]=value;
@@ -76,13 +131,15 @@ export function buildExtractionPatch(row:Row,parsed:Row,source:string){
     if(locks.has(key)||legacy)continue;
     if((row[key]==null||row[key]==="")||(!untrackedManual&&row.channel==="form"&&(!Object.keys(initial).length||row[key]===initial[key]||row[key]===prev[key])))patch[key]=value;
   }
-  // Dates must stay valid as a pair; don't replace one side of a manually fixed interval with an incompatible date.
+  // Any manual lock on a related date/duration field protects the whole date group.
+  const dateGroup=["departure_date","return_date","travel_timing","trip_days"];
+  if(dateGroup.some(k=>locks.has(k)))for(const k of dateGroup)delete patch[k];
   const finalStart=date(patch.departure_date??row.departure_date),finalEnd=date(patch.return_date??row.return_date),n=span(finalStart,finalEnd);
-  if(n!==null&&(n<1||n>366)){delete patch.departure_date;delete patch.return_date;delete patch.travel_timing;if(result.fields.trip_days===result.travel_span_days)delete patch.trip_days;}
-  if(locks.has("departure_date")||locks.has("return_date")){
-    if((result.fields.departure_date&&result.fields.departure_date!==finalStart)||(result.fields.return_date&&result.fields.return_date!==finalEnd)){delete patch.travel_timing;if(result.fields.trip_days===result.travel_span_days)delete patch.trip_days;}
-  }
-  if(!legacy&&!locks.has("category")&&row.category==="review")patch.category=str(parsed.category,20);
+  if(n!==null&&(n<1||n>366))for(const k of dateGroup)delete patch[k];
+  // Existing booked/settled records and operator-assigned categories must not be reclassified.
+  const operatorCreated=details.operator_created===true;
+  const categorySafe=!legacy&&!locks.has("category")&&!operatorCreated&&!["booked","in_progress","completed"].includes(String(row.status||""))&&!["deposit_confirmed","paid_confirmed"].includes(String(row.payment_status||""));
+  if(categorySafe&&(row.category==="review"||row.channel==="form"||row.category===prev.category)&&["travel","business","spam","review"].includes(String(parsed.category)))patch.category=str(parsed.category,20);
   for(const k of ["summary","next_action"]){
     const value=str(parsed[k],k==="summary"?4000:2000);
     if(value&&!legacy&&!locks.has(k)&&(!row[k]||row[k]===prev[k]))patch[k]=value;
