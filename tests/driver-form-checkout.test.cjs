@@ -13,10 +13,12 @@ require.extensions[".ts"] = (mod, filename) => mod._compile(ts.transpileModule(
 const prices = require("../src/lib/driver-direct-prices.ts");
 const usd = require("../src/lib/driver-usd-prices.ts");
 const stored = [];
+const crmLeads = [];
 const checkouts = [];
 const emails = [];
 const nativeLoad = Module._load;
 Module._load = function(request, parent, isMain) {
+  if (request === "@/lib/crm-store") return {captureCrm: async lead => { crmLeads.push(lead); return null; }};
   if (request === "@/lib/enquiry-spam") return {isTransferClaimSpam: () => false};
   if (request === "@/lib/driver-distributed-rate-limit.mjs") return {checkDriverRateLimit: async () => ({allowed:true,retryAfter:0})};
   if (request === "@/lib/lead-ref") return {
@@ -53,7 +55,7 @@ Module._load = nativeLoad;
 
 const originalFetch = global.fetch;
 test.beforeEach(() => {
-  stored.length = 0; checkouts.length = 0; emails.length = 0;
+  stored.length = 0; checkouts.length = 0; emails.length = 0; crmLeads.length = 0;
   global.fetch = async (_url, init) => {
     emails.push(JSON.parse(init.body));
     return {ok:true,status:200};
@@ -88,6 +90,8 @@ test("standard 7-seat form uses SERVER USD price and captures unpaid enquiry", a
   assert.equal(checkouts[0].totalFen, 12800);
   assert.equal(checkouts[0].deposit, false);
   assert.equal(stored.length, 1);
+  assert.equal(crmLeads.length, 1);
+  assert.equal(crmLeads[0].details.checkoutStarted,true);
   assert.equal(emails.length, 1);
   assert.match(emails[0].subject, /\[UNPAID\]/);
   assert.match(emails[0].text, /NOT PAID/);
@@ -146,6 +150,7 @@ test("hidden internal full-order test produces a real checkout for exactly USD 1
   assert.equal(checkouts[0].deposit, false);
   assert.equal(checkouts[0].testOnly, true);
   assert.equal(checkouts[0].summary.testOnly, true);
+  assert.equal(crmLeads.length,0);
 });
 
 test("a forged USD 1 test product without explicit test purpose is rejected", async () => {
