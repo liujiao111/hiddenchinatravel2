@@ -30,7 +30,10 @@ async function loginLimit(request:Request) {
   return {allowed:Number(rows[0].attempts)<=6,retryAfter:Math.max(1,Math.ceil(((bucket+1)*600000-now)/1000))};
 }
 function sessionCookie(value:string,age:number){return cookie+"="+value+"; Path="+base+"; HttpOnly; Secure; SameSite=Strict; Max-Age="+age;}
-export async function GET(){
+export async function GET(request:Request){
+  if(process.env.VERCEL_ENV==="preview" && new URL(request.url).searchParams.get("health")==="1"){
+    try{if(!crmConfigured()||secret().length<20)throw Error("config");await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");await dashboard();return json({ready:true});}catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
+  }
   return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
 }
 export async function POST(request:Request){
