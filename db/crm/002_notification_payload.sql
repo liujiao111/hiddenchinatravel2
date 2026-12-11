@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE crm_jobs ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMIT;
