@@ -19,7 +19,7 @@ const emails = [];
 const nativeLoad = Module._load;
 Module._load = function(request, parent, isMain) {
   if (request === "@/lib/crm-store") return {captureCrm: async lead => { crmLeads.push(lead); return null; }};
-  if (request === "@/lib/enquiry-spam") return {isTransferClaimSpam: () => false};
+  if (request === "@/lib/enquiry-spam") return require("../src/lib/enquiry-spam.ts");
   if (request === "@/lib/driver-distributed-rate-limit.mjs") return {checkDriverRateLimit: async () => ({allowed:true,retryAfter:0})};
   if (request === "@/lib/lead-ref") return {
     prepareFormRecord: (_tracking, _url, _form, requestId) => ({ref: "TEST-" + requestId}),
@@ -170,3 +170,5 @@ test("a USD 1 test product cannot use seven-seat transport or deposit payments",
   assert.equal(response.status, 400);
   assert.equal(checkouts.length, 0);
 });
+
+test("confirmed spam cannot create Stripe checkout, CRM lead, attribution or email",async()=>{const payload=sample("dali-lijiang-direct","Seven-seat car");payload.email="bot@smaqty.com";const result=await send(payload);assert.equal(result.status,422);assert.equal(checkouts.length,0);assert.equal(crmLeads.length,0);assert.equal(stored.length,0);assert.equal(emails.length,0);});
