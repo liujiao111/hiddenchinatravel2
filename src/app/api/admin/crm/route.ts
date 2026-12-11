@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
-import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, crmSql } from "@/lib/crm-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { crmHtml } from "./ui";
 
@@ -76,7 +76,13 @@ export async function POST(request:Request){
       case "list": {
         const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0);
         if((category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number]))||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
-        return json(await listLeads(clean(data.search,120),category,status,page));
+        let from:string|null=null,to:string|null=null;
+        try{
+          if((data.from!=null&&typeof data.from!=="string")||(data.to!=null&&typeof data.to!=="string"))throw Error("Invalid date");
+          from=optionalDate(data.from);to=optionalDate(data.to);
+        }catch{return json({error:"咨询日期格式无效"},400);}
+        if(from&&to&&from>to)return json({error:"开始日期不能晚于结束日期"},400);
+        return json(await listLeads(clean(data.search,120),category,status,page,from,to));
       }
       case "detail": {
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
