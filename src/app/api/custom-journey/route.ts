@@ -1,3 +1,4 @@
+import { captureCrm } from "@/lib/crm-store";
 import { isTransferClaimSpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { createHash } from "node:crypto";
@@ -101,6 +102,7 @@ export async function POST(request: Request) {
       // A Stripe redirect is NOT a paid booking. Persist and notify the operator of
       // the lead now, so abandoned/cancelled checkouts are not silently lost.
       const formRecord = prepareFormRecord(tracking, "https://hiddenchinatravel.com" + (enquiry.conversionPage || "/yunnan-private-driver"), "yunnan_driver_product", enquiry.requestId);
+      if (!fullOrderTest) await captureCrm({channel:"form",name:enquiry.name,email:enquiry.email,whatsapp:enquiry.whatsapp,travelTiming:enquiry.travelTiming,party:enquiry.adults+" adults, "+enquiry.children+" children",service:"Private driver",requirements:[enquiry.notes,String(driverOrder.route||""),String(driverOrder.pickup||""),String(driverOrder.dropoff||"")].filter(Boolean).join("\n"),ref:formRecord.ref,attribution:formRecord,requestId:enquiry.requestId,details:{productId,orderId:enquiry.requestId,vehicle,checkoutStarted:true}});
       try { await saveFormRecord(formRecord); }
       catch { console.error("[driver-checkout] Lead attribution could not be saved"); }
       const { apiKey, from, to } = getEnquiryMailConfig();
@@ -163,6 +165,10 @@ export async function POST(request: Request) {
       orderPath = `/driver-order/${access}`;
       orderUrl = new URL(orderPath, origin).href;
     }
+    await captureCrm({channel:"form",name:enquiry.name,email:enquiry.email,whatsapp:enquiry.whatsapp,travelTiming:enquiry.travelTiming,
+      party:enquiry.notes.match(/^Travelers selected: ([^\n]+)/)?.[1]||enquiry.adults+" adults, "+enquiry.children+" children",
+      service:formName.startsWith("yunnan_driver")?"Private driver":"Custom journey",requirements:[enquiry.destinations,enquiry.notes,enquiry.interests.join(", ")].filter(Boolean).join("\n"),
+      ref:formRecord.ref,attribution:formRecord,requestId:enquiry.requestId,details:{tripLength:enquiry.tripLength,budget:enquiry.budget,comfort:enquiry.comfort,destinations:enquiry.destinations,interests:enquiry.interests}});
     const orderLine = orderUrl ? `\nGuest order link: ${orderUrl}` : "";
     const body = { from, to: [to], ...(enquiry.email ? { reply_to: enquiry.email } : {}), subject: `Custom journey enquiry — ${enquiry.name}`, text: "Ref: " + formRecord.ref + "\n\n" + enquiryEmailText(enquiry) + (airportTransfer ? `\nValidated transfer price: ${airportTransfer.manualQuote ? "manual quote required" : `CNY ${(airportTransfer.guideFen! / 100).toFixed(2)} per vehicle (reference only)`}` : "") + orderLine };
     const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0,32);
