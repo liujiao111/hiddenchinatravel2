@@ -1,0 +1,118 @@
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+
+import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, crmSql } from "@/lib/crm-store";
+import { processLeadAI } from "@/lib/crm-ai";
+import { crmHtml } from "./ui";
+
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+export const maxDuration=60;
+const headers={"Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY"};
+const cookie="hct_crm_session";
+const base="/api/admin/crm";
+const json=(body:unknown,status=200,extra:Record<string,string>={})=>Response.json(body,{status,headers:{...headers,...extra}});
+const secret=()=>process.env.CRM_ADMIN_SECRET || process.env.WHATSAPP_REF_LOOKUP_SECRET || "";
+function equal(a:string,b:string){return timingSafeEqual(createHash("sha256").update(a).digest(),createHash("sha256").update(b).digest());}
+function signature(payload:string){return createHmac("sha256",secret()).update("hct-crm-v1:"+payload).digest("base64url");}
+function validSession(request:Request){
+  if(secret().length<20)return false;
+  const token=request.headers.get("cookie")?.split(";").map(s=>s.trim()).find(s=>s.startsWith(cookie+"="))?.slice(cookie.length+1)||"";
+  const parts=token.split(".");
+  return parts.length===3 && /^\d+$/.test(parts[0]) && Number(parts[0])>Date.now() && equal(parts[2],signature(parts[0]+"."+parts[1]));
+}
+async function loginLimit(request:Request) {
+  const now=Date.now(), bucket=Math.floor(now/600000);
+  const addr=(request.headers.get("x-vercel-forwarded-for")||request.headers.get("x-real-ip")||"unknown").trim().slice(0,100);
+  const hash=createHmac("sha256",secret()).update("crm-login:"+addr).digest("hex");
+  const rows=await crmSql("WITH expired AS (DELETE FROM crm_login_limits WHERE bucket<$1::bigint-2), attempt AS (INSERT INTO crm_login_limits(bucket,client_hash) VALUES($1::bigint,$2) ON CONFLICT(bucket,client_hash) DO UPDATE SET attempts=LEAST(crm_login_limits.attempts+1,7) RETURNING attempts) SELECT attempts FROM attempt",[bucket,hash]);
+  if(!rows.length)throw Error("CRM login rate limit returned no row");
+  return {allowed:Number(rows[0].attempts)<=6,retryAfter:Math.max(1,Math.ceil(((bucket+1)*600000-now)/1000))};
+}
+function sessionCookie(value:string,age:number){return cookie+"="+value+"; Path="+base+"; HttpOnly; Secure; SameSite=Strict; Max-Age="+age;}
+export async function GET(request:Request){
+  if(new URL(request.url).searchParams.get("health")==="1"){
+    try{
+      if(!crmConfigured()||secret().length<20)throw Error("config");
+      await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");
+      await dashboard();
+      const list=await listLeads("","","",0);
+      if(list.items.length && typeof list.items[0]?.id==="string" && !(await leadDetail(list.items[0].id)))throw Error("detail");
+      // Protected Preview only: exercise the real login handler and database limiter.
+      // Never return the session, credentials or customer data from this probe.
+      if(process.env.VERCEL_ENV==="preview"){
+        const url=new URL(request.url);url.search="";
+        const probe=(body:unknown,cookieValue="")=>POST(new Request(url,{method:"POST",headers:{"content-type":"application/json",origin:url.origin,"sec-fetch-site":"same-origin","x-vercel-forwarded-for":"crm-preview-readiness-probe",cookie:cookieValue},body:JSON.stringify(body)}));
+        const denied=await probe({action:"list"});if(denied.status!==401)throw Error("unauthenticated list");
+        const login=await probe({action:"login",password:secret()});if(login.status!==200)throw Error("login probe "+login.status);
+        const session=login.headers.get("set-cookie")?.split(";")[0];if(!session)throw Error("session");
+        const authList=await probe({action:"list"},session);if(authList.status!==200)throw Error("authenticated list");
+        if((await probe({action:"list"},session+"tampered")).status!==401)throw Error("tampered session");
+        return json({ready:true,login:true,list:true,detail:true});
+      }
+      return json({ready:true});
+    }catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
+  }
+  return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+}
+export async function POST(request:Request){
+  const origin=request.headers.get("origin"), site=request.headers.get("sec-fetch-site");
+  if(origin!==new URL(request.url).origin || (site&&site!=="same-origin"))return json({error:"Forbidden"},403);
+  if(!request.headers.get("content-type")?.startsWith("application/json"))return json({error:"Invalid content type"},415);
+  if(!crmConfigured()||secret().length<20)return json({error:"CRM 暂未配置"},503);
+  let data:Record<string,unknown>;
+  try{const raw=await request.text();if(raw.length>30000)return json({error:"请求过长"},413);data=JSON.parse(raw);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();}catch{return json({error:"Invalid JSON"},400);}
+  if(data.action==="login"){
+    try{const limit=await loginLimit(request);if(!limit.allowed)return json({error:"尝试次数过多，请稍后再试"},429,{"Retry-After":String(limit.retryAfter)});}catch(error){console.error("[crm] login limit unavailable",error instanceof Error?error.message:"unknown");return json({error:"登录服务数据库连接异常"},503);}
+    if(typeof data.password!=="string"||data.password.length>512||!equal(data.password,secret()))return json({error:"登录密钥错误"},401);
+    const payload=String(Date.now()+8*3600000)+"."+randomBytes(24).toString("base64url");
+    return json({ok:true},200,{"Set-Cookie":sessionCookie(payload+"."+signature(payload),8*3600)});
+  }
+  if(data.action==="logout")return json({ok:true},200,{"Set-Cookie":sessionCookie("",0)});
+  if(!validSession(request))return json({error:"请登录"},401);
+  try{
+    switch(data.action){
+      case "summary": return json(await dashboard());
+      case "list": {
+        const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0);
+        if((category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number]))||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
+        return json(await listLeads(clean(data.search,120),category,status,page));
+      }
+      case "detail": {
+        if(!isUuid(data.id))return json({error:"Invalid ID"},400);
+        const lead=await leadDetail(data.id);return lead?json(lead):json({error:"未找到客户"},404);
+      }
+      case "create":{
+        const channel=clean(data.channel,20),category=clean(data.category,20)||"review";
+        if(!channels.includes(channel as typeof channels[number])||!categories.includes(category as typeof categories[number]))return json({error:"分类或渠道无效"},400);
+        const requirements=clean(data.requirements,12000),name=clean(data.name,120),email=clean(data.email,254),whatsapp=clean(data.whatsapp,40);
+        if(!requirements&&!name&&!email&&!whatsapp)return json({error:"请填写客户信息或原始咨询"},400);
+        if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
+        const ref=clean(data.ref,60).toUpperCase();if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
+        const attribution=ref?await findWhatsAppSource(ref).catch(()=>null):null;
+        const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
+        return id?json({id}):json({error:"客户保存结果待核实，请先搜索再重试"},409);
+      }
+      case "edit": {
+        if(!isUuid(data.id)||!data.patch||typeof data.patch!=="object"||Array.isArray(data.patch))return json({error:"Invalid edit"},400);
+        return (await updateLead(data.id,data.patch as Record<string,unknown>))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
+      }
+      case "note": {
+        if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
+        await addNote(data.id,clean(data.note,12000));return json({ok:true});
+      }
+      case "ref": case "attach": {
+        const ref=clean(data.ref,60).toUpperCase();if(!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
+        const record=await findWhatsAppSource(ref);
+        if(data.action==="ref")return record?json(record):json({error:"未找到来源记录"},404);
+        if(!isUuid(data.id))return json({error:"Invalid ID"},400);
+        return await attachRef(data.id,ref,record)?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
+      }
+      case "ai":{
+        if(!isUuid(data.id))return json({error:"Invalid ID"},400);
+        return json(await processLeadAI(data.id));
+      }
+      default:return json({error:"Unknown action"},400);
+    }
+  }catch{console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
+}

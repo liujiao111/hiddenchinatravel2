@@ -10,6 +10,7 @@ const policies = Object.freeze({
   "experience-live-test": { slots: 6, windowMs: 10 * 60_000 },
   "journey-enquiry": { slots: 12, windowMs: 10 * 60_000 },
   "contact-enquiry": { slots: 12, windowMs: 10 * 60_000 },
+  "crm-login": { slots: 6, windowMs: 10 * 60_000 },
 });
 
 /** @param {Headers} headers */
@@ -22,7 +23,7 @@ function clientAddress(headers) {
 
 /**
  * @param {Request} request
- * @param {"driver-checkout"|"experience-live-test"|"journey-enquiry"|"contact-enquiry"} policy
+ * @param {"driver-checkout"|"experience-live-test"|"journey-enquiry"|"contact-enquiry"|"crm-login"} policy
  * @returns {Promise<{allowed:boolean,retryAfter:number}>}
  */
 export async function checkDriverRateLimit(request, policy) {
