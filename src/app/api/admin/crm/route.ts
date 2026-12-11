@@ -31,8 +31,27 @@ async function loginLimit(request:Request) {
 }
 function sessionCookie(value:string,age:number){return cookie+"="+value+"; Path="+base+"; HttpOnly; Secure; SameSite=Strict; Max-Age="+age;}
 export async function GET(request:Request){
-  if(process.env.VERCEL_ENV==="preview" && new URL(request.url).searchParams.get("health")==="1"){
-    try{if(!crmConfigured()||secret().length<20)throw Error("config");await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");await dashboard();return json({ready:true});}catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
+  if(new URL(request.url).searchParams.get("health")==="1"){
+    try{
+      if(!crmConfigured()||secret().length<20)throw Error("config");
+      await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");
+      await dashboard();
+      const list=await listLeads("","","",0);
+      if(list.items.length && typeof list.items[0]?.id==="string" && !(await leadDetail(list.items[0].id)))throw Error("detail");
+      // Protected Preview only: exercise the real login handler and database limiter.
+      // Never return the session, credentials or customer data from this probe.
+      if(process.env.VERCEL_ENV==="preview"){
+        const url=new URL(request.url);url.search="";
+        const probe=(body:unknown,cookieValue="")=>POST(new Request(url,{method:"POST",headers:{"content-type":"application/json",origin:url.origin,"sec-fetch-site":"same-origin","x-vercel-forwarded-for":"crm-preview-readiness-probe",cookie:cookieValue},body:JSON.stringify(body)}));
+        const denied=await probe({action:"list"});if(denied.status!==401)throw Error("unauthenticated list");
+        const login=await probe({action:"login",password:secret()});if(login.status!==200)throw Error("login probe "+login.status);
+        const session=login.headers.get("set-cookie")?.split(";")[0];if(!session)throw Error("session");
+        const authList=await probe({action:"list"},session);if(authList.status!==200)throw Error("authenticated list");
+        if((await probe({action:"list"},session+"tampered")).status!==401)throw Error("tampered session");
+        return json({ready:true,login:true,list:true,detail:true});
+      }
+      return json({ready:true});
+    }catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
   }
   return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
 }
