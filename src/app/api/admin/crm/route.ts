@@ -76,13 +76,13 @@ export async function POST(request:Request){
       case "list": {
         const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0),view=clean(data.view,20),task=clean(data.task,30),serviceFilter=clean(data.serviceFilter,30);
         if(!["","private_tour","private_driver","unknown"].includes(serviceFilter)||(task&&!workTasks.includes(task as typeof workTasks[number]))||(category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number])&&!["active","converted"].includes(status))||!["","customers","orders","business"].includes(view)||(data.reviewOnly!=null&&typeof data.reviewOnly!=="boolean")||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
-        let from:string|null=null,to:string|null=null;
+        let from:string|null=null,to:string|null=null,bookedFrom:string|null=null,bookedTo:string|null=null;
         try{
-          if((data.from!=null&&typeof data.from!=="string")||(data.to!=null&&typeof data.to!=="string"))throw Error("Invalid date");
-          from=optionalDate(data.from);to=optionalDate(data.to);
-        }catch{return json({error:"咨询日期格式无效"},400);}
-        if(from&&to&&from>to)return json({error:"开始日期不能晚于结束日期"},400);
-        return json(await listLeads(clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true,task,serviceFilter));
+          if([data.from,data.to,data.bookedFrom,data.bookedTo].some(v=>v!=null&&typeof v!=="string"))throw Error("Invalid date");
+          from=optionalDate(data.from);to=optionalDate(data.to);bookedFrom=optionalDate(data.bookedFrom);bookedTo=optionalDate(data.bookedTo);
+        }catch{return json({error:"日期格式无效"},400);}
+        if((from&&to&&from>to)||(bookedFrom&&bookedTo&&bookedFrom>bookedTo))return json({error:"开始日期不能晚于结束日期"},400);
+        return json(await listLeads(clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true,task,serviceFilter,bookedFrom,bookedTo));
       }
       case "detail": {
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
@@ -104,6 +104,7 @@ export async function POST(request:Request){
         if(!isUuid(data.id)||!data.patch||typeof data.patch!=="object"||Array.isArray(data.patch))return json({error:"Invalid edit"},400);
         const patch=data.patch as Record<string,unknown>;
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
+        if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
         return (await updateLead(data.id,patch))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
       }
       case "note": {
