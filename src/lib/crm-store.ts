@@ -185,7 +185,7 @@ export async function updateLead(id:string, patch:Row) {
   }
   if(!sets.length) return false;
   const changedKeys=sets.map(s=>s.split("=")[0]);
-  const lockKeys=changedKeys.filter(k=>["country","party","travel_timing","service","trip_days","departure_date","return_date","summary","next_action","category"].includes(k));
+  const lockKeys=changedKeys.filter(k=>["name","country","party","travel_timing","service","trip_days","departure_date","return_date","summary","next_action","category"].includes(k));
   if(lockKeys.length){params.push(JSON.stringify(lockKeys));sets.push("details=jsonb_set(details,\x27{ai_locked_fields}\x27,COALESCE(details->\x27ai_locked_fields\x27,\x27[]\x27::jsonb)||$"+params.length+"::jsonb,true)");}
   params.push("Updated: "+changedKeys.join(", "));
   const rows=await crmSql("WITH changed AS (UPDATE leads SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'update',$"+params.length+" FROM changed) SELECT id FROM changed",params);
