@@ -13,6 +13,10 @@ const photos = {
     ["seven-seat-mpv-exterior-three-quarter", "Seven-seat MPV exterior", "7座商务车外观"],
     ["seven-seat-mpv-front-seats", "Seven-seat MPV front seats", "7座商务车前排"],
     ["seven-seat-mpv-captain-seats", "Seven-seat MPV second row", "7座商务车第二排"],
+    ["7_seats_mpv_private_car_front", "Additional seven-seat MPV exterior", "另一款7座商务车外观"],
+    ["7_seats_mpv_private_car_inside1webp", "Additional seven-seat MPV interior, view 1", "另一款7座商务车内饰图1"],
+    ["7_seats_mpv_private_car_inside2", "Additional seven-seat MPV interior, view 2", "另一款7座商务车内饰图2"],
+    ["7_seats_mpv_private_car_inside3", "Additional seven-seat MPV interior, view 3", "另一款7座商务车内饰图3"],
   ],
 } as const;
 
