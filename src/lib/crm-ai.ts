@@ -27,7 +27,7 @@ export async function processLeadAI(id:string, force=false) {
   try{
     const originalBody=String(row.requirements||"");
     const localName=!row.name?localCustomerName(originalBody):"";
-    const source=redact(originalBody,[row.name,row.email,row.whatsapp,localName]);
+    const source=redact(localName?originalBody.split(localName).join("[redacted]"):originalBody,[row.name,row.email,row.whatsapp]);
     const payload=JSON.stringify({body:source,form:intakeFormContext(row)});
     const response=await fetch("https://api.deepseek.com/chat/completions",{
       method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(25000),
