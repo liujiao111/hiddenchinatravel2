@@ -74,15 +74,15 @@ export async function POST(request:Request){
     switch(data.action){
       case "summary": return json({...await dashboard(),workbench:await workbench()});
       case "list": {
-        const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0),view=clean(data.view,20),task=clean(data.task,30);
-        if((task&&!workTasks.includes(task as typeof workTasks[number]))||(category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number])&&!["active","converted"].includes(status))||!["","customers","orders","business"].includes(view)||(data.reviewOnly!=null&&typeof data.reviewOnly!=="boolean")||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
+        const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0),view=clean(data.view,20),task=clean(data.task,30),serviceFilter=clean(data.serviceFilter,30);
+        if(!["","private_tour","private_driver","unknown"].includes(serviceFilter)||(task&&!workTasks.includes(task as typeof workTasks[number]))||(category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number])&&!["active","converted"].includes(status))||!["","customers","orders","business"].includes(view)||(data.reviewOnly!=null&&typeof data.reviewOnly!=="boolean")||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
         let from:string|null=null,to:string|null=null;
         try{
           if((data.from!=null&&typeof data.from!=="string")||(data.to!=null&&typeof data.to!=="string"))throw Error("Invalid date");
           from=optionalDate(data.from);to=optionalDate(data.to);
         }catch{return json({error:"咨询日期格式无效"},400);}
         if(from&&to&&from>to)return json({error:"开始日期不能晚于结束日期"},400);
-        return json(await listLeads(clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true,task));
+        return json(await listLeads(clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true,task,serviceFilter));
       }
       case "detail": {
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
@@ -91,6 +91,7 @@ export async function POST(request:Request){
       case "create":{
         const channel=clean(data.channel,20),category=clean(data.category,20)||"review";
         if(!channels.includes(channel as typeof channels[number])||!categories.includes(category as typeof categories[number]))return json({error:"分类或渠道无效"},400);
+        if(data.service!=null&&!["","private_tour","private_driver"].includes(String(data.service)))return json({error:"旅行方式无效"},400);
         const requirements=clean(data.requirements,12000),name=clean(data.name,120),email=clean(data.email,254),whatsapp=clean(data.whatsapp,40);
         if(!requirements&&!name&&!email&&!whatsapp)return json({error:"请填写客户信息或原始咨询"},400);
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
@@ -101,7 +102,9 @@ export async function POST(request:Request){
       }
       case "edit": {
         if(!isUuid(data.id)||!data.patch||typeof data.patch!=="object"||Array.isArray(data.patch))return json({error:"Invalid edit"},400);
-        return (await updateLead(data.id,data.patch as Record<string,unknown>))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
+        const patch=data.patch as Record<string,unknown>;
+        if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
+        return (await updateLead(data.id,patch))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);

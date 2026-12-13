@@ -1,3 +1,4 @@
+import { normalizeService } from "./crm-service";
 import { clean, optionalDate, optionalDays } from "./crm-store";
 type Row=Record<string,unknown>;
 export const extractKeys=["country","party","travel_timing","service","trip_days","departure_date","return_date","summary","next_action","category"] as const;
@@ -75,12 +76,13 @@ function consistentDays(value:number,evidence:string){
   const hits=[...evidence.matchAll(new RegExp("("+numberToken+")\\s*[- ]?\\s*(?:days?\\b|天|日)","gi"))].map(m=>num(m[1]));
   return hits.length>0&&hits.every(n=>n===value);
 }
-function consistentService(value:string,evidence:string){
-  const v=normalize(value),e=normalize(evidence);
-  if(/包车|private car|driver/.test(v))return /private car|car service|driver|chauffeur|vehicle|包车|司机|用车/.test(e);
-  if(/私家团|私人定制|private tour|tailor|private journey/.test(v))return /private|tailor|custom|fully organized|private tour|私家|定制|私人/.test(e);
-  if(/小团|small group/.test(v))return /small group|小团|拼团/.test(e);
-  return normalize(value)===e;
+function evidencedService(value:string,evidence:string){
+  const v=normalizeService(value)||normalizeService(value.replace(/[（(].*?[）)]/g,"").trim());
+  const e=normalize(evidence);
+  const tour=/private (?:tour|journey)|tailor[- ]made|custom(?:ized)? (?:tour|journey|itinerary)|fully organized|私家团|私人定制|定制旅游/.test(e);
+  const driver=/private (?:car|driver|transfer)|car with (?:a )?driver|chauffeur|airport transfer|railway station transfer|包车|专车接送|机场接送|高铁站接送/.test(e);
+  if(tour&&driver)return "";
+  return v==="private_tour"&&tour?v:v==="private_driver"&&driver?v:"";
 }
 
 export function normalizeExtraction(parsed:Row,source:string) {
@@ -90,7 +92,7 @@ export function normalizeExtraction(parsed:Row,source:string) {
     const v=str(parsed[key],max),proof=supported(source,evidence[key]);if(!v||!proof)continue;
     if(key==="country"&&consistentCountry(v,proof))fields[key]=v;
     if(key==="party"&&consistentParty(v,proof))fields[key]=v;
-    if(key==="service"&&consistentService(v,proof))fields[key]=v;
+    if(key==="service"){const service=evidencedService(v,proof);if(service)fields[key]=service;}
     if(key==="travel_timing"&&dateContext(source,proof)&&normalize(v)===normalize(proof))fields[key]=v;
   }
   const rangeEvidence=supported(source,evidence.travel_dates);
@@ -129,7 +131,7 @@ export function buildExtractionPatch(row:Row,parsed:Row,source:string){
   const prev=object(metadata.applied);
   for(const [key,value] of Object.entries(result.fields)){
     if(locks.has(key)||legacy)continue;
-    if((row[key]==null||row[key]==="")||(!untrackedManual&&row.channel==="form"&&(!Object.keys(initial).length||row[key]===initial[key]||row[key]===prev[key])))patch[key]=value;
+    if((row[key]==null||row[key]==="")||(!untrackedManual&&row.channel==="form"&&(!Object.keys(initial).length||row[key]===initial[key]||row[key]===prev[key]||(key==="service"&&row[key]===normalizeService(initial[key]))||(key==="service"&&row[key]===normalizeService(prev[key])))))patch[key]=value;
   }
   // Any manual lock on a related date/duration field protects the whole date group.
   const dateGroup=["departure_date","return_date","travel_timing","trip_days"];
