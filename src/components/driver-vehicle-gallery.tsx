@@ -5,9 +5,9 @@ import { useState } from "react";
 
 const photos = {
   five: [
-    ["five-seat-hongqi", "Five-seat car exterior (Hongqi)", "5座车外观（红旗）"],
-    ["five-seat-toyota", "Five-seat car exterior (Toyota)", "5座车外观（丰田）"],
-    ["five-seat-aion", "Five-seat car exterior (Aion)", "5座车外观（埃安）"],
+    ["five-seat-car-exterior-01", "Five-seat car exterior, view 1", "5座车外观图1"],
+    ["five-seat-car-exterior-02", "Five-seat car exterior, view 2", "5座车外观图2"],
+    ["five-seat-car-exterior-03", "Five-seat car exterior, view 3", "5座车外观图3"],
   ],
   seven: [
     ["seven-seat-mpv-exterior-three-quarter", "Seven-seat MPV exterior", "7座商务车外观"],

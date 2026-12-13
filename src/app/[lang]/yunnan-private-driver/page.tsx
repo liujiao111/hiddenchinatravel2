@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : "Hire a private driver in Yunnan for Kunming, Dali, Lijiang and Shangri-La. Compare car prices, book private transfers or plan flexible multi-day journeys with local support.";
   return localizedStaticMetadata(lang, "/yunnan-private-driver", {
     title, description,
-    openGraph: { title, description, type: "website", images: [{ url: "/assets/partners/vehicles/five-seat-toyota.webp", alt: "Five-seat private driver vehicle in Yunnan service" }] },
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/partners/vehicles/five-seat-toyota.webp"] }
+    openGraph: { title, description, type: "website", images: [{ url: "/assets/partners/vehicles/7_seats_mpv_private_car_front.webp", alt: "Seven-seat MPV for private driver service in Yunnan" }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/assets/partners/vehicles/7_seats_mpv_private_car_front.webp"] }
   });
 }
 

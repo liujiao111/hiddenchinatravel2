@@ -37,7 +37,7 @@ export async function ArticleGuideAside({ section, isTransport, lang, experience
   return <aside className="article-aside" aria-label={t("asideAria")}>
     {!editorialOnly && <article className="article-aside-journey">
       <Link className="article-aside-image" href={productHref} data-cta-location={productTracking} tabIndex={-1} aria-hidden="true">
-        <Image src={experience?.hero.src || (isTransport ? "/assets/partners/vehicles/five-seat-toyota.webp" : "/home/hero.webp")} alt="" fill sizes="(max-width: 900px) 100vw, 276px" />
+        <Image src={experience?.hero.src || (isTransport ? "/assets/partners/vehicles/7_seats_mpv_private_car_front.webp" : "/home/hero.webp")} alt="" fill sizes="(max-width: 900px) 100vw, 276px" />
       </Link>
       <div className="article-aside-journey-copy">
         <p>{experience ? (lang==="zh"?"推荐当地体验":"RECOMMENDED LOCAL EXPERIENCE") : t(isTransport ? "driverKicker" : "privateKicker")}</p>

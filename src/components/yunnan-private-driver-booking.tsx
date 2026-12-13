@@ -51,7 +51,7 @@ const products: Product[] = [
     en: "Dali ⇄ Lijiang Direct", zh: "大理 ⇄ 丽江 · 直达",
     detailEn: "Direct hotel-to-hotel service without sightseeing stops.",
     detailZh: "酒店到酒店直达，不含观光停靠。",
-    photo: "/assets/partners/vehicles/five-seat-toyota.webp",
+    photo: "/assets/partners/vehicles/7_seats_mpv_private_car_front.webp",
     routes: [
       { value: "Dali → Lijiang direct", en: "Dali → Lijiang", zh: "大理 → 丽江" },
       { value: "Lijiang → Dali direct", en: "Lijiang → Dali", zh: "丽江 → 大理" },
@@ -162,7 +162,7 @@ const products: Product[] = [
     en: "US$1 Full Booking Payment Test — No Transport", zh: "US$1 完整订单付款测试（不含用车服务）",
     detailEn: "Internal payment verification only. A real US$1 charge; NO transport or booking service.",
     detailZh: "仅用于内部验收，将真实扣款 US$1，不提供包车、接送或旅游服务。",
-    photo: "/assets/partners/vehicles/five-seat-toyota.webp",
+    photo: "/assets/partners/vehicles/five-seat-car-exterior-01.webp",
     routes: [{ value: DRIVER_FULL_ORDER_TEST_ROUTE, en: "Payment test only — no transport", zh: "仅支付测试 — 不提供接送" }],
   },
 
