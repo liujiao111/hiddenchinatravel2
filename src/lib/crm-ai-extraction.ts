@@ -53,7 +53,7 @@ function consistentParty(value:string,evidence:string){
   for(const [k,v] of a.groups){const actual=b.groups.get(k);if(v.size!==1||!actual||actual.size!==1||[...v][0]!==[...actual][0])return false;}
   return true;
 }
-const countryAliases:Record<string,string[]>={"美国":["american","united states","usa","u.s.","美国"],"英国":["british","united kingdom","uk","英国"],"意大利":["italian","italy","意大利"],"法国":["french","france","法国"],"德国":["german","germany","德国"],"荷兰":["dutch","netherlands","荷兰"],"澳大利亚":["australian","australia","澳大利亚","澳洲"],"加拿大":["canadian","canada","加拿大"],"新加坡":["singaporean","singapore","新加坡"],"马来西亚":["malaysian","malaysia","马来西亚"],"泰国":["thai","thailand","泰国"],"印度":["indian","india","印度"],"印度尼西亚":["indonesian","indonesia","印尼","印度尼西亚"],"日本":["japanese","japan","日本"],"韩国":["korean","south korea","韩国"],"葡萄牙":["portuguese","portugal","葡萄牙"],"中国":["chinese","china","中国"],"菲律宾":["filipino","philippines","菲律宾"],"西班牙":["spanish","spain","西班牙"],"瑞士":["swiss","switzerland","瑞士"],"新西兰":["new zealand","新西兰"],"阿联酋":["emirati","united arab emirates","uae","阿联酋"]};
+const countryAliases:Record<string,string[]>={"俄罗斯":["russian","russia","俄罗斯"],"美国":["american","united states","usa","u.s.","美国"],"英国":["british","united kingdom","uk","英国"],"意大利":["italian","italy","意大利"],"法国":["french","france","法国"],"德国":["german","germany","德国"],"荷兰":["dutch","netherlands","荷兰"],"澳大利亚":["australian","australia","澳大利亚","澳洲"],"加拿大":["canadian","canada","加拿大"],"新加坡":["singaporean","singapore","新加坡"],"马来西亚":["malaysian","malaysia","马来西亚"],"泰国":["thai","thailand","泰国"],"印度":["indian","india","印度"],"印度尼西亚":["indonesian","indonesia","印尼","印度尼西亚"],"日本":["japanese","japan","日本"],"韩国":["korean","south korea","韩国"],"葡萄牙":["portuguese","portugal","葡萄牙"],"中国":["chinese","china","中国"],"菲律宾":["filipino","philippines","菲律宾"],"西班牙":["spanish","spain","西班牙"],"瑞士":["swiss","switzerland","瑞士"],"新西兰":["new zealand","新西兰"],"阿联酋":["emirati","united arab emirates","uae","阿联酋"]};
 const containsAlias=(s:string,a:string)=>/^[a-z0-9 .]+$/i.test(a)?new RegExp("(^|[^a-z])"+a.replace(/[.*+?^$(){}|[\]\\]/g,"\\export function normalizeExtraction")+"($|[^a-z])","i").test(s):s.includes(a);
 function consistentCountry(value:string,evidence:string){
   const match=Object.entries(countryAliases).find(([k,a])=>normalize(k)===normalize(value)||a.some(v=>normalize(v)===normalize(value)));
@@ -118,6 +118,15 @@ export function normalizeExtraction(parsed:Row,source:string) {
   }
   return {fields,supplemental,evidence:Object.fromEntries(Object.entries(evidence).filter(([,v])=>supported(source,v)).map(([k,v])=>[k,str(v,600)])),travel_span_days:span(departure,returning)};
 }
+export function intakeSupplemental(row:Row,locks:Set<unknown>,legacy:boolean):Row {
+  if(legacy||row.channel!=="form")return {};
+  const d=object(row.details),out:Row={};
+  const m=str(d.tripLength).match(/^(\d{1,3})\s*[-–—~至]\s*(\d{1,3})\s*(?:days?|天)$/i);
+  if(m&&!["trip_days","travel_timing","departure_date","return_date"].some(k=>locks.has(k))&&Number(m[1])>0&&Number(m[2])>=Number(m[1])&&Number(m[2])<=366){out.trip_days_min=Number(m[1]);out.trip_days_max=Number(m[2]);}
+  if(!locks.has("party")&&/^\d+$/.test(str(row.party)))out.party_confirmation="unconfirmed";
+  if(!locks.has("country")&&!row.country&&/^\+79\d{9}$/.test(str(row.whatsapp).replace(/[ ()-]/g,""))&&/@(?:mail|inbox|bk|list)\.ru$/i.test(str(row.email)))out.country_inference={country:"俄罗斯",confidence:"high",evidence:["Russian mobile prefix","Russian email domain"],confirmed:false};
+  return out;
+}
 export function buildExtractionPatch(row:Row,parsed:Row,source:string){
   const details=object(row.details),metadata=object(details.ai_extraction),locks=new Set(Array.isArray(details.ai_locked_fields)?details.ai_locked_fields.filter(x=>typeof x==="string"):[]);
   // Existing pre-upgrade audit rows also lock manually modified fields, even blank fields.
@@ -126,6 +135,10 @@ export function buildExtractionPatch(row:Row,parsed:Row,source:string){
   const legacy=String(row.intake_key||"").startsWith("legacy:");
   const untrackedManual=row.channel!=="form"&&!Object.keys(initial).length;
   const result=normalizeExtraction(parsed,source);
+  const inferred=intakeSupplemental(row,locks,legacy);
+  if(result.fields.country)delete inferred.country_inference;
+  if(result.fields.party)delete inferred.party_confirmation;
+  Object.assign(result.supplemental,inferred);
   const patch:Row={};
   const original=Object.keys(initial).length?initial:Object.fromEntries(extractKeys.filter(k=>!["summary","next_action","category"].includes(k)).map(k=>[k,row[k]??null]));
   const prev=object(metadata.applied);
