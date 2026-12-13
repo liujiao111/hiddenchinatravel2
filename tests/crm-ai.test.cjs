@@ -45,3 +45,5 @@ test("V3 date patterns, ambiguity and rejected candidates remain visible",()=>{
  const source="Our trip is "+phrase;const r=normalizeExtraction({departure_date:start,return_date:end,evidence:{travel_dates:phrase}},source);assert.equal(r.fields.departure_date,start,phrase);assert.equal(r.fields.return_date,end,phrase);}
  const r=normalizeExtraction({party:"4 adults",departure_date:"2027-03-02",evidence:{party:"two adults",travel_dates:"March 2"}}, "We are two adults travelling March 2");assert.equal(r.fields.party,undefined);assert.equal(r.diagnostics.party.state,"rejected");assert.equal(r.diagnostics.departure_date.state,"rejected");
 });
+
+test("V3 labeled validation corpus: all cases and abstentions",()=>{const cases=require("./fixtures/crm-ai-quality.cjs");assert.equal(cases.length,50);for(const x of cases){const actual=normalizeExtraction(x.parsed,x.source).fields;for(const [key,value] of Object.entries(x.expected))assert.equal(actual[key]??null,value,x.id+" "+key);}});
