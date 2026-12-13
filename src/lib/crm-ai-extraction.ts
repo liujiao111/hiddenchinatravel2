@@ -7,9 +7,9 @@ const str=(v:unknown,max=500)=>clean(v,max);
 const normalize=(s:string)=>s.normalize("NFKC").replace(/\s+/g," ").trim().toLowerCase();
 // Local identity extraction: never send newly found signatures or contact details to the model.
 export function localCustomerName(source:string):string {
-  const valid=(v:string)=>{const n=v.trim();return n.length>=2&&n.length<=100&&(/^[\p{Script=Han}·]{2,8}$/u.test(n)||/^[\p{L}][\p{L}\p{M} .’\'-]{1,98}$/u.test(n)&&n.split(/\s+/).length>=2)&&!/^(?:dear|hello|hi|thank|best|kind|regards|travel|hidden china|we are|my name)/i.test(n)?n:"";};
+  const valid=(v:string)=>{const n=v.trim();return n.length>=2&&n.length<=100&&(/^[\p{Script=Han}·]{2,8}$/u.test(n)||/^[\p{L}][\p{L}\p{M} .’'-]{1,98}$/u.test(n)&&n.split(/\s+/).length>=2)&&!/^(?:dear|hello|hi|thank|best|kind|regards|travel|hidden china|we are|my name)/i.test(n)?n:"";};
   const label=source.match(/^(?:Name|客户姓名|姓名)\s*[:：]\s*([^\r\n]+)$/im);if(label){const n=valid(label[1]);if(n)return n;}
-  const intro=source.match(/(?:my name is|我是|我叫)\s*([\p{L}\p{M} .’\'-]{2,80})(?=[,，。!！?？\r\n]|$)/iu);if(intro){const n=valid(intro[1]);if(n)return n;}
+  const intro=source.match(/(?:my name is|我是|我叫)\s*([\p{L}\p{M} .’'-]{2,80})(?=[,，。!！?？\r\n]|$)/iu);if(intro){const n=valid(intro[1]);if(n)return n;}
   const lines=source.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(lines.length>=2&&/(?:thanks|thank you|kind regards|best regards|sincerely|regards|谢谢|感谢)[!！.,，。 ]*$/i.test(lines.at(-2)||""))return valid(lines.at(-1)||"");
   return "";
 }
@@ -77,7 +77,7 @@ function consistentParty(value:string,evidence:string){
   return true;
 }
 const countryAliases:Record<string,string[]>={"俄罗斯":["russian","russia","俄罗斯"],"美国":["american","united states","usa","u.s.","美国"],"英国":["british","united kingdom","uk","英国"],"意大利":["italian","italy","意大利"],"法国":["french","france","法国"],"德国":["german","germany","德国"],"荷兰":["dutch","netherlands","荷兰"],"澳大利亚":["australian","australia","澳大利亚","澳洲"],"加拿大":["canadian","canada","加拿大"],"新加坡":["singaporean","singapore","新加坡"],"马来西亚":["malaysian","malaysia","马来西亚"],"泰国":["thai","thailand","泰国"],"印度":["indian","india","印度"],"印度尼西亚":["indonesian","indonesia","印尼","印度尼西亚"],"日本":["japanese","japan","日本"],"韩国":["korean","south korea","韩国"],"葡萄牙":["portuguese","portugal","葡萄牙"],"中国":["chinese","china","中国"],"菲律宾":["filipino","philippines","菲律宾"],"西班牙":["spanish","spain","西班牙"],"瑞士":["swiss","switzerland","瑞士"],"新西兰":["new zealand","新西兰"],"阿联酋":["emirati","united arab emirates","uae","阿联酋"]};
-const containsAlias=(s:string,a:string)=>/^[a-z0-9 .]+$/i.test(a)?new RegExp("(^|[^a-z])"+a.replace(/[.*+?^$(){}|[\]\\]/g,"\\a.replace(/[.*+?^$(){}|[\]\\]/g,"\\export function normalizeExtraction")")+"($|[^a-z])","i").test(s):s.includes(a);
+const containsAlias=(s:string,a:string)=>/^[a-z0-9 .]+$/i.test(a)?new RegExp("(^|[^a-z])"+a.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&")+"($|[^a-z])","i").test(s):s.includes(a);
 function consistentCountry(value:string,evidence:string){
   const match=Object.entries(countryAliases).find(([k,a])=>normalize(k)===normalize(value)||a.some(v=>normalize(v)===normalize(value)));
   if(!match)return normalize(evidence)===normalize(value);
