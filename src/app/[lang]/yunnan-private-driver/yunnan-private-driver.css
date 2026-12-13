@@ -332,7 +332,7 @@
   font-size:1.4rem;
   cursor:pointer;
 }
-.driver-vehicle-thumbnails {display:flex;gap:var(--space-2);padding:var(--space-2) 3px 3px}
+.driver-vehicle-thumbnails {display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) 3px 3px}
 .driver-vehicle-thumbnails button {
   position:relative;
   width:clamp(64px,8vw,80px);
