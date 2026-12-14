@@ -24,12 +24,12 @@ async function mockSql(q,p=[]){
  if(q.startsWith("SELECT id,username,display_name,password_hash"))return [...users.values()].filter(u=>u.username===p[0]);
  if(q.startsWith("WITH expired")&&q.includes("matched AS")){const u=users.get(p[0]);if(!u?.is_active||u.password_hash!==p[1]||u.username!==p[2])return [];sessions.set(p[3],{user_id:u.id,auth_version:u.auth_version});return [u];}
  if(q.startsWith("SELECT id,username,display_name,is_active"))return [...users.values()].map(({password_hash,auth_version,...u})=>u);
- if(q.startsWith("WITH added")&&q.includes("crm_users")){if([...users.values()].some(u=>u.username===p[0]))return [];const u={id,username:p[0],display_name:p[1],password_hash:p[2],is_active:p[3]==="true",auth_version:1};users.set(id,u);return [{id}];}
- if(q.startsWith("WITH changed")&&q.includes("crm_users")){const u=users.get(p[0]);if(!u)return [];Object.assign(u,{username:p[1],display_name:p[2],password_hash:p[3]||u.password_hash,is_active:p[4]==="true",auth_version:u.auth_version+1});for(const [key,v] of sessions)if(v.user_id===u.id)sessions.delete(key);return [{id:u.id}];}
+ if(q.startsWith("WITH added")&&q.includes("crm_users")){if([...users.values()].some(u=>u.username===p[0]))return [];const u={id,username:p[0],display_name:p[1],password_hash:p[2],is_active:p[3]==="true",auth_version:1,menu_permissions:JSON.parse(p[4]),finance_access:p[5]==="true",export_access:p[6]==="true"};users.set(id,u);return [{id}];}
+ if(q.startsWith("WITH changed")&&q.includes("crm_users")){const u=users.get(p[0]);if(!u)return [];Object.assign(u,{username:p[1],display_name:p[2],password_hash:p[3]||u.password_hash,is_active:p[4]==="true",auth_version:u.auth_version+1,menu_permissions:JSON.parse(p[5]),finance_access:p[6]==="true",export_access:p[7]==="true"});for(const [key,v] of sessions)if(v.user_id===u.id)sessions.delete(key);return [{id:u.id}];}
  throw Error("Unexpected SQL: "+q);
 }
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),listLeads:async(...args)=>{listArgs=args;return {items:[],hasMore:false};}};
+ if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),listLeads:async(...args)=>{listArgs=args;return {items:saved?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
  if(request==="@/lib/crm-accounts")return native.call(this,path.join(root,"src/lib/crm-accounts.ts"),parent,isMain);
  if(request==="@/lib/whatsapp-ref-store")return {WHATSAPP_REF_PATTERN:/^HCT-\d{8}-[A-F0-9]{16}$/,findWhatsAppSource:async()=>({status:"form_submitted"})};
  if(request==="@/lib/crm-ai")return {};
@@ -90,7 +90,7 @@ test("Staff accounts have distinct credentials, cannot manage users, and lose se
  attempts=0;users.clear();
  const adminLogin=await post({action:"login",username:"admin",password});
  const adminCookie=adminLogin.headers.get("set-cookie").split(";")[0];
- const input={username:"staff01",display_name:"Synthetic Staff",password:"test-staff-password-1",is_active:true};
+ const input={username:"staff01",display_name:"Synthetic Staff",password:"test-staff-password-1",is_active:true,menu_permissions:["driverCustomers","driverOrders"],finance_access:false,export_access:false};
  assert.equal((await post({action:"user_create",...input},adminCookie)).status,201);
  assert.equal((await post({action:"user_create",...input},adminCookie)).status,409);
  assert.equal((await post({action:"user_create",...input,username:"admin"},adminCookie)).status,400);
@@ -99,7 +99,8 @@ test("Staff accounts have distinct credentials, cannot manage users, and lose se
  const staffLogin=await post({action:"login",username:"staff01",password:input.password});assert.equal(staffLogin.status,200);
  const staffCookie=staffLogin.headers.get("set-cookie").split(";")[0];
  assert.equal((await staffLogin.json()).user.role,"staff");
- assert.equal((await post({action:"list"},staffCookie)).status,200);
+ assert.equal((await post({action:"list",view:"customers",serviceFilter:"private_driver"},staffCookie)).status,200);
+ assert.equal((await post({action:"list"},staffCookie)).status,403);
  for(const action of ["users_list","user_create","user_update"])assert.equal((await post({action,...input,id},staffCookie)).status,403);
  assert.equal((await post({action:"user_update",id,...input,password:"test-staff-password-2"},adminCookie)).status,200);
  assert.equal((await post({action:"summary"},staffCookie)).status,401);
@@ -124,4 +125,26 @@ test("CRM accepts six-character admin and staff passwords and rejects shorter pa
   process.env.CRM_ADMIN_SECRET="abc12";
   assert.equal((await post({action:"login",username:"admin",password:"abc12"})).status,503);
  }finally{process.env.CRM_ADMIN_SECRET=prior;}
+});
+
+test("Restricted driver employee cannot read or mutate tour records, view overview, export, query REF, or access cost",async()=>{
+ attempts=0;users.clear();saved={id,category:"travel",status:"new",service:"private_driver",updated_at:"2026-12-14T01:00:00Z",ground_cost:"100",total_profit:"50",quote_amount:"150",details:{ground_cost:"100"}};
+ const a=await post({action:"login",username:"admin",password});const ac=a.headers.get("set-cookie").split(";")[0];
+ const input={username:"driver01",display_name:"Driver staff",password:"abc123",is_active:true,menu_permissions:["driverCustomers"],finance_access:false,export_access:false};
+ assert.equal((await post({action:"user_create",...input},ac)).status,201);
+ const b=await post({action:"login",username:"driver01",password:"abc123"});const sc=b.headers.get("set-cookie").split(";")[0];
+ const identity=await (await post({action:"identity"},sc)).json();assert.deepEqual(identity.user.menu_permissions,["driverCustomers"]);
+ const list=await post({action:"list",view:"customers",serviceFilter:"private_driver"},sc);assert.equal(list.status,200);const rows=(await list.json()).items;assert.equal(rows[0].ground_cost,undefined);assert.equal(rows[0].total_profit,undefined);
+ assert.deepEqual(listArgs.at(-1),["driverCustomers"]);
+ const detail=await (await post({action:"detail",id},sc)).json();assert.equal(detail.quote_amount,"150");assert.equal(detail.ground_cost,undefined);assert.equal(detail.details.ground_cost,undefined);
+ for(const payload of [{action:"list",view:"customers",serviceFilter:"private_tour"},{action:"list",view:"orders",serviceFilter:"private_driver"},{action:"summary"},{action:"export_list",view:"customers",serviceFilter:"private_driver"},{action:"ref",ref:"HCT-20261211-0123456789ABCDEF"},{action:"ai",id},{action:"edit",id,patch:{ground_cost:"1"}},{action:"edit",id,patch:{service:"private_tour"}},{action:"edit",id,patch:{status:"booked"}},{action:"edit",id,patch:{payment_status:"deposit_confirmed"}}])assert.equal((await post(payload,sc)).status,403,JSON.stringify(payload));
+ saved.service="private_tour";
+ for(const payload of [{action:"detail",id},{action:"edit",id,patch:{name:"x"}},{action:"note",id,note:"x"}])assert.equal((await post(payload,sc)).status,404);
+ saved.service="private_driver";saved.status="booked";
+ assert.equal((await post({action:"detail",id},sc)).status,404);
+ assert.equal((await post({action:"user_update",id,...input,password:"",menu_permissions:["driverCustomers","driverOrders"]},ac)).status,200);
+ assert.equal((await post({action:"identity"},sc)).status,401);
+ const p=await post({action:"login",username:"driver01",password:"abc123"});const c=p.headers.get("set-cookie").split(";")[0];
+ assert.equal((await post({action:"detail",id},c)).status,200);
+ assert.equal((await post({action:"list",view:"orders",serviceFilter:"private_driver"},c)).status,200);
 });

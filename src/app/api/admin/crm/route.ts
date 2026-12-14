@@ -5,6 +5,7 @@ import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-sto
 import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { crmHtml } from "./ui";
+import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey } from "../../../../lib/crm-permissions";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -28,7 +29,7 @@ export async function GET(request:Request){
     try{
       if(!crmConfigured()||secret().length<6)throw Error("config");
       await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");
-      await crmSql("SELECT 1 FROM crm_users LIMIT 1");
+      await crmSql("SELECT menu_permissions,finance_access,export_access FROM crm_users LIMIT 1");
       await crmSql("SELECT 1 FROM crm_sessions LIMIT 1");
       await crmSql("SELECT 1 FROM crm_audit_logs LIMIT 1");
       await dashboard();
@@ -77,6 +78,12 @@ export async function POST(request:Request){
   let user;
   try{user=await currentUser(token,secret());}catch{return json({error:"登录验证暂不可用"},503);}
   if(!user)return json({error:"请登录"},401);
+  const scope=user.role==="admin"?undefined:user.menu_permissions;
+  const finance=user.role==="admin"||user.finance_access;
+  const exportAccess=user.role==="admin"||user.export_access;
+  const safeData=<T>(value:T)=>finance?value:redactFinance(value);
+  const forbidden=()=>json({error:"没有此项操作权限"},403);
+  const allowedLead=async(id:string)=>{const lead=await leadDetail(id);return lead&&mayRecord(scope,lead)?lead:null;};
   try{
     if(data.action==="users_list"||data.action==="user_create"||data.action==="user_update"){
       if(user.role!=="admin")return json({error:"仅管理员可操作"},403);
@@ -88,53 +95,71 @@ export async function POST(request:Request){
       return await updateUser(data.id,input)?json({ok:true}):json({error:"账号已存在或用户不存在"},409);
     }
     switch(data.action){
-      case "summary": return json({...await dashboard(),workbench:await workbench(),user});
-      case "list": {
+      case "identity":return json({user});
+      case "summary": {
+        if(!can(scope,"overview"))return forbidden();
+        return json(safeData({...await dashboard(scope),workbench:await workbench(scope)}));
+      }
+      case "list": case "export_list": {
+        if(data.action==="export_list"&&!exportAccess)return forbidden();
         const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0),view=clean(data.view,20),task=clean(data.task,30),serviceFilter=clean(data.serviceFilter,30);
         if(!["","private_tour","private_driver","unknown"].includes(serviceFilter)||(task&&!workTasks.includes(task as typeof workTasks[number]))||(category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number])&&!["active","converted"].includes(status))||!["","customers","orders","business"].includes(view)||(data.reviewOnly!=null&&typeof data.reviewOnly!=="boolean")||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
+        if(!mayList(scope,view,serviceFilter))return forbidden();
         let from:string|null=null,to:string|null=null,bookedFrom:string|null=null,bookedTo:string|null=null;
         try{
           if([data.from,data.to,data.bookedFrom,data.bookedTo].some(v=>v!=null&&typeof v!=="string"))throw Error("Invalid date");
           from=optionalDate(data.from);to=optionalDate(data.to);bookedFrom=optionalDate(data.bookedFrom);bookedTo=optionalDate(data.bookedTo);
         }catch{return json({error:"日期格式无效"},400);}
         if((from&&to&&from>to)||(bookedFrom&&bookedTo&&bookedFrom>bookedTo))return json({error:"开始日期不能晚于结束日期"},400);
-        return json(await listLeads(clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true,task,serviceFilter,bookedFrom,bookedTo));
+        const args=[clean(data.search,120),category,status,page,from,to,view,data.reviewOnly===true,task,serviceFilter,bookedFrom,bookedTo] as const;
+        return json(safeData(await (scope===undefined?listLeads(...args):listLeads(...args,scope))));
       }
       case "detail": {
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
-        const lead=await leadDetail(data.id);return lead?json(lead):json({error:"未找到客户"},404);
+        const lead=await allowedLead(data.id);return lead?json(safeData(lead)):json({error:"未找到客户"},404);
       }
       case "create":{
         const channel=clean(data.channel,20),category=clean(data.category,20)||"review";
         if(!channels.includes(channel as typeof channels[number])||!categories.includes(category as typeof categories[number]))return json({error:"分类或渠道无效"},400);
         if(data.service!=null&&!["","private_tour","private_driver"].includes(String(data.service)))return json({error:"旅行方式无效"},400);
+        if(!mayRecord(scope,{category,status:"new",service:data.service}))return forbidden();
+        if(scope!==undefined&&data.ref&&!can(scope,"ref"))return forbidden();
         const requirements=clean(data.requirements,12000),name=clean(data.name,120),email=clean(data.email,254),whatsapp=clean(data.whatsapp,40);
         if(!requirements&&!name&&!email&&!whatsapp)return json({error:"请填写客户信息或原始咨询"},400);
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
         const ref=clean(data.ref,60).toUpperCase();if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const attribution=ref?await findWhatsAppSource(ref).catch(()=>null):null;
         const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,details:{operator_created:true},actor:actorKey(user),travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
+        if(id&&scope!==undefined&&!(await allowedLead(id)))return json({error:"客户保存结果待核实，请先搜索再重试"},409);
         return id?json({id}):json({error:"客户保存结果待核实，请先搜索再重试"},409);
       }
       case "edit": {
         if(!isUuid(data.id)||!data.patch||typeof data.patch!=="object"||Array.isArray(data.patch))return json({error:"Invalid edit"},400);
         const patch=data.patch as Record<string,unknown>;
+        if(!finance&&Object.keys(patch).some(financialKey))return forbidden();
+        const old=await allowedLead(data.id);if(!old)return json({error:"未找到客户"},404);
+        if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
-        return (await updateLead(data.id,patch,actorKey(user)))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined?undefined:{scope,updatedAt:String((old as Record<string,unknown>).updated_at)}))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
-        return await addNote(data.id,clean(data.note,12000),actorKey(user))?json({ok:true}):json({error:"未找到客户"},404);
+        if(!(await allowedLead(data.id)))return json({error:"未找到客户"},404);
+        return await addNote(data.id,clean(data.note,12000),actorKey(user),scope)?json({ok:true}):json({error:"未找到客户"},404);
       }
       case "ref": case "attach": {
+        if(!can(scope,"ref"))return forbidden();
+        if(data.action==="attach"&&(!isUuid(data.id)||!(await allowedLead(data.id))))return json({error:"未找到客户"},404);
         const ref=clean(data.ref,60).toUpperCase();if(!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const record=await findWhatsAppSource(ref);
         if(data.action==="ref")return record?json(record):json({error:"未找到来源记录"},404);
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
-        return await attachRef(data.id,ref,record,actorKey(user))?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
+        return await attachRef(data.id,ref,record,actorKey(user),scope)?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
       }
       case "ai":{
+        // Re-analysis can reclassify business/category. Keep this operation with Admin in P0.
+        if(scope!==undefined)return forbidden();
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
         return json(await processLeadAI(data.id,true));
       }
