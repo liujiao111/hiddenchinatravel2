@@ -86,3 +86,30 @@ test("Personal profit is not rendered or edited even when the stored row contain
   assert.deepEqual(f.errors,[]);
  }finally{f.dom.window.close();}
 });
+
+test("business overviews use independent periods and scoped drilldowns",async()=>{
+ const f=fixture();
+ try{
+  await until(()=>f.$("workCards").children.length>0);
+  const summary=()=>f.calls.filter(c=>c.action==="summary").at(-1);
+  assert.equal(summary().overview,"overview");assert.equal(summary().period,"month");
+  f.change("overviewPeriod","today");f.submit("overviewFilter");await until(()=>summary().period==="today"&&f.$("workCards").children.length>0);
+  f.d.querySelector('[data-tab="tourOverview"]').click();await until(()=>summary().overview==="tourOverview"&&f.$("workCards").children.length>0);
+  assert.equal(summary().period,"month");
+  f.change("overviewPeriod","custom");assert.equal(f.$("overviewFromLabel").hidden,false);
+  f.$("overviewFrom").value="2020-01-01";f.$("overviewTo").value="2020-01-07";f.submit("overviewFilter");
+  await until(()=>summary().period==="custom"&&f.$("workCards").children.length>0);
+  assert.equal(summary().from,"2020-01-01");assert.equal(summary().to,"2020-01-07");
+  f.d.querySelector('[data-tab="driverOverview"]').click();await until(()=>summary().overview==="driverOverview"&&f.$("workCards").children.length>0);
+  assert.equal(f.$("driverDispatch").hidden,false);assert.match(f.$("driverDispatch").textContent,/今日出车/);
+  f.d.querySelector('[data-task="depart7"]').click();await until(()=>f.calls.some(c=>c.action==="list"&&c.serviceFilter==="private_driver"&&c.task==="depart7"));
+  f.d.querySelector('[data-tab="tourOverview"]').click();await until(()=>summary().overview==="tourOverview"&&f.$("workCards").children.length>0);
+  assert.equal(summary().period,"custom");assert.equal(f.$("overviewFrom").value,"2020-01-01");
+  f.d.querySelector('[data-tab="overview"]').click();await until(()=>summary().overview==="overview"&&f.$("workCards").children.length>0);
+  assert.equal(summary().period,"today");assert.deepEqual(f.errors,[]);
+ }finally{f.dom.window.close();}
+});
+test("staff overview navigation hides independently unauthorized overview tabs",async()=>{
+ const f=fixture(guests,{role:"staff",display_name:"Driver staff",menu_permissions:["driverOverview","driverCustomers","driverOrders"],finance_access:false,export_access:false});
+ try{await until(()=>f.$("workCards").children.length>0);assert.equal(f.d.querySelector('[data-tab="overview"]').hidden,true);assert.equal(f.d.querySelector('[data-tab="tourOverview"]').hidden,true);assert.equal(f.d.querySelector('[data-tab="driverOverview"]').hidden,false);assert.equal(f.calls.filter(c=>c.action==="summary").at(-1).overview,"driverOverview");assert.deepEqual(f.errors,[]);}finally{f.dom.window.close();}
+});

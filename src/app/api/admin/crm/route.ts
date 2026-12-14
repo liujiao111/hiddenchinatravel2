@@ -2,10 +2,10 @@ import { createHmac } from "node:crypto";
 import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, createUser, updateUser, actorKey } from "@/lib/crm-accounts";
 
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
-import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench } from "@/lib/crm-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { crmHtml } from "./ui";
-import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey } from "../../../../lib/crm-permissions";
+import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, type OverviewKey } from "../../../../lib/crm-permissions";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -33,6 +33,8 @@ export async function GET(request:Request){
       await crmSql("SELECT 1 FROM crm_sessions LIMIT 1");
       await crmSql("SELECT 1 FROM crm_audit_logs LIMIT 1");
       await dashboard();
+      const range=overviewRange("month",null,null);if(!range)throw Error("overview date");
+      for(const key of overviewKeys){await overviewDashboard(undefined,key,range.from,range.to);await workbench(undefined,key);}
       const list=await listLeads("","","",0);
       if(list.items.length && typeof list.items[0]?.id==="string" && !(await leadDetail(list.items[0].id)))throw Error("detail");
       // Protected Preview only: exercise the real login handler and database limiter.
@@ -97,8 +99,16 @@ export async function POST(request:Request){
     switch(data.action){
       case "identity":return json({user});
       case "summary": {
-        if(!can(scope,"overview"))return forbidden();
-        return json(safeData({...await dashboard(scope),workbench:await workbench(scope)}));
+        const key=data.overview??"overview";
+        if(typeof key!=="string"||!(overviewKeys as readonly string[]).includes(key))return json({error:"经营概览无效"},400);
+        const overview=key as OverviewKey;
+        if(!can(scope,overview))return forbidden();
+        // Keep existing clients compatible; new dashboard always supplies a period.
+        if(data.period===undefined&&overview==="overview")return json(safeData({...await dashboard(scope),workbench:await workbench(scope)}));
+        const range=overviewRange(data.period??"month",data.from,data.to);
+        if(!range)return json({error:"请选择有效日期范围，结束日期不得晚于今日"},400);
+        const [metrics,work]=await Promise.all([overviewDashboard(scope,overview,range.from,range.to),workbench(scope,overview)]);
+        return json(safeData({...metrics,workbench:work,overview,period:data.period??"month"}));
       }
       case "list": case "export_list": {
         if(data.action==="export_list"&&!exportAccess)return forbidden();
