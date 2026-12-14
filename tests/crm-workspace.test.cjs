@@ -41,3 +41,30 @@ test("Driver staff see only granted menus, fixed service filters and no financia
   assert.deepEqual(f.errors,[]);
  }finally{f.dom.window.close();}
 });
+
+test("Sidebar groups collapse by default and expand selected authorized submenu",async()=>{
+ const f=fixture();
+ try{
+  await until(()=>!f.$("overview").hidden&&f.$("workCards").children.length>0);
+  const customers=f.$("customerNav"),orders=f.$("orderNav");
+  assert.equal(customers.open,false);assert.equal(orders.open,false);
+  customers.open=true;
+  f.d.querySelector('[data-tab="driverCustomers"]').click();
+  await until(()=>f.$("listTitle").textContent==="私人包车客户");
+  assert.equal(customers.open,true);assert.ok(customers.classList.contains("current"));
+  orders.open=true;
+  f.d.querySelector('[data-tab="driverOrders"]').click();
+  await until(()=>f.$("listTitle").textContent==="私人包车订单");
+  assert.equal(orders.open,true);assert.equal(customers.open,false);
+  assert.equal(f.d.querySelector('[data-tab="driverOrders"]').getAttribute("aria-current"),"page");
+ }finally{f.dom.window.close();}
+});
+test("Sidebar hides entire unauthorized groups and opens first permitted submenu",async()=>{
+ const f=fixture(guests,{role:"staff",display_name:"Driver staff",menu_permissions:["driverCustomers"],finance_access:false,export_access:false});
+ try{
+  await until(()=>f.$("listTitle").textContent==="私人包车客户");
+  assert.equal(f.$("customerNav").hidden,false);assert.equal(f.$("customerNav").open,true);
+  assert.equal(f.$("orderNav").hidden,true);assert.equal(f.d.querySelector('[data-tab="tourCustomers"]').hidden,true);
+  assert.equal(f.d.querySelector('[data-tab="driverCustomers"]').hidden,false);
+ }finally{f.dom.window.close();}
+});
