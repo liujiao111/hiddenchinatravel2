@@ -29,7 +29,7 @@ async function mockSql(q,p=[]){
  throw Error("Unexpected SQL: "+q);
 }
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),listLeads:async(...args)=>{listArgs=args;return {items:saved?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
+ if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),overviewDashboard:async(scope,key,from,to)=>({stats:{travel:3},rows:[{currency:"CNY",booked_amount:200,ground_cost:100,estimated_profit:100}],range:{from,to},testScope:scope,testOverview:key}),listLeads:async(...args)=>{listArgs=args;return {items:saved?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
  if(request==="@/lib/crm-accounts")return native.call(this,path.join(root,"src/lib/crm-accounts.ts"),parent,isMain);
  if(request==="@/lib/whatsapp-ref-store")return {WHATSAPP_REF_PATTERN:/^HCT-\d{8}-[A-F0-9]{16}$/,findWhatsAppSource:async()=>({status:"form_submitted"})};
  if(request==="@/lib/crm-ai")return {};
@@ -147,4 +147,15 @@ test("Restricted driver employee cannot read or mutate tour records, view overvi
  const p=await post({action:"login",username:"driver01",password:"abc123"});const c=p.headers.get("set-cookie").split(";")[0];
  assert.equal((await post({action:"detail",id},c)).status,200);
  assert.equal((await post({action:"list",view:"orders",serviceFilter:"private_driver"},c)).status,200);
+});
+
+test("overview authorization is independent and period inputs are validated",async()=>{
+ const admin=await post({action:"login",username:"admin",password:process.env.CRM_ADMIN_SECRET});const ac=admin.headers.get("set-cookie").split(";")[0];
+ const input={username:"driver01",display_name:"Driver staff",password:"abc123",is_active:true,menu_permissions:["driverOverview","driverCustomers","driverOrders"],finance_access:false,export_access:false};
+ const created=await post({action:"user_create",...input},ac);assert.equal(created.status,201);
+ const logged=await post({action:"login",username:"driver01",password:"abc123"});const sc=logged.headers.get("set-cookie").split(";")[0];
+ for(const overview of ["overview","tourOverview"])assert.equal((await post({action:"summary",overview,period:"month"},sc)).status,403);
+ assert.equal((await post({action:"summary",overview:"invalid",period:"month"},sc)).status,400);
+ for(const payload of [{period:"invalid"},{period:"custom",from:"2026-02-30",to:"2026-03-01"},{period:"custom",from:"2026-12-12",to:"2026-12-01"},{period:"custom",from:"2026-12-01",to:"2099-01-01"}])assert.equal((await post({action:"summary",overview:"driverOverview",...payload},sc)).status,400);
+ const result=await post({action:"summary",overview:"driverOverview",period:"custom",from:"2026-12-01",to:"2026-12-02"},sc);assert.equal(result.status,200);const data=await result.json();assert.equal(data.testOverview,"driverOverview");assert.deepEqual(data.testScope,input.menu_permissions);assert.deepEqual(data.range,{from:"2026-12-01",to:"2026-12-02"});assert.equal(data.rows[0].booked_amount,200);assert.equal(Object.hasOwn(data.rows[0],"ground_cost"),false);assert.equal(Object.hasOwn(data.rows[0],"estimated_profit"),false);
 });
