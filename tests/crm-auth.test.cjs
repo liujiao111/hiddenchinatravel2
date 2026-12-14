@@ -9,12 +9,28 @@ require.extensions[".ts"]=(mod,filename)=>mod._compile(ts.transpileModule(fs.rea
 const previous=process.env.WHATSAPP_REF_LOOKUP_SECRET, previousCrm=process.env.CRM_ADMIN_SECRET;
 delete process.env.CRM_ADMIN_SECRET;
 const password="crm-test-secret-not-a-real-password";
-process.env.WHATSAPP_REF_LOOKUP_SECRET=password;
+process.env.WHATSAPP_REF_LOOKUP_SECRET="unrelated-ref-test-secret";
+process.env.CRM_ADMIN_SECRET=password;
 let attempts=0, dbFailure=false;
 const id="aaaaaaaa-1111-4111-8111-111111111111";let saved=null,notes=[],attached=[],listArgs=[];
 const native=Module._load;
+const sessions=new Map(),users=new Map();
+async function mockSql(q,p=[]){
+ if(dbFailure)throw Error("test database unavailable");
+ if(q.includes("crm_login_limits"))return [{attempts:++attempts}];
+ if(q.startsWith("WITH expired")&&q.includes("admin_binding")){sessions.set(p[0],{admin_binding:p[1]});return [];}
+ if(q.startsWith("SELECT u.id")){const v=sessions.get(p[0]);if(!v)return [];if(v.admin_binding)return v.admin_binding===p[1]?[v]:[];const u=users.get(v.user_id);return u?.is_active&&u.auth_version===v.auth_version?[u]:[];}
+ if(q.startsWith("DELETE FROM crm_sessions")){sessions.delete(p[0]);return [];}
+ if(q.startsWith("SELECT id,username,display_name,password_hash"))return [...users.values()].filter(u=>u.username===p[0]);
+ if(q.startsWith("WITH expired")&&q.includes("matched AS")){const u=users.get(p[0]);if(!u?.is_active||u.password_hash!==p[1]||u.username!==p[2])return [];sessions.set(p[3],{user_id:u.id,auth_version:u.auth_version});return [u];}
+ if(q.startsWith("SELECT id,username,display_name,is_active"))return [...users.values()].map(({password_hash,auth_version,...u})=>u);
+ if(q.startsWith("WITH added")&&q.includes("crm_users")){if([...users.values()].some(u=>u.username===p[0]))return [];const u={id,username:p[0],display_name:p[1],password_hash:p[2],is_active:p[3]==="true",auth_version:1};users.set(id,u);return [{id}];}
+ if(q.startsWith("WITH changed")&&q.includes("crm_users")){const u=users.get(p[0]);if(!u)return [];Object.assign(u,{username:p[1],display_name:p[2],password_hash:p[3]||u.password_hash,is_active:p[4]==="true",auth_version:u.auth_version+1});for(const [key,v] of sessions)if(v.user_id===u.id)sessions.delete(key);return [{id:u.id}];}
+ throw Error("Unexpected SQL: "+q);
+}
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>notes.push(n),attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:async()=>{if(dbFailure)throw Error("test database unavailable");return [{attempts:++attempts}];},workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),listLeads:async(...args)=>{listArgs=args;return {items:[],hasMore:false};}};
+ if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},createLead:async v=>{saved={...v,id};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p)=>{if(v!==id)return false;Object.assign(saved,p);return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),listLeads:async(...args)=>{listArgs=args;return {items:[],hasMore:false};}};
+ if(request==="@/lib/crm-accounts")return native.call(this,path.join(root,"src/lib/crm-accounts.ts"),parent,isMain);
  if(request==="@/lib/whatsapp-ref-store")return {WHATSAPP_REF_PATTERN:/^HCT-\d{8}-[A-F0-9]{16}$/,findWhatsAppSource:async()=>({status:"form_submitted"})};
  if(request==="@/lib/crm-ai")return {};
  return native.call(this,request,parent,isMain);
@@ -23,10 +39,10 @@ const {POST,GET}=require("../src/app/api/admin/crm/route.ts");
 Module._load=native;
 const origin="https://crm.example.test",url=origin+"/api/admin/crm";
 function post(body,cookie="",from=origin){return POST(new Request(url,{method:"POST",headers:{"content-type":"application/json",origin:from,"sec-fetch-site":"same-origin",cookie},body:JSON.stringify(body)}));}
-test("CRM login succeeds with existing REF secret even without driver credentials, authenticates dashboard, and logs out",async()=>{
+test("CRM login succeeds with dedicated administrator secret even without driver credentials, authenticates dashboard, and logs out",async()=>{
  attempts=0;
  const unauth=await post({action:"summary"});assert.equal(unauth.status,401);
- const bad=await post({action:"login",password:"bad"});assert.equal(bad.status,401);
+ const bad=await post({action:"login",password:"unrelated-ref-test-secret"});assert.equal(bad.status,401);
  const good=await post({action:"login",password});assert.equal(good.status,200);
  const header=good.headers.get("set-cookie");assert.match(header,/HttpOnly/);assert.match(header,/Secure/);assert.match(header,/SameSite=Strict/);
  const cookie=header.split(";")[0];
@@ -34,7 +50,7 @@ test("CRM login succeeds with existing REF secret even without driver credential
  const list=await post({action:"list"},cookie);assert.equal(list.status,200);
  assert.equal((await post({action:"summary"},cookie+"tampered")).status,401);
  assert.equal((await post({action:"summary"},cookie,"https://other.example.test")).status,403);
- assert.match((await post({action:"logout"},cookie)).headers.get("set-cookie"),/Max-Age=0/);
+ assert.match((await post({action:"logout"},cookie)).headers.get("set-cookie"),/Max-Age=0/);assert.equal((await post({action:"summary"},cookie)).status,401);
 });
 test("CRM rate limit blocks seventh attempt and fails closed on database outage",async()=>{
  attempts=0;
@@ -68,4 +84,29 @@ test("CRM accepts inclusive consultation range, rejects invalid and reversed dat
 test("CRM HTML returns login and finance UI; embedded JS parses",async()=>{
  const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/累计经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
 });
-test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;});
+test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;else delete process.env.CRM_ADMIN_SECRET;});
+
+test("Staff accounts have distinct credentials, cannot manage users, and lose sessions on reset or disable",async()=>{
+ attempts=0;users.clear();
+ const adminLogin=await post({action:"login",username:"admin",password});
+ const adminCookie=adminLogin.headers.get("set-cookie").split(";")[0];
+ const input={username:"staff01",display_name:"Synthetic Staff",password:"test-staff-password-1",is_active:true};
+ assert.equal((await post({action:"user_create",...input},adminCookie)).status,201);
+ assert.equal((await post({action:"user_create",...input},adminCookie)).status,409);
+ assert.equal((await post({action:"user_create",...input,username:"admin"},adminCookie)).status,400);
+ const accounts=await (await post({action:"users_list"},adminCookie)).json();
+ assert.equal(accounts.items[0].username,"staff01");assert.ok(!Object.hasOwn(accounts.items[0],"password_hash"));assert.notEqual(users.get(id).password_hash,input.password);
+ const staffLogin=await post({action:"login",username:"staff01",password:input.password});assert.equal(staffLogin.status,200);
+ const staffCookie=staffLogin.headers.get("set-cookie").split(";")[0];
+ assert.equal((await staffLogin.json()).user.role,"staff");
+ assert.equal((await post({action:"list"},staffCookie)).status,200);
+ for(const action of ["users_list","user_create","user_update"])assert.equal((await post({action,...input,id},staffCookie)).status,403);
+ assert.equal((await post({action:"user_update",id,...input,password:"test-staff-password-2"},adminCookie)).status,200);
+ assert.equal((await post({action:"summary"},staffCookie)).status,401);
+ assert.equal((await post({action:"login",username:"staff01",password:input.password})).status,401);
+ const second=await post({action:"login",username:"staff01",password:"test-staff-password-2"});assert.equal(second.status,200);
+ const secondCookie=second.headers.get("set-cookie").split(";")[0];
+ assert.equal((await post({action:"user_update",id,...input,password:"",is_active:false},adminCookie)).status,200);
+ assert.equal((await post({action:"summary"},secondCookie)).status,401);
+ assert.equal((await post({action:"login",username:"staff01",password:"test-staff-password-2"})).status,401);
+});

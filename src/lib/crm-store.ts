@@ -35,6 +35,7 @@ function unpack(row: Row | undefined): Row | null {
   return typeof data === "string" ? JSON.parse(data) as Row : data as Row;
 }
 export type Intake = {
+  actor?: string;
   channel: typeof channels[number]; category?: typeof categories[number];
   name?: string; email?: string; whatsapp?: string; travelTiming?: string; party?: string;
   service?: string; requirements: string; ref?: string; attribution?: unknown;
@@ -72,8 +73,8 @@ export async function createLead(input: Intake): Promise<string | null> {
   const key=ref?"ref:"+ref:input.channel+":"+(clean(input.requestId,100)||digest);
   if(ref){const existing=await crmSql("SELECT lead_id AS id FROM lead_refs WHERE ref=$1",[ref]);if(typeof existing[0]?.id==="string")return existing[0].id;}
   const rows=await crmSql(
-    "WITH added AS (INSERT INTO leads(intake_key,channel,category,name,email,whatsapp,travel_timing,party,service,requirements,details,ai_status,country,trip_days,departure_date,return_date,source_override,internal_notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,'pending',$14,$15::int,$16::date,$17::date,$18,$19) ON CONFLICT(intake_key) DO NOTHING RETURNING id), event AS (INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'intake',$10 FROM added), refs AS (INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $12,id,$13::jsonb FROM added WHERE $12 <> '' ON CONFLICT(ref) DO NOTHING), job AS (INSERT INTO crm_jobs(lead_id,kind) SELECT id,'classify' FROM added) SELECT id FROM added UNION ALL SELECT id FROM leads WHERE intake_key=$1 LIMIT 1",
-    [key,input.channel,input.category||"review",name,email,whatsapp,timing,party,service,requirements,details,ref,JSON.stringify(input.attribution||null),country,tripDays,departure,returnDate,source,notes]);
+    "WITH added AS (INSERT INTO leads(intake_key,channel,category,name,email,whatsapp,travel_timing,party,service,requirements,details,ai_status,country,trip_days,departure_date,return_date,source_override,internal_notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,'pending',$14,$15::int,$16::date,$17::date,$18,$19) ON CONFLICT(intake_key) DO NOTHING RETURNING id), event AS (INSERT INTO lead_activities(lead_id,kind,body"+(input.actor?",actor":"")+") SELECT id,'intake',$10"+(input.actor?",$20":"")+" FROM added), refs AS (INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $12,id,$13::jsonb FROM added WHERE $12 <> '' ON CONFLICT(ref) DO NOTHING), job AS (INSERT INTO crm_jobs(lead_id,kind) SELECT id,'classify' FROM added) SELECT id FROM added UNION ALL SELECT id FROM leads WHERE intake_key=$1 LIMIT 1",
+    [key,input.channel,input.category||"review",name,email,whatsapp,timing,party,service,requirements,details,ref,JSON.stringify(input.attribution||null),country,tripDays,departure,returnDate,source,notes,...(input.actor?[input.actor]:[])]);
   return typeof rows[0]?.id==="string"?rows[0].id:null;
 }
 
@@ -135,7 +136,7 @@ export async function dashboard() {
   const cumulative=await crmSql("SELECT row_to_json(t)::text AS data FROM (SELECT currency,count(*) AS enquiry_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS booked_count,count(*) FILTER(WHERE category='review' OR details->>'review' IS NOT NULL) AS review_count,round(100.0*count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed'))/NULLIF(count(*),0),2) AS conversion_rate,sum(quote_amount) FILTER(WHERE category='travel') AS quoted_amount,sum(quote_amount) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS booked_amount,sum(ground_cost) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS ground_cost,sum(extra_cost) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS extra_cost,sum(COALESCE(total_profit,legacy_reported_profit)) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS estimated_profit,sum(personal_profit) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS personal_profit,sum(actual_profit) FILTER(WHERE category='travel' AND settled_on IS NOT NULL AND settled_on<=(now() AT TIME ZONE 'Asia/Shanghai')::date) AS actual_profit,sum(actual_personal_profit) FILTER(WHERE category='travel' AND settled_on IS NOT NULL AND settled_on<=(now() AT TIME ZONE 'Asia/Shanghai')::date) AS actual_personal_profit,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND quote_amount IS NOT NULL) AS booked_amount_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND ground_cost IS NOT NULL) AS ground_cost_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND COALESCE(total_profit,legacy_reported_profit) IS NOT NULL) AS profit_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND personal_profit IS NOT NULL) AS personal_profit_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND total_profit IS NULL AND legacy_reported_profit IS NOT NULL) AS legacy_profit_count FROM leads WHERE category IN ('travel','review') GROUP BY currency ORDER BY currency) t");
   return {...data,finance:finance.map(unpack),cumulative:cumulative.map(unpack)};
 }
-export async function updateLead(id:string, patch:Row) {
+export async function updateLead(id:string, patch:Row, actor?:string) {
   const sets:string[]=[], params:Params=[id];
   const allowed: Record<string,readonly string[]>={category:categories,status:statuses,payment_status:paymentStatuses,currency:currencies,personal_profit_mode:["fixed","ratio"],channel:channels,service:serviceTypes};
   const limits:Record<string,number>={name:120,email:254,whatsapp:40,travel_timing:180,party:100,requirements:12000,summary:4000,next_action:2000,owner:100,country:100,source_override:200,internal_notes:4000};
@@ -188,15 +189,18 @@ export async function updateLead(id:string, patch:Row) {
   const lockKeys=changedKeys.filter(k=>["country","party","travel_timing","service","trip_days","departure_date","return_date","summary","next_action","category"].includes(k));
   if(lockKeys.length){params.push(JSON.stringify(lockKeys));sets.push("details=jsonb_set(details,\x27{ai_locked_fields}\x27,COALESCE(details->\x27ai_locked_fields\x27,\x27[]\x27::jsonb)||$"+params.length+"::jsonb,true)");}
   params.push("Updated: "+changedKeys.join(", "));
-  const rows=await crmSql("WITH changed AS (UPDATE leads SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'update',$"+params.length+" FROM changed) SELECT id FROM changed",params);
+  const bodyParam=params.length;if(actor)params.push(actor);
+  const rows=await crmSql("WITH changed AS (UPDATE leads SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'update',$"+bodyParam+(actor?",$"+params.length:"")+" FROM changed) SELECT id FROM changed",params);
   return rows.length>0;
 }
-export async function addNote(id:string,note:string) {
+export async function addNote(id:string,note:string,actor?:string) {
   const body=clean(note,12000); if(!body) throw Error("Note required");
-  await crmSql("WITH changed AS (UPDATE leads SET updated_at=now() WHERE id=$1::uuid RETURNING id) INSERT INTO lead_activities(lead_id,kind,body) SELECT id,'note',$2 FROM changed",[id,body]);
+  const rows=await crmSql("WITH changed AS (UPDATE leads SET updated_at=now() WHERE id=$1::uuid RETURNING id) INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'note',$2"+(actor?",$3":"")+" FROM changed RETURNING id",[id,body,...(actor?[actor]:[])]);
+  return rows.length>0;
 }
-export async function attachRef(id:string, ref:string, attribution:unknown) {
+export async function attachRef(id:string, ref:string, attribution:unknown, actor?:string) {
   if(!/^HCT-\d{8}-[A-F0-9]{16}$/.test(ref)) throw Error("Invalid Ref");
-  const r=await crmSql("INSERT INTO lead_refs(ref,lead_id,attribution) VALUES($1,$2::uuid,$3::jsonb) ON CONFLICT(ref) DO UPDATE SET attribution=COALESCE(lead_refs.attribution,excluded.attribution) WHERE lead_refs.lead_id=excluded.lead_id RETURNING ref",[ref,id,JSON.stringify(attribution||null)]);
+  const query="INSERT INTO lead_refs(ref,lead_id,attribution) VALUES($1,$2::uuid,$3::jsonb) ON CONFLICT(ref) DO UPDATE SET attribution=COALESCE(lead_refs.attribution,excluded.attribution) WHERE lead_refs.lead_id=excluded.lead_id RETURNING ref";
+  const r=await crmSql(actor?"WITH changed AS ("+query+"), audit AS (INSERT INTO crm_audit_logs(actor,action,target_id) SELECT $4,'ref_attach',$2::uuid FROM changed) SELECT ref FROM changed":query,[ref,id,JSON.stringify(attribution||null),...(actor?[actor]:[])]);
   return r.length>0;
 }
