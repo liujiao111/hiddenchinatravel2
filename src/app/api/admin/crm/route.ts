@@ -1,4 +1,5 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, createUser, updateUser, actorKey } from "@/lib/crm-accounts";
 
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
 import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench } from "@/lib/crm-store";
@@ -13,14 +14,6 @@ const cookie="hct_crm_session";
 const base="/api/admin/crm";
 const json=(body:unknown,status=200,extra:Record<string,string>={})=>Response.json(body,{status,headers:{...headers,...extra}});
 const secret=()=>process.env.CRM_ADMIN_SECRET || process.env.WHATSAPP_REF_LOOKUP_SECRET || "";
-function equal(a:string,b:string){return timingSafeEqual(createHash("sha256").update(a).digest(),createHash("sha256").update(b).digest());}
-function signature(payload:string){return createHmac("sha256",secret()).update("hct-crm-v1:"+payload).digest("base64url");}
-function validSession(request:Request){
-  if(secret().length<20)return false;
-  const token=request.headers.get("cookie")?.split(";").map(s=>s.trim()).find(s=>s.startsWith(cookie+"="))?.slice(cookie.length+1)||"";
-  const parts=token.split(".");
-  return parts.length===3 && /^\d+$/.test(parts[0]) && Number(parts[0])>Date.now() && equal(parts[2],signature(parts[0]+"."+parts[1]));
-}
 async function loginLimit(request:Request) {
   const now=Date.now(), bucket=Math.floor(now/600000);
   const addr=(request.headers.get("x-vercel-forwarded-for")||request.headers.get("x-real-ip")||"unknown").trim().slice(0,100);
@@ -35,6 +28,9 @@ export async function GET(request:Request){
     try{
       if(!crmConfigured()||secret().length<20)throw Error("config");
       await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");
+      await crmSql("SELECT 1 FROM crm_users LIMIT 1");
+      await crmSql("SELECT 1 FROM crm_sessions LIMIT 1");
+      await crmSql("SELECT 1 FROM crm_audit_logs LIMIT 1");
       await dashboard();
       const list=await listLeads("","","",0);
       if(list.items.length && typeof list.items[0]?.id==="string" && !(await leadDetail(list.items[0].id)))throw Error("detail");
@@ -44,11 +40,13 @@ export async function GET(request:Request){
         const url=new URL(request.url);url.search="";
         const probe=(body:unknown,cookieValue="")=>POST(new Request(url,{method:"POST",headers:{"content-type":"application/json",origin:url.origin,"sec-fetch-site":"same-origin","x-vercel-forwarded-for":"crm-preview-readiness-probe",cookie:cookieValue},body:JSON.stringify(body)}));
         const denied=await probe({action:"list"});if(denied.status!==401)throw Error("unauthenticated list");
-        const login=await probe({action:"login",password:secret()});if(login.status!==200)throw Error("login probe "+login.status);
+        const login=await probe({action:"login",username:"admin",password:secret()});if(login.status!==200)throw Error("login probe "+login.status);
         const session=login.headers.get("set-cookie")?.split(";")[0];if(!session)throw Error("session");
         const authList=await probe({action:"list"},session);if(authList.status!==200)throw Error("authenticated list");
         if((await probe({action:"list"},session+"tampered")).status!==401)throw Error("tampered session");
-        return json({ready:true,login:true,list:true,detail:true});
+        if((await probe({action:"users_list"},session)).status!==200)throw Error("admin users");
+        if((await probe({action:"logout"},session)).status!==200 || (await probe({action:"list"},session)).status!==401)throw Error("logout revocation");
+        return json({ready:true,login:true,list:true,detail:true,accounts:true});
       }
       return json({ready:true});
     }catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
@@ -64,15 +62,33 @@ export async function POST(request:Request){
   try{const raw=await request.text();if(raw.length>30000)return json({error:"请求过长"},413);data=JSON.parse(raw);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();}catch{return json({error:"Invalid JSON"},400);}
   if(data.action==="login"){
     try{const limit=await loginLimit(request);if(!limit.allowed)return json({error:"尝试次数过多，请稍后再试"},429,{"Retry-After":String(limit.retryAfter)});}catch(error){console.error("[crm] login limit unavailable",error instanceof Error?error.message:"unknown");return json({error:"登录服务数据库连接异常"},503);}
-    if(typeof data.password!=="string"||data.password.length>512||!equal(data.password,secret()))return json({error:"登录密钥错误"},401);
-    const payload=String(Date.now()+8*3600000)+"."+randomBytes(24).toString("base64url");
-    return json({ok:true},200,{"Set-Cookie":sessionCookie(payload+"."+signature(payload),8*3600)});
+    try {
+      // Missing username is compatible with existing admin-only clients; new UI sends it explicitly.
+      const login=await loginUser(data.username===undefined?"admin":data.username,data.password,secret());
+      if(!login)return json({error:"账号或密码错误"},401);
+      return json({ok:true,user:login.user},200,{"Set-Cookie":sessionCookie(login.token,8*3600)});
+    }catch{console.error("[crm] authentication unavailable");return json({error:"登录服务暂不可用"},503);}
   }
-  if(data.action==="logout")return json({ok:true},200,{"Set-Cookie":sessionCookie("",0)});
-  if(!validSession(request))return json({error:"请登录"},401);
+  const token=readToken(request,cookie);
+  if(data.action==="logout"){
+    try{await logoutUser(token);return json({ok:true},200,{"Set-Cookie":sessionCookie("",0)});}
+    catch{return json({error:"退出失败，请重试"},503,{"Set-Cookie":sessionCookie("",0)});}
+  }
+  let user;
+  try{user=await currentUser(token,secret());}catch{return json({error:"登录验证暂不可用"},503);}
+  if(!user)return json({error:"请登录"},401);
   try{
+    if(data.action==="users_list"||data.action==="user_create"||data.action==="user_update"){
+      if(user.role!=="admin")return json({error:"仅管理员可操作"},403);
+      if(data.action==="users_list")return json({items:await listUsers()});
+      const creating=data.action==="user_create",input=userInput(data,creating);
+      if(!input)return json({error:"账号格式、姓名或密码无效（账号3–40字符，密码至少12字符）"},400);
+      if(creating){const id=await createUser(input);return id?json({id},201):json({error:"账号已存在"},409);}
+      if(!isUuid(data.id))return json({error:"Invalid ID"},400);
+      return await updateUser(data.id,input)?json({ok:true}):json({error:"账号已存在或用户不存在"},409);
+    }
     switch(data.action){
-      case "summary": return json({...await dashboard(),workbench:await workbench()});
+      case "summary": return json({...await dashboard(),workbench:await workbench(),user});
       case "list": {
         const category=clean(data.category,20),status=clean(data.status,30),page=Number(data.page||0),view=clean(data.view,20),task=clean(data.task,30),serviceFilter=clean(data.serviceFilter,30);
         if(!["","private_tour","private_driver","unknown"].includes(serviceFilter)||(task&&!workTasks.includes(task as typeof workTasks[number]))||(category&&!categories.includes(category as typeof categories[number]))||(status&&!statuses.includes(status as typeof statuses[number])&&!["active","converted"].includes(status))||!["","customers","orders","business"].includes(view)||(data.reviewOnly!=null&&typeof data.reviewOnly!=="boolean")||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选条件无效"},400);
@@ -97,7 +113,7 @@ export async function POST(request:Request){
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
         const ref=clean(data.ref,60).toUpperCase();if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const attribution=ref?await findWhatsAppSource(ref).catch(()=>null):null;
-        const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,details:{operator_created:true},travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
+        const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,details:{operator_created:true},actor:actorKey(user),travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
         return id?json({id}):json({error:"客户保存结果待核实，请先搜索再重试"},409);
       }
       case "edit": {
@@ -105,18 +121,18 @@ export async function POST(request:Request){
         const patch=data.patch as Record<string,unknown>;
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
-        return (await updateLead(data.id,patch))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
+        return (await updateLead(data.id,patch,actorKey(user)))?json({ok:true}):json({error:"未找到客户或没有更新字段"},404);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
-        await addNote(data.id,clean(data.note,12000));return json({ok:true});
+        return await addNote(data.id,clean(data.note,12000),actorKey(user))?json({ok:true}):json({error:"未找到客户"},404);
       }
       case "ref": case "attach": {
         const ref=clean(data.ref,60).toUpperCase();if(!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const record=await findWhatsAppSource(ref);
         if(data.action==="ref")return record?json(record):json({error:"未找到来源记录"},404);
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
-        return await attachRef(data.id,ref,record)?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
+        return await attachRef(data.id,ref,record,actorKey(user))?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
       }
       case "ai":{
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
