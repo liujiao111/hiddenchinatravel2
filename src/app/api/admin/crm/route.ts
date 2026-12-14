@@ -141,10 +141,11 @@ export async function POST(request:Request){
         if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
-        return (await updateLead(data.id,patch,actorKey(user),scope===undefined?undefined:{scope,updatedAt:String(old.updated_at)}))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined?undefined:{scope,updatedAt:String((old as Record<string,unknown>).updated_at)}))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
+        if(!(await allowedLead(data.id)))return json({error:"未找到客户"},404);
         return await addNote(data.id,clean(data.note,12000),actorKey(user),scope)?json({ok:true}):json({error:"未找到客户"},404);
       }
       case "ref": case "attach": {
