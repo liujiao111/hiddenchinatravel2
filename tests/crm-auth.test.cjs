@@ -160,3 +160,14 @@ test("overview authorization is independent and period inputs are validated",asy
  for(const payload of [{period:"invalid"},{period:"custom",from:"2026-02-30",to:"2026-03-01"},{period:"custom",from:"2026-12-12",to:"2026-12-01"},{period:"custom",from:"2026-12-01",to:"2099-01-01"}])assert.equal((await post({action:"summary",overview:"driverOverview",...payload},sc)).status,400);
  const result=await post({action:"summary",overview:"driverOverview",period:"custom",from:"2020-12-01",to:"2020-12-02"},sc);assert.equal(result.status,200);const data=await result.json();assert.equal(data.testOverview,"driverOverview");assert.deepEqual(data.testScope,input.menu_permissions);assert.deepEqual(data.range,{from:"2020-12-01",to:"2020-12-02"});assert.equal(data.rows[0].booked_amount,200);assert.equal(Object.hasOwn(data.rows[0],"ground_cost"),false);assert.equal(Object.hasOwn(data.rows[0],"estimated_profit"),false);
 });
+
+test("CRM uses its own same-origin favicon and keeps the SVG response inert",async()=>{
+ const page=await GET(new Request(url));const html=await page.text();
+ assert.match(html,/rel="icon" type="image\/svg\+xml"/);
+ assert.match(html,/href="\/api\/admin\/crm\?icon=1&amp;v=1"/);
+ assert.match(page.headers.get("content-security-policy"),/img-src 'self'/);
+ const icon=await GET(new Request(url+"?icon=1&v=1"));
+ assert.equal(icon.status,200);assert.match(icon.headers.get("content-type"),/^image\/svg\+xml/);
+ assert.match(icon.headers.get("content-security-policy"),/default-src 'none'; sandbox/);
+ const svg=await icon.text();assert.match(svg,/viewBox="0 0 64 64"/);assert.match(svg,/#234c41/);assert.doesNotMatch(svg,/<script|https?:\/\/[^"]+\.(js|png)/i);
+});
