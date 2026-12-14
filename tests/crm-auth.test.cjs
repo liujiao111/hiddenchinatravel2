@@ -160,3 +160,11 @@ test("overview authorization is independent and period inputs are validated",asy
  for(const payload of [{period:"invalid"},{period:"custom",from:"2026-02-30",to:"2026-03-01"},{period:"custom",from:"2026-12-12",to:"2026-12-01"},{period:"custom",from:"2026-12-01",to:"2099-01-01"}])assert.equal((await post({action:"summary",overview:"driverOverview",...payload},sc)).status,400);
  const result=await post({action:"summary",overview:"driverOverview",period:"custom",from:"2020-12-01",to:"2020-12-02"},sc);assert.equal(result.status,200);const data=await result.json();assert.equal(data.testOverview,"driverOverview");assert.deepEqual(data.testScope,input.menu_permissions);assert.deepEqual(data.range,{from:"2020-12-01",to:"2020-12-02"});assert.equal(data.rows[0].booked_amount,200);assert.equal(Object.hasOwn(data.rows[0],"ground_cost"),false);assert.equal(Object.hasOwn(data.rows[0],"estimated_profit"),false);
 });
+
+test("CRM reuses the public website icon in browser, login and sidebar",async()=>{
+ const page=await GET(new Request(url));const html=await page.text();
+ assert.match(html,/rel="icon" type="image\/svg\+xml" sizes="any" href="\/icon\.svg"/);
+ assert.equal((html.match(/<img class="logo" src="\/icon\.svg"/g)||[]).length,2);
+ assert.match(page.headers.get("content-security-policy"),/img-src 'self'/);
+ assert.doesNotMatch(html,/\?icon=1/);
+});
