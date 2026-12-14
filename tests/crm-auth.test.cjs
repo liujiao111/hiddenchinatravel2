@@ -9,7 +9,8 @@ require.extensions[".ts"]=(mod,filename)=>mod._compile(ts.transpileModule(fs.rea
 const previous=process.env.WHATSAPP_REF_LOOKUP_SECRET, previousCrm=process.env.CRM_ADMIN_SECRET;
 delete process.env.CRM_ADMIN_SECRET;
 const password="crm-test-secret-not-a-real-password";
-process.env.WHATSAPP_REF_LOOKUP_SECRET=password;
+process.env.WHATSAPP_REF_LOOKUP_SECRET="unrelated-ref-test-secret";
+process.env.CRM_ADMIN_SECRET=password;
 let attempts=0, dbFailure=false;
 const id="aaaaaaaa-1111-4111-8111-111111111111";let saved=null,notes=[],attached=[],listArgs=[];
 const native=Module._load;
@@ -38,10 +39,10 @@ const {POST,GET}=require("../src/app/api/admin/crm/route.ts");
 Module._load=native;
 const origin="https://crm.example.test",url=origin+"/api/admin/crm";
 function post(body,cookie="",from=origin){return POST(new Request(url,{method:"POST",headers:{"content-type":"application/json",origin:from,"sec-fetch-site":"same-origin",cookie},body:JSON.stringify(body)}));}
-test("CRM login succeeds with existing REF secret even without driver credentials, authenticates dashboard, and logs out",async()=>{
+test("CRM login succeeds with dedicated administrator secret even without driver credentials, authenticates dashboard, and logs out",async()=>{
  attempts=0;
  const unauth=await post({action:"summary"});assert.equal(unauth.status,401);
- const bad=await post({action:"login",password:"bad"});assert.equal(bad.status,401);
+ const bad=await post({action:"login",password:"unrelated-ref-test-secret"});assert.equal(bad.status,401);
  const good=await post({action:"login",password});assert.equal(good.status,200);
  const header=good.headers.get("set-cookie");assert.match(header,/HttpOnly/);assert.match(header,/Secure/);assert.match(header,/SameSite=Strict/);
  const cookie=header.split(";")[0];
@@ -83,7 +84,7 @@ test("CRM accepts inclusive consultation range, rejects invalid and reversed dat
 test("CRM HTML returns login and finance UI; embedded JS parses",async()=>{
  const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/累计经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
 });
-test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;});
+test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;else delete process.env.CRM_ADMIN_SECRET;});
 
 test("Staff accounts have distinct credentials, cannot manage users, and lose sessions on reset or disable",async()=>{
  attempts=0;users.clear();
