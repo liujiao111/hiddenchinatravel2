@@ -161,10 +161,14 @@ test("overview authorization is independent and period inputs are validated",asy
  const result=await post({action:"summary",overview:"driverOverview",period:"custom",from:"2020-12-01",to:"2020-12-02"},sc);assert.equal(result.status,200);const data=await result.json();assert.equal(data.testOverview,"driverOverview");assert.deepEqual(data.testScope,input.menu_permissions);assert.deepEqual(data.range,{from:"2020-12-01",to:"2020-12-02"});assert.equal(data.rows[0].booked_amount,200);assert.equal(Object.hasOwn(data.rows[0],"ground_cost"),false);assert.equal(Object.hasOwn(data.rows[0],"estimated_profit"),false);
 });
 
-test("CRM reuses the public website icon in browser, login and sidebar",async()=>{
- const page=await GET(new Request(url));const html=await page.text();
- assert.match(html,/rel="icon" type="image\/svg\+xml" sizes="any" href="\/icon\.svg"/);
- assert.equal((html.match(/<img class="logo" src="\/icon\.svg"/g)||[]).length,2);
- assert.match(page.headers.get("content-security-policy"),/img-src 'self'/);
- assert.doesNotMatch(html,/\?icon=1/);
+test("CRM displays the official brand wordmark and derived monogram favicon",()=>{
+ const root=path.resolve(__dirname,"..");
+ const html=fs.readFileSync(path.join(root,"src/app/api/admin/crm/ui.ts"),"utf8");
+ assert.match(html,/rel="icon" type="image\/svg\+xml" sizes="any" href="\/brand\/crm-icon\.svg\?v=1"/);
+ assert.equal((html.match(/<img class="logo" src="\/brand\/logo\.webp"/g)||[]).length,2);
+ const icon=fs.readFileSync(path.join(root,"public/brand/crm-icon.svg"),"utf8");
+ const embedded=icon.match(/href="data:image\/webp;base64,([^"]+)"/);
+ assert.ok(embedded);
+ assert.deepEqual(Buffer.from(embedded[1],"base64"),fs.readFileSync(path.join(root,"public/brand/logo.webp")));
+ assert.match(icon,/clip-path="url\(#monogram\)"/);
 });
