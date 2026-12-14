@@ -13,7 +13,7 @@ const headers={"Cache-Control":"private, no-store, no-cache, max-age=0, must-rev
 const cookie="hct_crm_session";
 const base="/api/admin/crm";
 const json=(body:unknown,status=200,extra:Record<string,string>={})=>Response.json(body,{status,headers:{...headers,...extra}});
-const secret=()=>process.env.CRM_ADMIN_SECRET || process.env.WHATSAPP_REF_LOOKUP_SECRET || "";
+const secret=()=>process.env.CRM_ADMIN_SECRET || "";
 async function loginLimit(request:Request) {
   const now=Date.now(), bucket=Math.floor(now/600000);
   const addr=(request.headers.get("x-vercel-forwarded-for")||request.headers.get("x-real-ip")||"unknown").trim().slice(0,100);
