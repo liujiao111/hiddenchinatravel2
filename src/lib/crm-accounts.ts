@@ -38,12 +38,12 @@ export async function loginUser(username:unknown,password:unknown,secret:string)
   const rows=await crmSql("SELECT id,username,display_name,password_hash,is_active FROM crm_users WHERE username=$1",[name]);
   const row=rows[0];
   if(!(await verifyStaffPassword(password,row?.password_hash))||!row||!isTrue(row.is_active))return null;
-  const saved=await crmSql("WITH expired AS (DELETE FROM crm_sessions WHERE expires_at<=now()), matched AS (UPDATE crm_users SET last_login_at=now() WHERE id=$1::uuid AND is_active AND password_hash=$2 AND username=$3 RETURNING id,username,display_name), issued AS (INSERT INTO crm_sessions(token_hash,user_id,expires_at) SELECT $4,id,now()+interval '8 hours' FROM matched) SELECT id,username,display_name FROM matched",[String(row.id),String(row.password_hash),name,hash]);
+  const saved=await crmSql("WITH expired AS (DELETE FROM crm_sessions WHERE expires_at<=now()), matched AS (UPDATE crm_users SET last_login_at=now() WHERE id=$1::uuid AND is_active AND password_hash=$2 AND username=$3 RETURNING id,username,display_name,auth_version), issued AS (INSERT INTO crm_sessions(token_hash,user_id,auth_version,expires_at) SELECT $4,id,auth_version,now()+interval '8 hours' FROM matched) SELECT id,username,display_name FROM matched",[String(row.id),String(row.password_hash),name,hash]);
   return saved[0]?{token,user:identity(saved[0])}:null;
 }
 export async function currentUser(token:string,secret:string):Promise<CrmIdentity|null>{
   if(!token)return null;
-  const rows=await crmSql("SELECT u.id,u.username,u.display_name,s.admin_binding FROM crm_sessions s LEFT JOIN crm_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND ((s.user_id IS NULL AND s.admin_binding=$2) OR (s.user_id IS NOT NULL AND u.is_active))",[digest(token),binding(secret)]);
+  const rows=await crmSql("SELECT u.id,u.username,u.display_name,s.admin_binding FROM crm_sessions s LEFT JOIN crm_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND ((s.user_id IS NULL AND s.admin_binding=$2) OR (s.user_id IS NOT NULL AND u.is_active AND s.auth_version=u.auth_version))",[digest(token),binding(secret)]);
   const r=rows[0];return !r?null:r.id?identity(r):admin;
 }
 export async function logoutUser(token:string){if(token)await crmSql("DELETE FROM crm_sessions WHERE token_hash=$1",[digest(token)]);}
@@ -65,7 +65,7 @@ export async function createUser(input:UserInput){
 }
 export async function updateUser(id:string,input:UserInput){
   const hash=input.password?await passwordHash(input.password):null;
-  const rows=await crmSql("WITH changed AS (UPDATE crm_users SET username=$2,display_name=$3,password_hash=COALESCE($4,password_hash),is_active=$5::boolean,updated_at=now() WHERE id=$1::uuid AND NOT EXISTS (SELECT 1 FROM crm_users WHERE username=$2 AND id<>$1::uuid) RETURNING id), revoked AS (DELETE FROM crm_sessions WHERE user_id IN (SELECT id FROM changed)), audit AS (INSERT INTO crm_audit_logs(actor,action,target_id) SELECT 'admin','user_update',id FROM changed) SELECT id FROM changed",[id,input.username,input.displayName,hash,String(input.isActive)]);
+  const rows=await crmSql("WITH changed AS (UPDATE crm_users SET username=$2,display_name=$3,password_hash=COALESCE($4,password_hash),is_active=$5::boolean,auth_version=auth_version+1,updated_at=now() WHERE id=$1::uuid AND NOT EXISTS (SELECT 1 FROM crm_users WHERE username=$2 AND id<>$1::uuid) RETURNING id), revoked AS (DELETE FROM crm_sessions WHERE user_id IN (SELECT id FROM changed)), audit AS (INSERT INTO crm_audit_logs(actor,action,target_id) SELECT 'admin','user_update',id FROM changed) SELECT id FROM changed",[id,input.username,input.displayName,hash,String(input.isActive)]);
   return !!rows[0];
 }
 export function actorKey(user:CrmIdentity){return user.role==="admin"?"admin":user.username+" ("+user.id+")";}
