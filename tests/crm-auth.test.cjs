@@ -82,7 +82,7 @@ test("CRM accepts inclusive consultation range, rejects invalid and reversed dat
  assert.equal((await post({action:"list",view:"unknown"},cookie)).status,400);assert.equal((await post({action:"list",task:"unknown"},cookie)).status,400);assert.equal((await post({action:"list",task:"depart7",view:"orders"},cookie)).status,200);assert.equal(listArgs[8],"depart7");assert.equal((await post({action:"list",serviceFilter:"private_driver"},cookie)).status,200);assert.equal(listArgs[9],"private_driver");assert.equal((await post({action:"list",bookedFrom:"2026-11-01",bookedTo:"2026-11-30"},cookie)).status,200);assert.deepEqual(listArgs.slice(10),["2026-11-01","2026-11-30"]);assert.equal((await post({action:"list",bookedFrom:"2026-12-01",bookedTo:"2026-11-30"},cookie)).status,400);assert.equal((await post({action:"list",serviceFilter:"random"},cookie)).status,400);
 });
 test("CRM HTML returns login and finance UI; embedded JS parses",async()=>{
- const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/累计经营数据/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
+ const r=await GET(new Request(url));assert.equal(r.status,200);const html=await r.text();assert.match(html,/loginForm/);assert.match(html,/profitPreview/);assert.match(html,/期间经营数据/);assert.match(html,/私家团经营概览/);assert.match(html,/私人包车经营概览/);assert.match(html,/服务天数/);assert.match(html,/id="fromDate"/);assert.match(html,/id="toDate"/);assert.match(html,/id="resetFilter"/);assert.match(html,/咨询时间 ↓/);assert.match(html,/editBtn/);const script=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);assert.ok(script);new (require("node:vm").Script)(script[1]);
 });
 test.after(()=>{if(previous===undefined)delete process.env.WHATSAPP_REF_LOOKUP_SECRET;else process.env.WHATSAPP_REF_LOOKUP_SECRET=previous;if(previousCrm!==undefined)process.env.CRM_ADMIN_SECRET=previousCrm;else delete process.env.CRM_ADMIN_SECRET;});
 
@@ -150,6 +150,7 @@ test("Restricted driver employee cannot read or mutate tour records, view overvi
 });
 
 test("overview authorization is independent and period inputs are validated",async()=>{
+ attempts=0;users.clear();
  const admin=await post({action:"login",username:"admin",password:process.env.CRM_ADMIN_SECRET});const ac=admin.headers.get("set-cookie").split(";")[0];
  const input={username:"driver01",display_name:"Driver staff",password:"abc123",is_active:true,menu_permissions:["driverOverview","driverCustomers","driverOrders"],finance_access:false,export_access:false};
  const created=await post({action:"user_create",...input},ac);assert.equal(created.status,201);
@@ -157,5 +158,5 @@ test("overview authorization is independent and period inputs are validated",asy
  for(const overview of ["overview","tourOverview"])assert.equal((await post({action:"summary",overview,period:"month"},sc)).status,403);
  assert.equal((await post({action:"summary",overview:"invalid",period:"month"},sc)).status,400);
  for(const payload of [{period:"invalid"},{period:"custom",from:"2026-02-30",to:"2026-03-01"},{period:"custom",from:"2026-12-12",to:"2026-12-01"},{period:"custom",from:"2026-12-01",to:"2099-01-01"}])assert.equal((await post({action:"summary",overview:"driverOverview",...payload},sc)).status,400);
- const result=await post({action:"summary",overview:"driverOverview",period:"custom",from:"2026-12-01",to:"2026-12-02"},sc);assert.equal(result.status,200);const data=await result.json();assert.equal(data.testOverview,"driverOverview");assert.deepEqual(data.testScope,input.menu_permissions);assert.deepEqual(data.range,{from:"2026-12-01",to:"2026-12-02"});assert.equal(data.rows[0].booked_amount,200);assert.equal(Object.hasOwn(data.rows[0],"ground_cost"),false);assert.equal(Object.hasOwn(data.rows[0],"estimated_profit"),false);
+ const result=await post({action:"summary",overview:"driverOverview",period:"custom",from:"2020-12-01",to:"2020-12-02"},sc);assert.equal(result.status,200);const data=await result.json();assert.equal(data.testOverview,"driverOverview");assert.deepEqual(data.testScope,input.menu_permissions);assert.deepEqual(data.range,{from:"2020-12-01",to:"2020-12-02"});assert.equal(data.rows[0].booked_amount,200);assert.equal(Object.hasOwn(data.rows[0],"ground_cost"),false);assert.equal(Object.hasOwn(data.rows[0],"estimated_profit"),false);
 });
