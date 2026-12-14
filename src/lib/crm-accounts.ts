@@ -30,7 +30,7 @@ export async function loginUser(username:unknown,password:unknown,secret:string)
   if(typeof username!=="string"||typeof password!=="string"||!password||password.length>512)return null;
   const name=username.trim().toLowerCase(), token=randomBytes(32).toString("base64url"), hash=digest(token);
   if(name==="admin"){
-    if(secret.length<20||!equal(password,secret))return null;
+    if(secret.length<6||!equal(password,secret))return null;
     await crmSql("WITH expired AS (DELETE FROM crm_sessions WHERE expires_at<=now()) INSERT INTO crm_sessions(token_hash,admin_binding,expires_at) VALUES($1,$2,now()+interval '8 hours')",[hash,binding(secret)]);
     return {token,user:admin};
   }
@@ -54,7 +54,7 @@ export function userInput(data:Record<string,unknown>,creating:boolean){
   const username=typeof data.username==="string"?data.username.trim().toLowerCase():"";
   const displayName=typeof data.display_name==="string"?data.display_name.trim():"";
   const password=data.password===undefined?"":data.password;
-  if(!validName(username)||!displayName||displayName.length>100||displayName.includes("\u0000")||typeof data.is_active!=="boolean"||typeof password!=="string"||((creating||password!=="")&&(password.length<12||password.length>128||password.includes("\u0000"))))return null;
+  if(!validName(username)||!displayName||displayName.length>100||displayName.includes("\u0000")||typeof data.is_active!=="boolean"||typeof password!=="string"||((creating||password!=="")&&(password.length<6||password.length>128||password.includes("\u0000"))))return null;
   return {username,displayName,password,isActive:data.is_active};
 }
 type UserInput=NonNullable<ReturnType<typeof userInput>>;
