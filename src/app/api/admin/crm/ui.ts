@@ -1,5 +1,5 @@
 export const crmHtml = String.raw`<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hidden China Travel · 客户管理</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hidden China Travel · CRM 管理后台</title><link rel="icon" type="image/svg+xml" sizes="any" href="/api/admin/crm?icon=1&amp;v=1">
 <style>
 
 :root{font:13px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#24332d;background:#f5f6f4;--green:#234c41;--border:#dce4de;--muted:#62736b;--sidebar:206px}
