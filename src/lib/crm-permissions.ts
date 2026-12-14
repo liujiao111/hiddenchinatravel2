@@ -76,6 +76,6 @@ export function overviewRange(period:unknown,from:unknown,to:unknown,now=new Dat
   const valid=(v:unknown):v is string=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
   if(period==="custom")return valid(from)&&valid(to)&&from<=to&&to<=today?{from,to}:null;
   if(period==="all")return {from:null,to:today};
-  const start=period==="today"?today:period==="month"?today.slice(0,7)+"-01":period==="year"?today.slice(0,4)+"-01":new Date(Date.parse(today+"T00:00:00Z")-6*86400000).toISOString().slice(0,10);
+  const start=period==="today"?today:period==="month"?today.slice(0,7)+"-01":period==="year"?today.slice(0,4)+"-01-01":new Date(Date.parse(today+"T00:00:00Z")-6*86400000).toISOString().slice(0,10);
   return {from:start,to:today};
 }
