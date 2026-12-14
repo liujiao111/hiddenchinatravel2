@@ -29,3 +29,31 @@ test("legacy service compatibility reads without rewriting historical records",a
 test("approximate form duration and origin stay supplemental; private contacts stay local",()=>{const row={...form,party:"2",whatsapp:"+79000000000",email:"synthetic@mail.ru",details:{tripLength:"5–6 days",budget:"Please advise",comfort:"Please advise"}};const ctx=require("../src/lib/crm-ai.ts").intakeFormContext(row);assert.equal(ctx.tripLength,"5–6 days");assert.equal(ctx.budget,"Please advise");assert.doesNotMatch(JSON.stringify(ctx),/synthetic@mail|79000000000/);const r=buildExtractionPatch(row,{category:"travel",summary:"预计2人，5–6天"}, "Travelers selected: 2");assert.equal(r.metadata.supplemental.trip_days_min,5);assert.equal(r.metadata.supplemental.trip_days_max,6);assert.equal(r.metadata.supplemental.party_confirmation,"unconfirmed");assert.equal(r.metadata.supplemental.country_inference.country,"俄罗斯");assert.equal(r.patch.country,undefined);assert.equal(r.patch.trip_days,undefined);const locked=buildExtractionPatch({...row,details:{...row.details,ai_locked_fields:["country","trip_days","party"]}},{},"");assert.equal(locked.metadata.supplemental.country_inference,undefined);assert.equal(locked.metadata.supplemental.trip_days_min,undefined);assert.equal(locked.metadata.supplemental.party_confirmation,undefined);});
 
 test("payment confirmation and booked date are atomic, preserve first timestamp and avoid status regression",async()=>{const {updateLead}=require("../src/lib/crm-store.ts");const oldFetch=global.fetch,oldDb=process.env.CRM_DATABASE_URL;const calls=[];process.env.CRM_DATABASE_URL="postgresql://test:fake@example.neon.tech/db";global.fetch=async(url,init)=>{calls.push(JSON.parse(init.body));return {ok:true,json:async()=>({rows:[{id:form.id}]})};};try{await updateLead(form.id,{payment_status:"deposit_confirmed"});let q=calls.at(-1).query;assert.match(q,/status=CASE WHEN/);assert.match(q,/status IN \('new','following','quote_pending','quoted','payment_pending','paused'\)/);assert.match(q,/COALESCE\(booked_at,now\(\)\)/);await updateLead(form.id,{payment_status:"paid_confirmed",status:"completed"});q=calls.at(-1).query;assert.equal((q.match(/\bstatus=CASE/g)||[]).length,1);assert.match(q,/COALESCE\(booked_at,now\(\)\)/);await updateLead(form.id,{booked_date:"2026-11-30"});assert.match(calls.at(-1).query,/booked_at=\$2::date::timestamp AT TIME ZONE 'Asia\/Shanghai'/);assert.equal(calls.at(-1).params[1],"2026-11-30");await assert.rejects(updateLead(form.id,{booked_date:"2099-01-01"}));await assert.rejects(updateLead(form.id,{booked_date:""}));}finally{global.fetch=oldFetch;if(oldDb===undefined)delete process.env.CRM_DATABASE_URL;else process.env.CRM_DATABASE_URL=oldDb;}});
+
+test("overview periods use inclusive Beijing calendar dates and reject invalid custom ranges",()=>{
+ const {overviewRange,overviewScopeSql}=require("../src/lib/crm-permissions.ts");
+ const now=new Date("2026-12-13T16:30:00Z");
+ assert.deepEqual(overviewRange("today",null,null,now),{from:"2026-12-14",to:"2026-12-14"});
+ assert.deepEqual(overviewRange("week",null,null,now),{from:"2026-12-08",to:"2026-12-14"});
+ assert.deepEqual(overviewRange("month",null,null,now),{from:"2026-12-01",to:"2026-12-14"});
+ assert.deepEqual(overviewRange("year",null,null,now),{from:"2026-01-01",to:"2026-12-14"});
+ assert.deepEqual(overviewRange("all",null,null,now),{from:null,to:"2026-12-14"});
+ assert.equal(overviewRange("custom","2026-02-30","2026-12-14",now),null);
+ assert.equal(overviewRange("custom","2026-12-01","2026-12-15",now),null);
+ assert.match(overviewScopeSql(["driverOverview"],"driverOverview"),/^\(FALSE\)/);
+ assert.match(overviewScopeSql(["driverCustomers","driverOrders"],"driverOverview"),/='private_driver'/);
+});
+test("period overview SQL scopes all aggregations and workbench by business, keeps booking and settlement dates separate",async()=>{
+ const {overviewDashboard,workbench}=require("../src/lib/crm-store.ts");
+ const oldFetch=global.fetch,oldDb=process.env.CRM_DATABASE_URL,calls=[];
+ process.env.CRM_DATABASE_URL="postgresql://test:fake@example.neon.tech/db";
+ global.fetch=async(url,init)=>{calls.push(JSON.parse(init.body));return {ok:true,json:async()=>({rows:[{data:"{}"}]})};};
+ try{
+  await overviewDashboard(["driverCustomers","driverOrders"],"driverOverview","2026-12-01","2026-12-14");
+  const q=calls[0].query;
+  assert.deepEqual(calls[0].params,["2026-12-01","2026-12-14"]);
+  assert.match(q,/WITH scoped AS/);assert.match(q,/l\.created_at/);assert.match(q,/l\.booked_at/);assert.match(q,/l\.settled_on/);assert.match(q,/FROM leads l WHERE/);assert.match(q,/='private_driver'/);
+  assert.match(q,/GROUP BY currency/);assert.match(q,/booked_period/);assert.match(q,/cohort_booked/);assert.doesNotMatch(q,/sum\(personal_profit\)/);
+  await workbench(["driverCustomers","driverOrders"],"driverOverview");assert.match(calls[1].query,/='private_driver'/);assert.match(calls[1].query,/depart_today/);assert.match(calls[1].query,/depart_tomorrow/);
+ }finally{global.fetch=oldFetch;if(oldDb===undefined)delete process.env.CRM_DATABASE_URL;else process.env.CRM_DATABASE_URL=oldDb;}
+});
