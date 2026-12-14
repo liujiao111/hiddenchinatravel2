@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS crm_users (
   display_name text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 100),
   password_hash text NOT NULL,
   is_active boolean NOT NULL DEFAULT true,
+  auth_version integer NOT NULL DEFAULT 1,
   last_login_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -14,8 +15,10 @@ CREATE TABLE IF NOT EXISTS crm_sessions (
   token_hash text PRIMARY KEY,
   user_id uuid REFERENCES crm_users(id),
   admin_binding text,
+  auth_version integer,
   expires_at timestamptz NOT NULL,
-  CHECK ((user_id IS NULL) = (admin_binding IS NOT NULL))
+  CHECK ((user_id IS NULL) = (admin_binding IS NOT NULL)),
+  CHECK ((user_id IS NULL) = (auth_version IS NULL))
 );
 CREATE INDEX IF NOT EXISTS crm_sessions_user ON crm_sessions(user_id);
 CREATE INDEX IF NOT EXISTS crm_sessions_expiry ON crm_sessions(expires_at);
@@ -27,4 +30,5 @@ CREATE TABLE IF NOT EXISTS crm_audit_logs (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS crm_audit_logs_target ON crm_audit_logs(target_id,created_at DESC);
+ALTER TABLE lead_activities ADD COLUMN IF NOT EXISTS actor text;
 COMMIT;
