@@ -24,7 +24,9 @@ async function loginLimit(request:Request) {
   return {allowed:Number(rows[0].attempts)<=6,retryAfter:Math.max(1,Math.ceil(((bucket+1)*600000-now)/1000))};
 }
 function sessionCookie(value:string,age:number){return cookie+"="+value+"; Path="+base+"; HttpOnly; Secure; SameSite=Strict; Max-Age="+age;}
+const crmIcon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#234c41"/><path d="M12 20h6v9h10v-9h6v24h-6v-9H18v9h-6zM52 22l-4 4a7 7 0 1 0 0 12l4 4a13 13 0 1 1 0-20z" fill="#fff"/></svg>';
 export async function GET(request:Request){
+  if(new URL(request.url).searchParams.get("icon")==="1")return new Response(crmIcon,{headers:{...headers,"Content-Type":"image/svg+xml; charset=utf-8","Content-Security-Policy":"default-src 'none'; sandbox"}});
   if(new URL(request.url).searchParams.get("health")==="1"){
     try{
       if(!crmConfigured()||secret().length<6)throw Error("config");
@@ -54,7 +56,7 @@ export async function GET(request:Request){
       return json({ready:true});
     }catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
   }
-  return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+  return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
 }
 export async function POST(request:Request){
   const origin=request.headers.get("origin"), site=request.headers.get("sec-fetch-site");
