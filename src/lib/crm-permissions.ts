@@ -1,5 +1,5 @@
 import { normalizeService, serviceReadSql } from "./crm-service";
-export const menuKeys=["overview","tourCustomers","driverCustomers","unknown","tourOrders","driverOrders","business","ref"] as const;
+export const menuKeys=["overview","tourOverview","driverOverview","tourCustomers","driverCustomers","unknown","tourOrders","driverOrders","business","ref"] as const;
 export type MenuKey=typeof menuKeys[number];
 export type Scope=readonly MenuKey[] | undefined; // undefined is reserved for Admin
 export function parseMenus(value:unknown):MenuKey[]|null{
@@ -60,4 +60,22 @@ export function nextRecord(row:Record<string,unknown>,patch:Record<string,unknow
   const active=["new","following","quote_pending","quoted","payment_pending","paused"];
   if(["deposit_confirmed","paid_confirmed"].includes(String(patch.payment_status))&&next.category==="travel"&&active.includes(String(row.status))&&active.includes(String(next.status)))next.status="booked";
   return next;
+}
+
+export const overviewKeys=["overview","tourOverview","driverOverview"] as const;
+export type OverviewKey=typeof overviewKeys[number];
+export function overviewService(key:OverviewKey){return key==="tourOverview"?"private_tour":key==="driverOverview"?"private_driver":"";}
+export function overviewScopeSql(scope:Scope,key:OverviewKey){
+  const service=overviewService(key);
+  return "("+scopeSql(scope)+")"+(service?" AND l.category IN ('travel','review') AND "+serviceReadSql+"='"+service+"'":"");
+}
+export const overviewPeriods=["today","week","month","year","all","custom"] as const;
+export function overviewRange(period:unknown,from:unknown,to:unknown,now=new Date()){
+  if(typeof period!=="string"||!(overviewPeriods as readonly string[]).includes(period))return null;
+  const today=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"});
+  const valid=(v:unknown):v is string=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
+  if(period==="custom")return valid(from)&&valid(to)&&from<=to&&to<=today?{from,to}:null;
+  if(period==="all")return {from:null,to:today};
+  const start=period==="today"?today:period==="month"?today.slice(0,7)+"-01":period==="year"?today.slice(0,4)+"-01":new Date(Date.parse(today+"T00:00:00Z")-6*86400000).toISOString().slice(0,10);
+  return {from:start,to:today};
 }
