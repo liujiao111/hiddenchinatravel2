@@ -110,3 +110,18 @@ test("Staff accounts have distinct credentials, cannot manage users, and lose se
  assert.equal((await post({action:"summary"},secondCookie)).status,401);
  assert.equal((await post({action:"login",username:"staff01",password:"test-staff-password-2"})).status,401);
 });
+
+test("CRM accepts six-character admin and staff passwords and rejects shorter passwords",async()=>{
+ const prior=process.env.CRM_ADMIN_SECRET;attempts=0;users.clear();
+ try{
+  process.env.CRM_ADMIN_SECRET="abc123";
+  const admin=await post({action:"login",username:"admin",password:"abc123"});assert.equal(admin.status,200);
+  const cookie=admin.headers.get("set-cookie").split(";")[0];
+  const input={username:"shortstaff",display_name:"Synthetic Staff",is_active:true};
+  assert.equal((await post({action:"user_create",...input,password:"abc12"},cookie)).status,400);
+  assert.equal((await post({action:"user_create",...input,password:"abc123"},cookie)).status,201);
+  assert.equal((await post({action:"login",username:"shortstaff",password:"abc123"})).status,200);
+  process.env.CRM_ADMIN_SECRET="abc12";
+  assert.equal((await post({action:"login",username:"admin",password:"abc12"})).status,503);
+ }finally{process.env.CRM_ADMIN_SECRET=prior;}
+});

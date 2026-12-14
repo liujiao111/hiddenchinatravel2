@@ -26,7 +26,7 @@ function sessionCookie(value:string,age:number){return cookie+"="+value+"; Path=
 export async function GET(request:Request){
   if(new URL(request.url).searchParams.get("health")==="1"){
     try{
-      if(!crmConfigured()||secret().length<20)throw Error("config");
+      if(!crmConfigured()||secret().length<6)throw Error("config");
       await crmSql("SELECT 1 FROM crm_login_limits LIMIT 1");
       await crmSql("SELECT 1 FROM crm_users LIMIT 1");
       await crmSql("SELECT 1 FROM crm_sessions LIMIT 1");
@@ -57,7 +57,7 @@ export async function POST(request:Request){
   const origin=request.headers.get("origin"), site=request.headers.get("sec-fetch-site");
   if(origin!==new URL(request.url).origin || (site&&site!=="same-origin"))return json({error:"Forbidden"},403);
   if(!request.headers.get("content-type")?.startsWith("application/json"))return json({error:"Invalid content type"},415);
-  if(!crmConfigured()||secret().length<20)return json({error:"CRM 暂未配置"},503);
+  if(!crmConfigured()||secret().length<6)return json({error:"CRM 暂未配置"},503);
   let data:Record<string,unknown>;
   try{const raw=await request.text();if(raw.length>30000)return json({error:"请求过长"},413);data=JSON.parse(raw);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();}catch{return json({error:"Invalid JSON"},400);}
   if(data.action==="login"){
@@ -82,7 +82,7 @@ export async function POST(request:Request){
       if(user.role!=="admin")return json({error:"仅管理员可操作"},403);
       if(data.action==="users_list")return json({items:await listUsers()});
       const creating=data.action==="user_create",input=userInput(data,creating);
-      if(!input)return json({error:"账号格式、姓名或密码无效（账号3–40字符，密码至少12字符）"},400);
+      if(!input)return json({error:"账号格式、姓名或密码无效（账号3–40字符，密码至少6字符）"},400);
       if(creating){const id=await createUser(input);return id?json({id},201):json({error:"账号已存在"},409);}
       if(!isUuid(data.id))return json({error:"Invalid ID"},400);
       return await updateUser(data.id,input)?json({ok:true}):json({error:"账号已存在或用户不存在"},409);
