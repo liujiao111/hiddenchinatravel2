@@ -192,7 +192,7 @@ export async function updateLead(id:string, patch:Row, actor?:string, guard?:{sc
   if(lockKeys.length){params.push(JSON.stringify(lockKeys));sets.push("details=jsonb_set(details,\x27{ai_locked_fields}\x27,COALESCE(details->\x27ai_locked_fields\x27,\x27[]\x27::jsonb)||$"+params.length+"::jsonb,true)");}
   params.push("Updated: "+changedKeys.join(", "));
   const bodyParam=params.length;if(actor)params.push(actor);const actorParam=params.length;
-  let where='';if(guard){params.push(guard.updatedAt);where=' AND '+scopeSql(guard.scope)+' AND l.updated_at=
+  let where='';if(guard){params.push(guard.updatedAt);where=' AND '+scopeSql(guard.scope)+' AND l.updated_at=$'+params.length+'::timestamptz';}
   const rows=await crmSql("WITH changed AS (UPDATE leads l SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid"+where+" RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'update',$"+bodyParam+(actor?",$"+actorParam:"")+" FROM changed) SELECT id FROM changed",params);
   return rows.length>0;
 }
@@ -204,21 +204,6 @@ export async function addNote(id:string,note:string,actor?:string,scope?:Scope) 
 export async function attachRef(id:string, ref:string, attribution:unknown, actor?:string,scope?:Scope) {
   if(!/^HCT-\d{8}-[A-F0-9]{16}$/.test(ref)) throw Error("Invalid Ref");
   const query="INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $1,l.id,$3::jsonb FROM leads l WHERE l.id=$2::uuid AND "+scopeSql(scope)+" ON CONFLICT(ref) DO UPDATE SET attribution=COALESCE(lead_refs.attribution,excluded.attribution) WHERE lead_refs.lead_id=excluded.lead_id RETURNING ref";
-  const r=await crmSql(actor?"WITH changed AS ("+query+"), audit AS (INSERT INTO crm_audit_logs(actor,action,target_id) SELECT $4,'ref_attach',$2::uuid FROM changed) SELECT ref FROM changed":query,[ref,id,JSON.stringify(attribution||null),...(actor?[actor]:[])]);
-  return r.length>0;
-}
-+params.length+'::timestamptz';}
-  const rows=await crmSql("WITH changed AS (UPDATE leads SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'update',$"+bodyParam+(actor?",$"+params.length:"")+" FROM changed) SELECT id FROM changed",params);
-  return rows.length>0;
-}
-export async function addNote(id:string,note:string,actor?:string) {
-  const body=clean(note,12000); if(!body) throw Error("Note required");
-  const rows=await crmSql("WITH changed AS (UPDATE leads SET updated_at=now() WHERE id=$1::uuid RETURNING id) INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'note',$2"+(actor?",$3":"")+" FROM changed RETURNING id",[id,body,...(actor?[actor]:[])]);
-  return rows.length>0;
-}
-export async function attachRef(id:string, ref:string, attribution:unknown, actor?:string) {
-  if(!/^HCT-\d{8}-[A-F0-9]{16}$/.test(ref)) throw Error("Invalid Ref");
-  const query="INSERT INTO lead_refs(ref,lead_id,attribution) VALUES($1,$2::uuid,$3::jsonb) ON CONFLICT(ref) DO UPDATE SET attribution=COALESCE(lead_refs.attribution,excluded.attribution) WHERE lead_refs.lead_id=excluded.lead_id RETURNING ref";
   const r=await crmSql(actor?"WITH changed AS ("+query+"), audit AS (INSERT INTO crm_audit_logs(actor,action,target_id) SELECT $4,'ref_attach',$2::uuid FROM changed) SELECT ref FROM changed":query,[ref,id,JSON.stringify(attribution||null),...(actor?[actor]:[])]);
   return r.length>0;
 }
