@@ -113,3 +113,10 @@ test("staff overview navigation hides independently unauthorized overview tabs",
  const f=fixture(guests,{role:"staff",display_name:"Driver staff",menu_permissions:["driverOverview","driverCustomers","driverOrders"],finance_access:false,export_access:false});
  try{await until(()=>f.$("workCards").children.length>0);assert.equal(f.d.querySelector('[data-tab="overview"]').hidden,true);assert.equal(f.d.querySelector('[data-tab="tourOverview"]').hidden,true);assert.equal(f.d.querySelector('[data-tab="driverOverview"]').hidden,false);assert.equal(f.calls.filter(c=>c.action==="summary").at(-1).overview,"driverOverview");assert.deepEqual(f.errors,[]);}finally{f.dom.window.close();}
 });
+
+test("login label uses account username and only yanqiurong has the nickname",async()=>{
+ for(const [username,role,expected] of [["lea","staff","当前登录用户：lea"],["yanqiurong","staff","当前登录用户：yanqiurong（小板）"],["admin","admin","当前登录用户：admin"]]){
+  const f=fixture(guests,{role,username,display_name:"Different display name",menu_permissions:["driverCustomers"],finance_access:false,export_access:false});
+  try{await until(()=>!f.$("app").hidden);assert.equal(f.$("signedInUser").textContent,expected);assert.deepEqual(f.errors,[]);}finally{f.dom.window.close();}
+ }
+});
