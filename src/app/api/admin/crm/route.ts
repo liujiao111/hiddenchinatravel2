@@ -160,6 +160,7 @@ export async function POST(request:Request){
         if(["owner","assigned_at","assigned_name"].some(k=>Object.hasOwn(patch,k)))return forbidden();
         if(Object.hasOwn(patch,"assigned_to")&&user.role!=="admin")return forbidden();
         if(!finance&&Object.keys(patch).some(financialKey))return forbidden();
+        if(Object.hasOwn(patch,"internal_notes")&&(typeof patch.internal_notes!=="string"||patch.internal_notes.length>4000))return json({error:"备注最多4000字，请检查内容"},400);
         const old=await allowedLead(data.id);if(!old)return json({error:"未找到客户"},404);
         if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
@@ -179,7 +180,7 @@ export async function POST(request:Request){
             assignment={target,label,version,previous:String(old.assigned_name||old.owner||"未分配")};
           }
         }
-        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment?undefined:{scope,updatedAt:String(old.updated_at)},assignment))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
