@@ -207,6 +207,8 @@ Compare the **complete trip cost**, preferably keeping a budget in MYR and check
 | Daily expenses | Meals, local transport, attraction tickets and insurance |
 | Private support | Confirm guide, vehicle, inclusions and exclusions in writing |
 
+For local costs before converting to MYR, see our [Yunnan private tour budget guide](/yunnan-private-tour-cost), with eight-day estimates for couples and families.
+
 For a private proposal, send dates, headcount and hotel preferences. Compare like-for-like inclusions: a driver-only transfer and a guided trip with hotels and tickets are different purchases. Seasonal and holiday availability can change a quote.
 
 ## Practical Preparation Before Leaving Malaysia
