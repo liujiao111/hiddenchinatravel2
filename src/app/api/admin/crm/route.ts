@@ -5,7 +5,7 @@ import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-sto
 import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { crmHtml } from "./ui";
-import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
+import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -157,13 +157,29 @@ export async function POST(request:Request){
       case "edit": {
         if(!isUuid(data.id)||!data.patch||typeof data.patch!=="object"||Array.isArray(data.patch))return json({error:"Invalid edit"},400);
         const patch=data.patch as Record<string,unknown>;
-        if(["owner","assigned_to","assigned_at","assigned_name"].some(k=>Object.hasOwn(patch,k)))return forbidden();
+        if(["owner","assigned_at","assigned_name"].some(k=>Object.hasOwn(patch,k)))return forbidden();
+        if(Object.hasOwn(patch,"assigned_to")&&user.role!=="admin")return forbidden();
         if(!finance&&Object.keys(patch).some(financialKey))return forbidden();
         const old=await allowedLead(data.id);if(!old)return json({error:"未找到客户"},404);
         if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
-        return (await updateLead(data.id,patch,actorKey(user),scope===undefined?undefined:{scope,updatedAt:String((old as Record<string,unknown>).updated_at)}))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+        let assignment:Parameters<typeof updateLead>[4];
+        if(Object.hasOwn(patch,"assigned_to")){
+          const target=patch.assigned_to;
+          if(target!==null&&target!=="admin"&&!isUuid(target))return json({error:"负责人无效"},400);
+          delete patch.assigned_to;
+          if(target!==(old.assigned_to??null)){
+            let label=target??"未分配",version:string|null=null;
+            if(target&&target!=="admin"){
+              const [u]=await crmSql("SELECT username,menu_permissions,auth_version FROM crm_users WHERE id=$1::uuid AND is_active",[target]);
+              if(!u||!mayRecord(parseMenus(u.menu_permissions)||[],nextRecord(old,patch)))return json({error:"负责人账号已停用或无对应业务权限"},409);
+              label=String(u.username);version=String(u.auth_version);
+            }
+            assignment={target,label,version,previous:String(old.assigned_name||old.owner||"未分配")};
+          }
+        }
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment?undefined:{scope,updatedAt:String(old.updated_at)},assignment))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
