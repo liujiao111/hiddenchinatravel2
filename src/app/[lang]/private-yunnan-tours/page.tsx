@@ -236,7 +236,8 @@ const cta = L("Get a Suggested Route & Price");
       }} />
     )}</div>
     <p className="preview-price-note">{L("Starting prices are per person, based on two adults sharing a room. Final prices vary by travel dates, group size, hotel selection and confirmed services.")}</p>
-    <p className="preview-centered"><Link href="/yunnan-tour-packages">{lang === "zh" ? "比较全部云南旅游套餐 →" : "Compare all Yunnan tour packages →"}</Link></p>
+    <p className="preview-centered"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "查看10天经典云南私人游 · 沙溪一晚，香格里拉三晚 →" : "Explore 10 days in Yunnan with a night in Shaxi and three in Shangri-La →"}</Link></p>
+<p className="preview-centered"><Link href="/yunnan-tour-packages">{lang === "zh" ? "比较全部云南旅游套餐 →" : "Compare all Yunnan tour packages →"}</Link></p>
     <p className="preview-centered"><Link href="/yunnan-private-tour-cost">{lang === "zh" ? "查看云南私人定制游预算指南：人数、酒店及导游费用 →" : "Read our Yunnan private tour cost guide: group budgets, hotels and guiding →"}</Link></p>
     </div>
     <div className="preview-longer-journey">

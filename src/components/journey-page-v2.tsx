@@ -1,4 +1,5 @@
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import type { Journey } from "@/lib/journeys";
@@ -179,7 +180,8 @@ export function JourneyPageV2({ journey, alternate }: { journey: Journey; altern
 
     {/* Shared quote form — same layout as all JourneyQuoteBand placements */}
     <section className="journey-price-module" id="pricing">
-      <JourneyQuoteBand id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />
+      <p className="shell preview-centered"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "查看10天经典云南私人游 · 沙溪一晚，香格里拉三晚 →" : "Explore 10 days in Yunnan with a night in Shaxi and three in Shangri-La →"}</Link></p>
+    <JourneyQuoteBand id="ask-joy" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} />
 
       <section className="journey-inclusions section journey-inclusions-compact" id="details">
         <div className="shell journey-inclusion-grid">

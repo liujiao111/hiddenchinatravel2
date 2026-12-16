@@ -201,6 +201,7 @@ export default async function Home({ params }: Props) {
             trackingLocation: "home_featured_custom",
           }} />
         </div>
+        <p className="home-helper"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "查看10天经典云南私人游 · 沙溪一晚，香格里拉三晚 →" : "Explore 10 days in Yunnan with a night in Shaxi and three in Shangri-La →"}</Link></p>
         <p className="home-helper">{t("journeysHelper")} <Link href="/private-yunnan-tours" data-cta-location="home_private_planning">{t("planningLink")}</Link></p>
       </div>
     </section>

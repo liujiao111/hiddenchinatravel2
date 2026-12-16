@@ -171,6 +171,8 @@ This is more useful than adding another circuit of the lake simply to fill the d
 
 ### An overnight stay in Shaxi
 
+See the [10-day itinerary from Kunming to Shangri-La](/journeys/10-day-classic-yunnan-tour) for a day-by-day plan with an overnight stop in Shaxi.
+
 Shaxi fits between Dali and Lijiang, but its value is easier to appreciate when you stay. Arriving in the afternoon gives you the evening around Sideng Square and the old streets, with the possibility of visiting Shibaoshan before continuing north the next day. A brief midday stop gives you less of that experience while still adding time to the transfer.
 
 On a short trip, weigh that overnight stay against Shangri-La. If you have only six or seven days, including both usually means cutting time from another base. Choose Shaxi for a smaller historic town and a slower evening; choose the northern route when highland scenery and monasteries are central to the journey.

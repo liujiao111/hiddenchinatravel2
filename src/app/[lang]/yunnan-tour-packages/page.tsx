@@ -25,7 +25,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 const packages=[
  {days:6, nights:5, name:"6-Day First Encounter", zh:"6天·初见云南",places:"Kunming → Dali → Shaxi → Lijiang",placesZh:"昆明 → 大理 → 沙溪 → 丽江",image:"/home/hero.webp",href:"/journeys/kunming-dali-shaxi-lijiang-6-days",price:"From US$680 per person",priceZh:"每人 US$680 起", best:"First-time travelers with limited time",bestZh:"首次到云南、假期有限的旅客",pace:"Focused",paceZh:"精简集中",difference:"No Shangri-La, lower altitude exposure and fewer hotel changes.",differenceZh:"不含香格里拉，海拔压力相对较低，酒店更换较少。",description:"Take the train from Kunming to Dali, explore Erhai Lake and Bai culture, stay in Shaxi and reserve a full day for Jade Dragon Snow Mountain before departing from Lijiang.",descriptionZh:"从昆明乘高铁前往大理，探索洱海与白族文化，在沙溪住一晚，并为玉龙雪山安排完整一天，最后从丽江结束行程。",highlights:["2 nights in Dali, 1 in Shaxi, 2 in Lijiang","Erhai Lake and Bai culture","Shaxi Ancient Town and Shibaoshan","Jade Dragon Snow Mountain"],highlightsZh:["大理2晚、沙溪1晚、丽江2晚","洱海与白族文化","沙溪古镇和石宝山","玉龙雪山"]},
  {days:8,nights:7,name:"8-Day Mountains & Ancient Towns",zh:"8天·古城与雪山",places:"Kunming → Dali → Lijiang → Shangri-La → Kunming",placesZh:"昆明 → 大理 → 丽江 → 香格里拉 → 昆明",image:"/assets/destinations/yunnan/snow-mountain-8-day.webp",href:"/journeys/kunming-dali-lijiang-shangri-la-private-tour",price:"From US$799 per person",priceZh:"每人 US$799 起",best:"Classic western Yunnan highlights",bestZh:"想体验滇西北经典目的地的旅客",pace:"Full, with longer transfer days",paceZh:"较充实，含较长交通日",difference:"Includes Shangri-La and Tiger Leaping Gorge, with longer travel days.",differenceZh:"包含香格里拉和虎跳峡，但有较长交通日。",description:"Begin and end in Kunming, connecting Dali, Lijiang, Tiger Leaping Gorge and Shangri-La. This route includes several longer travel days.",descriptionZh:"从昆明出发并返回昆明，串联大理、丽江、虎跳峡与香格里拉；包含几个交通时间较长的日子。",highlights:["Dali and Erhai Lake","Lijiang and Jade Dragon Snow Mountain","Tiger Leaping Gorge","Shangri-La highland culture"],highlightsZh:["大理与洱海","丽江与玉龙雪山","虎跳峡","香格里拉高原文化"]},
- {days:10,nights:9,name:"10-Day Yunnan Route Idea",zh:"10天·云南参考路线",places:"Kunming · Dali · Shaxi · Lijiang · Tiger Leaping Gorge · Shangri-La",placesZh:"昆明 · 大理 · 沙溪 · 丽江 · 虎跳峡 · 香格里拉",image:"/home/hero.webp",href:"#plan",price:"Request a tailored quote",priceZh:"获取专属报价",best:"More complete travel at a gentler pace",bestZh:"希望更深入体验、节奏更舒适的旅客",pace:"More relaxed",paceZh:"更从容",difference:"Includes both Shaxi and Shangri-La, with a more comfortable pace.",differenceZh:"同时包含沙溪和香格里拉，整体节奏更舒适。",description:"Include both Shaxi and Shangri-La, with more time for cultural encounters, mountain scenery and fewer rushed transfers.",descriptionZh:"同时安排沙溪与香格里拉，在古镇、文化与山地风景之间留出更多体验时间。",highlights:["Start in Kunming","Dali and Erhai Lake villages","Overnight in Shaxi","Jade Dragon Snow Mountain and Tiger Leaping Gorge","More time in Shangri-La"],highlightsZh:["昆明出发","大理及洱海沿线村落","沙溪住一晚","玉龙雪山及虎跳峡","更多香格里拉停留时间"]},
+ {days:10,nights:9,name:"10-Day Classic Yunnan",zh:"10天·经典云南",places:"Kunming · Dali · Shaxi · Lijiang · Tiger Leaping Gorge · Shangri-La",placesZh:"昆明 · 大理 · 沙溪 · 丽江 · 虎跳峡 · 香格里拉",image:"/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-street-corner.webp",href:"/journeys/10-day-classic-yunnan-tour",price:"Request a tailored quote",priceZh:"获取专属报价",best:"More complete travel at a gentler pace",bestZh:"希望更深入体验、节奏更舒适的旅客",pace:"Full day 2, slower finish",paceZh:"第2天紧凑，后段舒缓",difference:"Includes both Shaxi and Shangri-La, with a more comfortable pace.",differenceZh:"同时包含沙溪和香格里拉，整体节奏更舒适。",description:"Include both Shaxi and Shangri-La, with more time for cultural encounters, mountain scenery and fewer rushed transfers.",descriptionZh:"同时安排沙溪与香格里拉，在古镇、文化与山地风景之间留出更多体验时间。",highlights:["Start in Kunming","Dali and Erhai Lake villages","Overnight in Shaxi","Jade Dragon Snow Mountain and Tiger Leaping Gorge","3 nights in Shangri-La, departing from there"],highlightsZh:["昆明出发","大理及洱海沿线村落","沙溪住一晚","玉龙雪山及虎跳峡","香格里拉连住3晚，当地离境"]},
 ];
 export default async function YunnanTourPackages({params}:Props){
  const {lang}=await params;setRequestLocale(lang);const zh=lang==="zh";const T=(en:string,cn:string)=>zh?cn:en;
@@ -47,7 +47,7 @@ export default async function YunnanTourPackages({params}:Props){
  <SiteHeader cta={{href:"#plan",label:T("Get a Package Quote","获取套餐报价")}} />
  <JourneyHero title={T("Yunnan Tour Packages: Compare 6, 8 & 10 Days","云南旅游套餐对比：6天、8天和10天")} eyebrow="YUNNAN TOUR PACKAGES" image="/home/hero.webp" imageAlt={T("Jade Dragon Snow Mountain in Yunnan","云南玉龙雪山")} description={T("Compare ready-planned private journeys through Dali, Shaxi, Lijiang, Tiger Leaping Gorge and Shangri-La. Choose a route, then adjust dates, hotels and pace.","比较大理、沙溪、丽江、虎跳峡和香格里拉的经典私人路线。先选择合适套餐，再调整日期、酒店和节奏。")} primary={{href:"#plan",label:T("Get a Package Quote","获取套餐报价")}} secondary={{href:"#compare",label:T("View the Journey","查看行程")}} price={T("6-day Yunnan package from US$680 per person","6天云南套餐每人 US$680 起")} note={T("Based on two adults sharing one room. Final prices depend on dates, group size, hotels and confirmed services.","按两位成人同住一间客房计算；最终价格以日期、人数、酒店和确定的服务为准。")}/>
  <JourneyFactCards id="glance" title={T("Choose Your Yunnan Journey","选择适合你的云南路线")} cards={[
- {icon:"calendar",title:T("Routes to Compare","路线选择"),lines:[T("6, 8 or 10 Days","6天、8天或10天"),T("Two published journeys and a 10-day planning idea.","两条已发布行程与一条10天规划参考。")]},
+ {icon:"calendar",title:T("Routes to Compare","路线选择"),lines:[T("6, 8 or 10 Days","6天、8天或10天"),T("Compare three private itineraries.","三条经典私人路线可供选择。")]},
  {icon:"party",title:T("Fully Private","真正私人游"),lines:[T("Only your group","只与你的同行伙伴出行"),T("No scheduled shared departures.","不参加固定拼团。")]},
  {icon:"route",title:T("Flexible Arrangements","灵活安排"),lines:[T("Adjust the details","按需求调整"),T("Change dates, hotels and pace.","日期、酒店、节奏均可沟通调整。")]},
  {icon:"note",title:T("Clear Quotation","清晰报价"),lines:[T("Everything in writing","重要事项书面确认"),T("Named hotels, included services and total price.","酒店名称、服务及总价明确列出。")]}
@@ -57,23 +57,23 @@ export default async function YunnanTourPackages({params}:Props){
  <div className="journeys-card-grid preview-reused-journeys package-compare-cards">
  {packages.map(p=><JourneyCard key={p.days} journey={{
  title:zh?p.zh:p.name,
- href:p.days===10?"#plan":"#package-"+p.days,
+ href:p.days===10?p.href:"#package-"+p.days,
  image:p.image,imageAlt:zh?p.placesZh:p.places,
  destination:zh?p.placesZh:p.places,
  duration:T(p.days+" Days · "+p.nights+" Nights",p.days+"天"+p.nights+"晚"),
  fromPrice:zh?p.priceZh:p.price,
  features:[T("Best for: "+(p.days===6?"Limited time":p.days===8?"Classic highlights":"A gentler pace"),"适合："+(p.days===6?"假期有限":p.days===8?"经典景点":"希望慢游")),T(p.difference,p.differenceZh)],
- ctaLabel:p.days===10?T("Customize This Package","定制这个套餐"):T("View the Journey","查看行程"),
+ ctaLabel:T("View the Journey","查看行程"),
  trackingLocation:"packages_compare_"+p.days,
  }} />)}
- </div><p className="preview-price-note">{T("Prices shown for six and eight days are reference starting prices for two adults sharing one room. The 10-day option is a planning idea, not a published fixed package; its route and price are confirmed after consultation.","6天与8天为两位成人同住一间房的参考起价。10天为尚未确认具体行程和价格的规划参考，需按实际需求询价。")}</p>
+ </div><p className="preview-price-note">{T("Prices shown for six and eight days are reference starting prices for two adults sharing one room. The 10-day journey is priced for your dates and group.","6天与8天为两位成人同住一间房的参考起价。10天行程按日期、人数与服务单独报价。")}</p>
  <p className="preview-centered">{T("Not sure which package fits?","还不确定选择哪条路线？")} <a href="#plan">{T("Get a Package Quote","获取套餐报价")}</a></p>
  </div></section>
  {packages.map(p=><section className="section preview-custom" key={p.days} id={"package-"+p.days}><div className="shell">
  {heading(p.days+" DAYS · "+p.nights+" NIGHTS",zh?p.zh:p.name,zh?p.placesZh:p.places)}
  <div className="preview-two"><article><h3>{T("Route overview","路线介绍")}</h3><p>{zh?p.descriptionZh:p.description}</p><p><strong>{T("Best for","适合人群")}:</strong> {zh?p.bestZh:p.best}</p><p><strong>{T("Starting price","价格")}:</strong> {zh?p.priceZh:p.price}</p><p>{T("Based on two adults sharing one room when a starting price is shown.","标明起价的套餐按两位成人同住一间房计算。")}</p></article>
  <article><h3>{T("Route highlights","路线亮点")}</h3><ul>{(zh?p.highlightsZh:p.highlights).map(s=><li key={s}>{s}</li>)}</ul></article></div>
- <p className="preview-centered"><Link className={`button ${p.days===10?"button-primary":"button-light"}`} href={p.href}>{p.days===10?T("Get a Package Quote","获取套餐报价"):T("View the Journey","查看行程")}</Link> <a className="button button-light" href="#plan">{T("Customize This Package","定制此套餐")}</a></p>
+ <p className="preview-centered"><Link className={`button ${p.days===10?"button-primary":"button-light"}`} href={p.href}>{T("View the Journey","查看行程")}</Link> <a className="button button-light" href="#plan">{T("Customize This Package","定制此套餐")}</a></p>
  </div></section>)}
  <section className="section preview-process journey-support-flow"><div className="shell">
  {heading("CHOOSING YOUR ROUTE",T("Which Package Is Right for You?","如何选择云南旅游套餐？"))}
@@ -93,7 +93,7 @@ export default async function YunnanTourPackages({params}:Props){
  <section className="section journey-faq" id="questions"><div className="narrow"><h2>{T("Frequently Asked Questions","常见问题")}</h2>{faqs.map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></section>
  <section className="journey-final-cta"><div><h2>{T("Compare Packages and Request Your Quote","比较套餐并获取报价")}</h2><span>{T("Compare published 6- and 8-day journeys or request a 10-day route proposal, then review the written inclusions and total price.","比较已发布的6天和8天行程，或咨询10天参考路线，再确认书面服务内容与总价。")}</span><a className="button button-light" href="#plan">{T("Get a Package Quote","获取套餐报价")}</a></div></section>
  <MobileCtaBar whatsappHref={whatsapp} formHref="#plan" whatsappLabel="" formLabel={T("Get a Package Quote","获取套餐报价")} formOnly formCtaLocation="packages_mobile_quote"/>
- <JsonLd data={{"@context":"https://schema.org","@graph":[{"@type":"ItemList",name:T("Yunnan Tour Packages","云南旅游套餐"),url:localeUrl(lang,routePath),itemListElement:packages.map((p,i)=>({"@type":"ListItem",position:i+1,name:zh?p.zh:p.name,url:localeUrl(lang,p.days===10?routePath:p.href)}))},{"@type":"FAQPage",mainEntity:faqs.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}]}}/>
+ <JsonLd data={{"@context":"https://schema.org","@graph":[{"@type":"ItemList",name:T("Yunnan Tour Packages","云南旅游套餐"),url:localeUrl(lang,routePath),itemListElement:packages.map((p,i)=>({"@type":"ListItem",position:i+1,name:zh?p.zh:p.name,url:localeUrl(lang,p.href)}))},{"@type":"FAQPage",mainEntity:faqs.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}]}}/>
  <ContentFooter reviewsInPage />
  </main>
 }
