@@ -165,10 +165,11 @@ export async function POST(request: Request) {
       orderPath = `/driver-order/${access}`;
       orderUrl = new URL(orderPath, origin).href;
     }
+    const classicTen = formName === "private_yunnan_enquiry" && /^\/(?:zh\/)?journeys\/10-day-classic-yunnan-tour\/?$/.test(enquiry.conversionPage || "");
     await captureCrm({channel:"form",name:enquiry.name,email:enquiry.email,whatsapp:enquiry.whatsapp,travelTiming:enquiry.travelTiming,
       party:enquiry.notes.match(/^Travelers selected: ([^\n]+)/)?.[1]||enquiry.adults+" adults, "+enquiry.children+" children",
-      service:formName.startsWith("yunnan_driver")?"Private driver":"Custom journey",requirements:[enquiry.destinations,enquiry.notes,enquiry.interests.join(", ")].filter(Boolean).join("\n"),
-      ref:formRecord.ref,attribution:formRecord,requestId:enquiry.requestId,details:{tripLength:enquiry.tripLength,budget:enquiry.budget,comfort:enquiry.comfort,destinations:enquiry.destinations,interests:enquiry.interests}});
+      ...(classicTen ? {tripDays:10} : {}),service:formName.startsWith("yunnan_driver")?"Private driver":"Custom journey",requirements:[enquiry.destinations,enquiry.notes,enquiry.interests.join(", ")].filter(Boolean).join("\n"),
+      ref:formRecord.ref,attribution:formRecord,requestId:enquiry.requestId,details:{...(classicTen ? {productId:"10-day-classic-yunnan-tour",productName:"10-Day Classic Yunnan Tour",language:enquiry.conversionPage?.startsWith("/zh/")?"zh":"en",sourcePage:enquiry.conversionPage,nights:9}:{}),tripLength:enquiry.tripLength,budget:enquiry.budget,comfort:enquiry.comfort,destinations:enquiry.destinations,interests:enquiry.interests}});
     const orderLine = orderUrl ? `\nGuest order link: ${orderUrl}` : "";
     const body = { from, to: [to], ...(enquiry.email ? { reply_to: enquiry.email } : {}), subject: `Custom journey enquiry — ${enquiry.name}`, text: "Ref: " + formRecord.ref + "\n\n" + enquiryEmailText(enquiry) + (airportTransfer ? `\nValidated transfer price: ${airportTransfer.manualQuote ? "manual quote required" : `CNY ${(airportTransfer.guideFen! / 100).toFixed(2)} per vehicle (reference only)`}` : "") + orderLine };
     const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0,32);

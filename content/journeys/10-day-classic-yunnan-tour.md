@@ -8,9 +8,9 @@ duration: "10 days / 9 nights"
 route: "Kunming → Dali → Shaxi → Lijiang → Shangri-La"
 pace: "One busy transfer day, two full days in Shangri-La"
 journeyType: "Classic Private Tours"
-fromPrice: 0
+fromPrice: 1299
 currency: "USD"
-priceBasis: "Request a tailored quote"
+priceBasis: "per person, two adults sharing one room"
 coverImage: "/assets/journeys/kunming-dali-shaxi-lijiang-6-days/shaxi-yujin-bridge.webp"
 coverAlt: "Yujin Bridge in Shaxi"
 status: "published"
@@ -29,7 +29,7 @@ overviewDescription: "Walk between limestone pillars in the Stone Forest, follow
 overviewItems:
   - {"label":"10 days / 9 nights","value":"Kunming → Dali → Shaxi → Lijiang → Shangri-La"}
   - {"label":"Who it suits","value":"First-time visitors, couples and families"}
-  - {"label":"Request a tailored quote","value":"Based on dates, party size, hotels and guiding days"}
+  - {"label":"Starting price","value":"From US$1,299 per person"}
 travelStyles:
   - "Private"
   - "Scenic"
@@ -62,14 +62,12 @@ exclusions:
   - "Flights and onward travel from Shangri-La unless requested"
   - "Personal spending, unlisted meals and activities"
 faqs:
-  - {"question":"What fits into ten days?","answer":"Five overnight bases connect the Stone Forest, Erhai, Shaxi, Jade Dragon Snow Mountain, the gorge and two full days in Shangri-La."}
   - {"question":"How does this compare with eight days?","answer":"Our eight-day trip loops back to Kunming. This one adds a night in Shaxi and finishes in Shangri-La."}
-  - {"question":"Why stay in Shaxi?","answer":"You can see the square at dusk and again over breakfast without watching the clock for a drive to Lijiang."}
   - {"question":"Can we return to Kunming?","answer":"Yes, on request. We check train or flight times and quote any extra transfer or overnight stay separately."}
-  - {"question":"Can children join?","answer":"Tell us their ages and usual walking pace so we can shorten walks or suggest a lower-altitude route."}
+  - {"question":"Can we travel with children or older relatives?","answer":"Send us ages, walking preferences and any altitude concerns. We can shorten walks or suggest a lower route before you book."}
   - {"question":"How much walking is involved?","answer":"Expect cobbled streets and steps at the grottoes and monastery. The gorge visit skips the high trail. Tell us about mobility needs before booking."}
-  - {"question":"Which cable car can we take?","answer":"Discuss Glacier Park or the lower Spruce Meadow with us. Weather, availability and operating conditions determine the final plan."}
-  - {"question":"Will our driver guide us in English?","answer":"Drivers handle transport. Ask for an English-speaking guide and we will list the days and fee in writing."}
   - {"question":"Can I book my own hotels?","answer":"Yes. Send the addresses first so we can check vehicle access and meeting points in the old towns."}
-  - {"question":"Can we change the itinerary?","answer":"Send your dates, group size, room needs and priorities. We confirm the route and costs with you before booking."}
+  - {"question":"Will our driver guide us in English?","answer":"Drivers handle transport. Ask for an English-speaking guide and we will list the days and fee in writing."}
+  - {"question":"What if the cable car is unavailable?","answer":"We’ll check other operating routes and discuss alternatives and any price difference with you before changing the plan. No particular cable car is guaranteed."}
+  - {"question":"How do I confirm my booking and pay?","answer":"Check the itinerary, hotel names, inclusions and total with Joy. Review the licensed operator’s contract and payment details before paying the 20% deposit. Your contract sets the balance and cancellation terms."}
 ---
