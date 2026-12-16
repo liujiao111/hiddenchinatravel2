@@ -153,7 +153,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         </div>}
       </div>
     </section> : null}
-    {!isSignature ? <JourneyFactCards id="why-travel" title={t("whyTitle")} cards={[
+    {!isSignature && !isTenDay ? <JourneyFactCards id="why-travel" title={t("whyTitle")} cards={[
       { icon: "party", title: t("factPartyTitle"), lines: t.raw("factPartyLines") as string[] },
       { icon: "person", title: t("factJoyTitle"), lines: t.raw("factJoyLines") as string[] },
       { icon: "licence", title: t("factAgencyTitle"), lines: factAgencyLines },
