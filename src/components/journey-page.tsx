@@ -159,7 +159,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
       { icon: "licence", title: t("factAgencyTitle"), lines: factAgencyLines },
       { icon: "star", title: t("factGuestTitle"), lines: t.raw("factGuestNoStories") as string[] },
     ]} /> : null}
-    {!isSignature ? <JourneyWhy /> : null}
+    {!isSignature && !isTenDay ? <JourneyWhy /> : null}
     {isSixDayYunnanJourney || isSignature ? null : <JourneyOverview title={frontmatter.overviewTitle || t("overviewTitleDefault")} description={frontmatter.overviewDescription || t("overviewDescriptionDefault")} items={overviewItems} action={{ href: "#ask-joy", label: t("startPlanning") }} />}
     {!isSignature && (frontmatter.whoFor || frontmatter.whenToGo) ? <section className="journey-fit-season"><div className="shell">{frontmatter.whoFor ? <article><span>{t("whoForLabel")}</span><p>{frontmatter.whoFor}</p></article> : null}{frontmatter.whenToGo ? <article><span>{t("whenToGoLabel")}</span><p>{frontmatter.whenToGo}</p></article> : null}</div></section> : null}
 
@@ -229,7 +229,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         showCredentials={false}
         showMuslimFriendly={false}
         kicker={isSixDayYunnanJourney ? "" : undefined}
-        heading={isSixDayYunnanJourney ? t("trustHeadingSixDay") : undefined}
+        heading={isTenDay ? (lang === "zh" ? "车辆和住宿参考，英文导游按需安排" : "Vehicle and hotel examples, with English guiding on request") : isSixDayYunnanJourney ? t("trustHeadingSixDay") : undefined}
         description={isSixDayYunnanJourney ? t("trustDescriptionSixDay") : undefined}
         guideTitle={isSixDayYunnanJourney ? t("trustGuideTitleSixDay") : undefined}
         guideCopy={isSixDayYunnanJourney ? t("trustGuideCopySixDay") : undefined}
@@ -237,7 +237,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         vehicleCopy={isSixDayYunnanJourney ? t("trustVehicleCopySixDay") : undefined}
         hotelTitle={isSixDayYunnanJourney ? t("trustHotelTitleSixDay") : undefined}
         hotelCopy={isSixDayYunnanJourney ? t("trustHotelCopySixDay") : undefined}
-        hotelCities={isSixDayYunnanJourney ? ["dali", "lijiang"] : isEightDayYunnanJourney ? ["kunming", "dali", "lijiang", "shangri-la"] : undefined}
+        hotelCities={isSixDayYunnanJourney ? ["dali", "lijiang"] : (isEightDayYunnanJourney || isTenDay) ? ["kunming", "dali", "lijiang", "shangri-la"] : undefined}
       /> : null}
 
     </section>
