@@ -189,20 +189,19 @@ export default async function Home({ params }: Props) {
             trackingLocation: "home_featured_classic",
           }} /> : null}
           <JourneyCard journey={{
-            title: t("card3Title"),
-            subtitle: t("card3Subtitle"),
-            href: "/private-yunnan-tours",
-            image: "/home/local-support.webp",
-            imageAlt: t("card3ImageAlt"),
-            destination: t("card3Destination"),
+            title: T("10-Day Classic Yunnan","10天经典云南"),
+            subtitle: T("Ancient Towns & Tibetan Highlands","古镇与藏地高原"),
+            href: "/journeys/10-day-classic-yunnan-tour",
+            image: "/assets/journeys/kunming-dali-shaxi-lijiang-6-days/shaxi-yujin-bridge.webp",
+            imageAlt: T("Yujin Bridge in Shaxi","沙溪玉津桥"),
+            duration: T("10 days / 9 nights","10天9晚"),
             fromPrice: T("Request a tailored quote","获取定制报价"),
-            features: t.raw("card3Features") as string[],
-            ctaLabel: t("card3Cta"),
-            trackingLocation: "home_featured_custom",
+            features: [T("A night in Shaxi","沙溪住一晚"),T("Jade Dragon Snow Mountain & Tiger Leaping Gorge","玉龙雪山与虎跳峡"),T("Three nights in Shangri-La","香格里拉连住三晚")],
+            ctaLabel: T("View the journey","查看行程"),
+            trackingLocation: "home_featured_ten",
           }} />
         </div>
-        <p className="home-helper"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "查看10天经典云南私人游 · 沙溪一晚，香格里拉三晚 →" : "Explore 10 days in Yunnan with a night in Shaxi and three in Shangri-La →"}</Link></p>
-        <p className="home-helper">{t("journeysHelper")} <Link href="/private-yunnan-tours" data-cta-location="home_private_planning">{t("planningLink")}</Link></p>
+        <p className="home-helper">{T("Prefer a different route or number of days?", "想更换路线或调整天数？")} <Link href="/private-yunnan-tours" data-cta-location="home_private_planning">{t("planningLink")}</Link></p>
       </div>
     </section>
 

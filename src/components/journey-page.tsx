@@ -42,7 +42,6 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
   const lang = useLocale() as "en" | "zh";
   const storyContext = journeyStoryContext(journey.slug);
   const isSignature = journey.slug === "southern-yunnan-cultural-photography-tour";
-  const isTenDay = journey.slug === "10-day-classic-yunnan-tour";
   const isSixDayYunnanJourney = journey.slug === "kunming-dali-shaxi-lijiang-6-days";
   const isEightDayYunnanJourney = journey.slug === "kunming-dali-lijiang-shangri-la-private-tour";
   const whatsapp = buildWhatsAppUrl();
@@ -147,38 +146,22 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
           <p className="journey-guest-caption">{t("guestProofCaption")}</p>
         </div> : <div className="journey-quote-ask">
           <h3>{t("quoteHeading")}</h3>
-          <p>{isTenDay ? (lang === "zh" ? "告诉我们出行日期、人数和住宿偏好，我们会按需报价。" : "Share your dates, group size and hotel preferences for a tailored quote.") : t("quoteFoldText", { price: completePrice })}</p>
+          <p>{t("quoteFoldText", { price: completePrice })}</p>
           <QuickAsk layout="embedded" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} intent="trip" />
           <p className="journey-quote-contract site-notice">{t("joyReplies")}</p>
         </div>}
       </div>
     </section> : null}
-    {!isSignature && !isTenDay ? <JourneyFactCards id="why-travel" title={t("whyTitle")} cards={[
+    {!isSignature ? <JourneyFactCards id="why-travel" title={t("whyTitle")} cards={[
       { icon: "party", title: t("factPartyTitle"), lines: t.raw("factPartyLines") as string[] },
       { icon: "person", title: t("factJoyTitle"), lines: t.raw("factJoyLines") as string[] },
       { icon: "licence", title: t("factAgencyTitle"), lines: factAgencyLines },
       { icon: "star", title: t("factGuestTitle"), lines: t.raw("factGuestNoStories") as string[] },
     ]} /> : null}
-    {!isSignature && !isTenDay ? <JourneyWhy /> : null}
+    {!isSignature ? <JourneyWhy /> : null}
     {isSixDayYunnanJourney || isSignature ? null : <JourneyOverview title={frontmatter.overviewTitle || t("overviewTitleDefault")} description={frontmatter.overviewDescription || t("overviewDescriptionDefault")} items={overviewItems} action={{ href: "#ask-joy", label: t("startPlanning") }} />}
     {!isSignature && (frontmatter.whoFor || frontmatter.whenToGo) ? <section className="journey-fit-season"><div className="shell">{frontmatter.whoFor ? <article><span>{t("whoForLabel")}</span><p>{frontmatter.whoFor}</p></article> : null}{frontmatter.whenToGo ? <article><span>{t("whenToGoLabel")}</span><p>{frontmatter.whenToGo}</p></article> : null}</div></section> : null}
 
-    {isTenDay && <section className="section" aria-labelledby="shaxi-night">
-      <div className="shell">
-        <div className="journey-editorial-heading">
-          <h2 id="shaxi-night">{lang === "zh" ? "为什么在沙溪住一晚？" : "Why spend a night in Shaxi?"}</h2>
-          <p>{lang === "zh" ? "傍晚走过玉津桥，沿河散步，回到寺登街找一家小馆吃饭。次日早餐后，再去看看晨光里的古戏台，然后才出发去石宝山。这一晚让你有机会看见同一座小镇的两种模样。" : "Cross Yujin Bridge as the light fades, walk by the river and head back to Sideng Square for dinner. After breakfast, come back to the old theatre in the morning light. The drive to Shibaoshan can wait until you’ve had that second walk."}</p>
-        </div>
-        <h3>{lang === "zh" ? "路线示意与九晚住宿建议" : "Route and suggested stays · 9 nights"}</h3>
-        <ol style={{display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(min(175px,100%),1fr))",gap:"1rem",padding:0,listStyle:"none"}}>
-          {(lang === "zh" ? ["昆明 · 1晚","大理 · 2晚","沙溪 · 1晚","丽江 · 2晚","香格里拉 · 3晚"] : ["Kunming · 1 night","Dali · 2 nights","Shaxi · 1 night","Lijiang · 2 nights","Shangri-La · 3 nights"]).map((stop,i) =>
-            <li key={stop} style={{borderTop:"2px solid currentColor",paddingTop:"0.7rem"}}>
-              <strong>{i+1} · {stop}</strong>
-              <p>{(lang === "zh" ? ["市中心酒店","古城附近或洱海边","庭院客栈","纳西风格客栈","藏式风格酒店"] : ["Central hotel","Old town or lakeside","Courtyard inn","Naxi-style guesthouse","Tibetan-style hotel"])[i]}</p>
-            </li>)}
-        </ol>
-      </div>
-    </section>}
     {frontmatter.experiences.length ? <section className="journey-experiences section section-sand" id="experiences"><div className="shell"><div className="section-heading"><h2>{t("experiencesHeading")}</h2><p>{isSixDayYunnanJourney ? t("experiencesIntroSixDay") : t("experiencesIntroDefault")}</p></div><div className="journey-experience-grid">{frontmatter.experiences.map((experience, index) => <article key={experience.title}><div>{isSignature ? <SignaturePhoto src={experience.image} alt={experience.imageAlt || experience.title} zh={lang === "zh"} /> : <Image src={experience.image} alt={experience.imageAlt || experience.title} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized />}</div><span>0{index + 1}</span><h3>{experience.title}</h3><p>{experience.description}</p></article>)}</div></div></section> : null}
 
     {isSignature ? <SignatureRoute zh={lang === "zh"} /> : null}
@@ -209,8 +192,8 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         {isSignature && frontmatter.priceExplanation ? <div className="shell"><p className="journey-price-note site-notice">{frontmatter.priceExplanation}</p></div> : null}
         <div className="shell journey-inclusion-grid">
           <div>
-            <span className="journey-detail-label">{isTenDay ? (lang === "zh" ? "按需定制" : "TAILORED QUOTE") : t("includedLabel")}</span>
-            <h2>{isTenDay ? (lang === "zh" ? "可按需报价的服务" : "Services we can quote") : t("includedHeading")}</h2>
+            <span className="journey-detail-label">{t("includedLabel")}</span>
+            <h2>{t("includedHeading")}</h2>
             <ul>
               {frontmatter.inclusions.map((item) => <li key={item}><span className="inclusion-mark" aria-hidden="true">✓</span><p>{item}</p></li>)}
             </ul>
@@ -229,7 +212,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         showCredentials={false}
         showMuslimFriendly={false}
         kicker={isSixDayYunnanJourney ? "" : undefined}
-        heading={isTenDay ? (lang === "zh" ? "车辆和住宿参考，英文导游按需安排" : "Vehicle and hotel examples, with English guiding on request") : isSixDayYunnanJourney ? t("trustHeadingSixDay") : undefined}
+        heading={isSixDayYunnanJourney ? t("trustHeadingSixDay") : undefined}
         description={isSixDayYunnanJourney ? t("trustDescriptionSixDay") : undefined}
         guideTitle={isSixDayYunnanJourney ? t("trustGuideTitleSixDay") : undefined}
         guideCopy={isSixDayYunnanJourney ? t("trustGuideCopySixDay") : undefined}
@@ -237,7 +220,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
         vehicleCopy={isSixDayYunnanJourney ? t("trustVehicleCopySixDay") : undefined}
         hotelTitle={isSixDayYunnanJourney ? t("trustHotelTitleSixDay") : undefined}
         hotelCopy={isSixDayYunnanJourney ? t("trustHotelCopySixDay") : undefined}
-        hotelCities={isSixDayYunnanJourney ? ["dali", "lijiang"] : (isEightDayYunnanJourney || isTenDay) ? ["kunming", "dali", "lijiang", "shangri-la"] : undefined}
+        hotelCities={isSixDayYunnanJourney ? ["dali", "lijiang"] : isEightDayYunnanJourney ? ["kunming", "dali", "lijiang", "shangri-la"] : undefined}
       /> : null}
 
     </section>
@@ -254,8 +237,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
     />
     {frontmatter.bookingNotes?.length ? null : <YunnanTravelNotes />}
 
-    {isSixDayYunnanJourney && <p className="shell preview-centered"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "查看10天经典云南私人游 · 沙溪一晚，香格里拉三晚 →" : "Explore 10 days in Yunnan with a night in Shaxi and three in Shangri-La →"}</Link></p>}
-    {isTenDay && <p className="shell preview-centered"><Link href="/yunnan-tour-packages">{lang === "zh" ? "比较6天、8天和10天行程" : "Compare 6, 8 and 10 days in Yunnan"}</Link></p>}
+    {isSixDayYunnanJourney && <p className="shell preview-centered"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "想在沙溪之后继续去香格里拉？查看10天行程 →" : "Continue from Shaxi to the highlands on our 10-day journey →"}</Link></p>}
     {isSixDayYunnanJourney ? <PlanJourneyClose id="ask-joy-final" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} routeHref="/private-yunnan-tours" showForm={false} /> : <section className="journey-final-cta"><div><p>{t("finalKicker")}</p><h2>{t("finalHeading")}</h2><span>{t("finalText")}</span><HashLink href="#ask-joy" className="button button-light">{t("startPlanning")}</HashLink><Link href={whatsapp} className="journey-final-alt">{t("chatWhatsapp")}</Link><Link href="/private-yunnan-tours" className="journey-final-alt" data-cta-location="journey_custom_alternative">{t("customRouteLink")}</Link></div></section>}
     <MobileCtaBar
       whatsappHref={whatsapp}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ClassicTen } from "@/components/classic-ten";
 import { JourneyPage } from "@/components/journey-page";
 import { JourneyPageV2 } from "@/components/journey-page-v2";
 import { routing } from "@/i18n/routing";
@@ -75,6 +76,7 @@ export default async function JourneyDetailPage({ params }: Props) {
     [lang]: `/journeys/${journey.slug}`,
     [otherLang]: getJourneyBySlug(otherSlug, otherLang) ? `/journeys/${otherSlug}` : null,
   } as const;
+  if (slug === "10-day-classic-yunnan-tour") return <ClassicTen journey={journey} alternate={alternate} />;
   if (slug === "kunming-dali-lijiang-shangri-la-private-tour") {
     return <JourneyPageV2 journey={journey} alternate={alternate} />;
   }
