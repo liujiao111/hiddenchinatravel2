@@ -221,6 +221,8 @@ If you want to visit Shibao Mountain before continuing to Lijiang, a private veh
 
 ## Including Shaxi in a Private Yunnan Journey
 
+If Shaxi is part of a longer holiday, [compare the 6-, 8- and 10-day private tours](/yunnan-tour-packages). Both the six- and ten-day routes include a night here.
+
 Shaxi works best as part of a continuous route rather than as an isolated day trip.
 
 Our six-day private Yunnan journey follows:

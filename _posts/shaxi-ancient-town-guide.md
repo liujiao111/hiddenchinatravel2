@@ -230,6 +230,8 @@ If you want that pace, we can adapt the [private Yunnan itinerary](/journeys/kun
 
 ## A simple Dali–Shaxi–Lijiang route
 
+If you want to keep that night in Shaxi and continue beyond Lijiang, our [10-day private tour through Shaxi and Shangri-La](/journeys/10-day-classic-yunnan-tour) leaves time for a morning walk before Shibaoshan.
+
 **Day 1 — Dali to Shaxi:** Leave Dali, make the road journey to Shaxi and check in. Spend the afternoon around Sideng Square and the temple, then walk to Yujin Bridge in the evening.
 
 **Day 2 — Shaxi to Lijiang:** Enjoy breakfast and an early walk. If time and interests allow, add Shibaoshan with transport arranged in advance, then travel north to Lijiang.

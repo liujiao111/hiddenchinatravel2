@@ -68,6 +68,8 @@ Our [Yunnan Travel Guide](/china-destinations/yunnan) introduces the destination
 
 **Count arrival and departure days within these totals.** The examples below describe days inside Yunnan, not a promise that international flights fit within the same schedule. A late arrival, an early departure or a return through Kunming may require another night. The linked private journeys have their own published routes and inclusions, so check those details alongside your flights.
 
+If your dates are fixed, [compare the 6-, 8- and 10-day Yunnan tour packages](/yunnan-tour-packages) to see where each trip ends before you book a return flight.
+
 ## Is Six Days Enough for Yunnan?
 
 *Yunnan itinerary: 6 days / 5 nights*

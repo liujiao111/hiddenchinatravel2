@@ -152,6 +152,8 @@ Avoid leaving too late if heavy rain is forecast, the hotel is difficult to acce
 
 ## Including Shaxi in a Private Yunnan Journey
 
+For a morning in Shaxi with a stop at Shibaoshan before reaching Lijiang, see day five of our [10-day private Yunnan itinerary](/journeys/10-day-classic-yunnan-tour).
+
 Shaxi fits naturally between Dali and Lijiang:
 
 **Kunming → Dali → Shaxi → Lijiang**

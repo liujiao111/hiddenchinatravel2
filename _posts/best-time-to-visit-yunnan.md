@@ -150,6 +150,8 @@ Shangri-La and Jade Dragon Snow Mountain need warmer clothing even in summer. If
 
 ## Choose a Route That Fits Your Dates
 
+Once you know your travel month, [compare Yunnan routes by length and overnight stops](/yunnan-tour-packages). The six-day trip ends in Lijiang, while the ten-day trip leaves two full days in the highlands.
+
 The [6-Day Private Yunnan Tour through Dali, Shaxi and Lijiang](/journeys/kunming-dali-shaxi-lijiang-6-days) is a useful starting point for winter or early spring, or whenever you prefer to leave out Shangri-La’s higher-altitude nights. It includes road transfers through Shaxi, so summer dates still call for weather flexibility.
 
 If Shangri-La is a priority, look at the [8-Day Private Yunnan Tour through Dali, Lijiang and Shangri-La](/journeys/kunming-dali-lijiang-shangri-la-private-tour), particularly for late spring or autumn. For Yuanyang, Xishuangbanna or a different balance of destinations, a [tailor-made Yunnan journey](/private-yunnan-tours) lets the route follow your season and interests.

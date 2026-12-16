@@ -53,8 +53,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     localizedEntry("/survival-kit", isZhLive("/survival-kit"), { lastModified: coreUpdated, changeFrequency: "monthly", priority: 0.8 }),
     localizedEntry("/china-visa-checker", isZhLive("/china-visa-checker"), { lastModified: coreUpdated, changeFrequency: "monthly", priority: 0.8 }),
     localizedEntry("/china-currency-converter", isZhLive("/china-currency-converter"), { lastModified: coreUpdated, changeFrequency: "monthly", priority: 0.8 }),
-    localizedEntry("/private-yunnan-tours", true, { lastModified: new Date("2026-11-10"), changeFrequency: "monthly", priority: 0.9 }),
-    localizedEntry("/yunnan-tour-packages", true, { lastModified: new Date("2026-11-11"), changeFrequency: "monthly", priority: 0.9 }),
+    localizedEntry("/private-yunnan-tours", true, { lastModified: new Date("2026-12-16"), changeFrequency: "monthly", priority: 0.9 }),
+    localizedEntry("/yunnan-tour-packages", true, { lastModified: new Date("2026-12-16"), changeFrequency: "monthly", priority: 0.9 }),
     localizedEntry("/yunnan-private-driver", true, { lastModified: new Date("2026-11-23"), changeFrequency: "monthly", priority: 0.85 }),
     localizedEntry("/yunnan-experiences", true, { lastModified: new Date("2026-11-24"), changeFrequency: "monthly", priority: 0.8 }),
     ...experiences.map((experience) => localizedEntry(experiencePath(experience.slug), true, { lastModified: new Date("2026-11-24"), changeFrequency: "monthly", priority: 0.8 })),
@@ -70,10 +70,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       localizedEntry(
         `/journeys/${journey.slug}`,
         Boolean(getJourneyBySlug(journey.frontmatter.translationKey ?? journey.slug, "zh")),
-        { lastModified: coreUpdated, changeFrequency: "monthly" as const, priority: 0.9 },
+        { lastModified: journey.slug === "10-day-classic-yunnan-tour" ? new Date("2026-12-16") : coreUpdated, changeFrequency: "monthly" as const, priority: 0.9 },
       ),
     ),
-    ...getAllContent("en").map((item) =>
+    // The dedicated licence entry above already provides both language alternates.
+    ...getAllContent("en").filter((item) => item.slug !== "licensed-operator").map((item) =>
       localizedEntry(
         `/${item.slug}`,
         Boolean(getContentBySlug(translationSlug(item), "zh")),

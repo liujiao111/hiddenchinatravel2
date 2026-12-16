@@ -163,6 +163,8 @@ If you want a portrait session by Erhai, leave a flexible afternoon rather than 
 
 ## Continuing to Shaxi or Lijiang
 
+To decide how much time to keep for the rest of the province, [compare private Yunnan itineraries by duration](/yunnan-tour-packages).
+
 For Lijiang directly, the train is a practical option. Allow time to reach Dali Railway Station, which is away from the Old Town.
 
 For Shaxi, travel by road and consider an overnight stay. Allow roughly two to three hours from the Dali area, depending on your starting point and road conditions. Shaxi is known for its Friday market; if that is important to you, check the market arrangements and build your onward dates around it.

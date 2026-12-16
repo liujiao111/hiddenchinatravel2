@@ -1,4 +1,4 @@
-import { RelatedTravelerStories } from "@/components/related-traveler-stories";
+
 import { Testimonials } from "@/components/testimonials";
 import { JsonLd } from "@/components/json-ld";
 import Image from "next/image";
@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { ContentFooter } from "@/components/content-footer";
 import { JourneyHero, JourneyFactCards } from "@/components/journey-landing";
-import { RealJourneyEvidence } from "@/components/real-journey-evidence";
+
 import { JourneyCard } from "@/components/journey-card";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { PreviewEnquiryForm } from "@/components/preview-enquiry-form";
@@ -95,7 +95,7 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
     ]} action={{href:"#plan-form",label:L("Get My Route & Price")}} />
     <section className="section preview-fit"><div className="shell preview-two">
       <article><p className="kicker">{tr("YOUR KIND OF TRIP","适合人群")}</p><h2>{tr("Who it’s for","适合谁？")}</h2><p>{tr("A first visit to Yunnan for couples, families and friends who want both the classic sights and time in the old towns.","适合初次到云南、想兼顾经典景点和古镇生活的情侣、家庭与朋友。")}</p><p>{tr("You’ll visit the upper gorge viewpoint without committing to a multi-day hike.","虎跳峡安排上虎跳观景，不需要参加多日徒步。")}</p></article>
-      <article><p className="kicker">{L("SEASONAL ADVICE")}</p><h2>{L("When to go")}</h2><p>{L("March to May and September to November are generally the most comfortable periods for classic Dali, Lijiang and Shangri-La routes.")}</p><p>{L("Summer is greener but wetter. Winter is quieter, with colder conditions at higher elevations.")}</p></article>
+      <article><p className="kicker">{tr("BEFORE YOU BOOK","预订前")}</p><h2>{tr("Where should I fly home from?","返程机票订哪里？")}</h2><p>{tr("Day 10 ends at Shangri-La airport or railway station. If you fly out of Kunming, share your flight time before booking so we can check the connection and quote the extra journey.","第10天送至香格里拉机场或火车站。若要从昆明搭飞机，请在订票前发来航班时间，方便核对衔接并单独核算返昆交通。")}</p></article>
     </div></section>
     <section className="section preview-routes" id="routes"><span id="ideas" /><span id="places" /><div className="shell"><div className="preview-heading">
       <p className="kicker">{tr("KUNMING TO SHANGRI-LA","昆明至香格里拉")}</p>
@@ -137,7 +137,7 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
         {day.image && <Image src={day.image} width={880} height={520} unoptimized style={{width:"100%",height:"auto"}} alt={day.imageAlt || day.title}/>}
       </details>)}
     </div></section>
-    <RealJourneyEvidence locale={lang} />
+
     <section className="section preview-inclusions" id="included-excluded"><span id="quote" /><div className="shell">
     <div className="preview-heading"><p className="kicker">{f.duration}</p><h2>{tr("Your private tour quote","私人行程报价")}</h2><p>{tr("We confirm the total and included services in writing before booking.","预订前书面确认总价与包含项目。")}</p></div>
       <div className="preview-inclusion-grid">
@@ -151,19 +151,13 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       <article><h3>{tr("Nights 5–9","后5晚")}</h3><ul><li>{tr("Lijiang · 2 nights at a Naxi-style inn","丽江2晚 · 纳西风格客栈")}</li><li>{tr("Shangri-La · 3 nights near Dukezong","香格里拉3晚 · 独克宗附近")}</li></ul></article>
     </div></div></section>
     
-    <span id="local-team" /><JourneyFactCards id="why-travel" title={L("Local Planning. Licensed Delivery.")} cards={[
-      { icon:"person", title:L("Yunnan-rooted route planning"), lines:[L("Route advice informed by local knowledge of seasons, travel times and the real pace between stops")] },
-      { icon:"party", title:L("Planning backed by local operations"), lines:[L("Joy and our travel specialists plan your route together; our licensed Yunnan operator’s team coordinates booking and delivery")] },
-      { icon:"licence", title:L("Licensed tour operator"), lines:[L("Travel contract and payment with Kunming Dianguoguo International Travel Agency Co., Ltd."),L("Permit L-YN-101848")] },
-      { icon:"note", title:L("Confirmed before departure"), lines:[L("Named hotels, guide-language choice and vehicle class agreed in writing"),L("Local operations team coordinates pickups and logistics")] },
-    ]} action={{href:"/licensed-operator",label:L("Check our licensed operator")}} />
-    <section className="section preview-process journey-support-flow" id="process"><div className="shell journey-section-layout"><header className="preview-heading"><p className="kicker">{L("THREE SIMPLE STEPS")}</p><h2>{L("How planning works")}</h2></header><div className="journey-support-grid">
-      <article><span>01</span><h3>{L("Share the basics")}</h3><p>{L("Tell us your trip length, group size and places or experiences that interest you. Dates can follow later.")}</p></article>
-      <article><span>02</span><h3>{L("Receive a route and price")}</h3><p>{L("Our travel team suggests a realistic route and an initial price range based on your trip length, group size and interests.")}</p></article>
-      <article><span>03</span><h3>{L("Adjust before booking")}</h3><p>{L("Review changes to hotels, pace and experiences before booking; any change to included services or price is confirmed in writing.")}</p></article>
-    </div><p className="preview-centered">{L("There is no payment or booking commitment when requesting an initial proposal.")}</p></div></section>
+    <section className="section preview-process journey-support-flow" id="process"><div className="shell journey-section-layout"><header className="preview-heading"><p className="kicker">{tr("TRIP NOTES","行前提示")}</p><h2>{tr("Three choices to settle before departure","出发前确认这三件事")}</h2></header><div className="journey-support-grid">
+      <article><span>01</span><h3>{tr("Day 2 · Train to Dali","第2天 · 大理高铁")}</h3><p>{tr("We check the departure station and train time before setting your Stone Forest pickup. Keep the evening free in Dali.","按车站和车次倒推石林出发时间，抵达大理当晚不排景点。")}</p></article>
+      <article><span>02</span><h3>{tr("Day 6 · Cable car","第6天 · 雪山索道")}</h3><p>{tr("Tell us whether you prefer Glacier Park or a walk at Spruce Meadow. Weather and ticket availability affect the final plan.","冰川公园和云杉坪可按偏好选择，以天气和实际票务为准。")}</p></article>
+      <article><span>03</span><h3>{tr("Day 8 · Nixi pottery","第8天 · 尼西黑陶")}</h3><p>{tr("Let us know if you want to see a workshop or make pottery. We check with the host before confirming either visit.","参观和动手制陶需分别确认，请提前告知偏好。")}</p></article>
+    </div><p className="preview-centered"><Link href="/private-yunnan-tours">{tr("Design a different private route","定制其他云南路线")} →</Link></p></div></section>
     <Testimonials firstReview="melissa-planning" />
-    <RelatedTravelerStories locale={lang} context={{ services: ["trip-planning"] }} focus="planning" limit={1} />
+
     <section className="section preview-plan" id="plan"><span id="ask-joy" /><div className="shell preview-plan-grid">
       <div className="preview-plan-joy"><div className="preview-joy-photo"><Image src="/brand/founder/portrait.webp" alt={L("Joy, founder of Hidden China Travel")} fill sizes="(max-width:700px) 100vw, 42vw" /></div><p className="kicker">{L("LOCAL PLANNING, LICENSED DELIVERY")}</p><h2>{cta}</h2><p>{tr("Share your dates, group size and hotel preferences. Let us know if you need a connection back to Kunming.","请提供日期、人数、住宿偏好，以及是否需要返回昆明。")}</p><p className="preview-quiet">{L("Prefer WhatsApp?")} <Link href={whatsapp} data-cta-location="preview_form_whatsapp">{L("Chat with our travel team →")}</Link></p></div>
       <PreviewEnquiryForm locale={lang} journeyTitle={f.title}/>

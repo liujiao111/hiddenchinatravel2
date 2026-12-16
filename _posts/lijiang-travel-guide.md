@@ -106,6 +106,8 @@ The [8-day Essence of Yunnan](/journeys/kunming-dali-lijiang-shangri-la-private-
 
 If you are building your own dates, use the 6-day pattern unless you already know you want Shangri-La. Adding the highland loop to a six-day week usually creates more driving than experience.
 
+If you have time for both an overnight stop in Shaxi and the drive through Tiger Leaping Gorge, see the [10-day route from Kunming to Shangri-La via Lijiang](/journeys/10-day-classic-yunnan-tour).
+
 ## Altitude and weather
 
 Lijiang sits much higher than Kunming or Dali. Mornings can be cold even when the lake basin still feels mild. Pack a layer you would not need in Kunming.
