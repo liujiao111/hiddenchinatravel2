@@ -75,6 +75,8 @@ Most people are not actually choosing between five areas. They are choosing betw
 
 Nightly prices in Dali move a lot with season and holidays. As a rough starting point: budget guesthouses in the Ancient Town or Xiaguan often fall in the **$20–45** range, and boutique lakeside or design-forward stays can run **$40–90+**. Treat any number here as a planning range, not a quote — confirm the current rate for your dates before booking.
 
+If Dali is one stop on a longer trip, our [Yunnan tour budget guide](/yunnan-private-tour-cost) shows how choosing different hotel standards changes the overall cost of an eight-day journey.
+
 ![Modern apartment buildings on Erhai's urban south shore at Xiaguan, Dali](/assets/blog/where-to-stay-in-dali/xiaguan-erhai-lakeside.webp)
 
 ### Where I stayed in the Ancient Town
