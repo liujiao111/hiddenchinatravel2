@@ -89,6 +89,7 @@ export const zhLivePaths = new Set<string>([
   "/where-to-stay-in-dali",
   "/why-china-attractions-require-reservations",
   "/why-your-payment-fails-in-china",
+  "/yunnan-private-tour-cost",
   "/yunnan-travel-from-australia",
   "/yunnan-travel-from-malaysia",
   "/yunnan-travel-from-singapore",
