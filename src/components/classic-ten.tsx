@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { ContentFooter } from "@/components/content-footer";
-import { JourneyHero } from "@/components/journey-landing";
+import { JourneyHero, JourneyFactCards, JourneySectionNav } from "@/components/journey-landing";
 
 import { JourneyTrustSection } from "./journey-trust-section";
 import { licensedOperator } from "@/lib/journey-trust";
@@ -50,11 +50,23 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
     <div className="payment-trust-band"><div className={"shell "+s.assurance}>
       <Link href="/licensed-operator">{tr("Licensed operator","持牌旅行社")}</Link><span>{tr("Private group","独立成团")}</span><span>{tr("No shopping stops","无购物")}</span><Link href="/booking">{tr("20% deposit","20%定金")}</Link>
     </div></div>
-    <nav aria-label={tr("Tour sections","行程导航")} className={s.nav}>
-      {[["glance",tr("Overview","概览")],["itinerary",tr("Itinerary","行程")],["private-journey",tr("Hotels & transport","住宿与交通")],["included-excluded",tr("Pricing","价格")],["stories",tr("Reviews","评价")],["questions",tr("FAQ","问答")]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}
-    </nav>
-    <section id="glance" className="section preview-routes"><div className="shell">
-      <div className="preview-heading"><p className="kicker">{f.duration}</p><h2>{tr("Your journey at a glance","行程概览")}</h2><p>{f.route}</p><p>{f.heroNote}</p></div>
+    <JourneyFactCards id="glance" title={tr("At a glance","旅行亮点")} cards={[
+      { icon:"calendar", title:tr("10 days, 9 nights","10天9晚"), lines:[tr("Five overnight stops","五处住宿地"),f.route] },
+      { icon:"route", title:tr("Just your group","私人出行"), lines:[tr("Private car and high-speed rail","专车与高铁"),tr("No shopping stops or shared departures.","独立成团，全程无购物安排。")] },
+      { icon:"star", title:tr("One night in Shaxi","沙溪住一晚"), lines:[tr("Two full days in Shangri-La","香格里拉两个整天"),tr("Visit Songzanlin and Pudacuo on separate days.","松赞林寺和普达措各留一天。")] },
+      { icon:"note", title:tr("Tailored quote","单独报价"), lines:[tr("English guide on request","英文导游按需安排"),tr("Based on dates, rooms, party size and guiding days.","根据出行日期、房间数、人数和导游天数核价。")] },
+    ]} action={{href:"#plan-form",label:tr("Get My Route & Price","获取我的专属路线与报价")}} />
+    <JourneySectionNav links={[
+      {href:"#glance",label:tr("At a glance","旅行亮点")},
+      {href:"#route-map",label:tr("Route","路线")},
+      {href:"#itinerary",label:tr("Itinerary","行程")},
+      {href:"#private-journey",label:tr("Hotels & transport","住宿与交通")},
+      {href:"#included-excluded",label:tr("Pricing","价格")},
+      {href:"#stories",label:tr("Reviews","评价")},
+      {href:"#questions",label:tr("FAQ","问答")}
+    ]} action={{href:"#plan-form",label:tr("Get a quote","获取报价")}} />
+    <section id="route-map" className="section preview-routes"><div className="shell">
+      <div className="preview-heading"><p className="kicker">{f.duration}</p><h2>{tr("Route map and daily stops","路线图与每日停留")}</h2><p>{f.heroNote}</p></div>
       <div className={s.overview}>
         <figure className={s.map}>
         <svg viewBox="0 0 480 455" role="img" aria-label={f.route}>
