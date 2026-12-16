@@ -73,7 +73,18 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       <p>{f.heroNote}</p></div>
       <ol>{stays.map(([place,n])=><li key={place}><strong>{place}</strong><small>{n}{tr(n===1?" night":" nights","晚")}</small></li>)}</ol>
       <details><summary>{tr("View route map","查看路线图")}</summary>
-      <div className={s.split}>{map}<div><h3>{tr("Day 2 · Stone Forest to Dali","第2天 · 石林到大理")}</h3><p>{tr("Return to Kunming after the Stone Forest for the high-speed train to Dali. From Dali onwards, travel by private car.","游览石林后返回昆明，乘高铁到大理。大理之后全程专车北上。")}</p></div></div></details>
+      <div className={s.split}><figure className={s.map}>
+        <svg viewBox="0 0 480 455" role="img" aria-label={f.route}>
+          <path d="M340 352L423 408M119 302L119 222L191 154L124 96L88 37" fill="none" stroke="#286050" strokeWidth="4"/>
+          <path d="M340 352Q245 372 119 302" fill="none" stroke="#97552f" strokeWidth="4" strokeDasharray="9 6"/>
+          {stops.map(([x,y],i)=><g key={x+"-"+y}><circle cx={x} cy={y} r="16" fill="#164b41"/><text x={x} y={y+6} fill="white" textAnchor="middle">{i+1}</text><text x={x+23} y={y+6}>{stays[i][0]}</text></g>)}
+          <circle cx="124" cy="96" r="6"/><text x="142" y="100">{tr("Tiger Leaping Gorge","虎跳峡")}</text>
+          <circle cx="423" cy="408" r="6"/><text textAnchor="end" x="409" y="415">{tr("Stone Forest","石林")}</text>
+          <text x="145" y="390" fill="#87431d">{tr("Train to Dali","高铁至大理")}</text>
+          <text x="432" y="46">↑ N</text>
+        </svg>
+        <figcaption>{tr("Overnight stops in order · Dashed line indicates rail · Not to scale","数字为住宿顺序 · 虚线为高铁 · 路线示意图，非等比例")}</figcaption>
+      </figure><div><h3>{tr("Day 2 · Stone Forest to Dali","第2天 · 石林到大理")}</h3><p>{tr("Return to Kunming after the Stone Forest for the high-speed train to Dali. From Dali onwards, travel by private car.","游览石林后返回昆明，乘高铁到大理。大理之后全程专车北上。")}</p></div></div></details>
     </section>
     <section id="shaxi" className={s.shaxi}>
 
