@@ -121,6 +121,8 @@ faqs:
 
 我们的[初遇云南](/journeys/kunming-dali-shaxi-lijiang-6-days)私人行程沿这条路线，第一天从昆明到大理开始。起价**每人680美元**，两位成人精选酒店；航班和日期影响最终方案。使用[汇率换算器](/china-currency-converter)估算新加坡元或人民币金额。从新加坡到达需另留一天，并对照行程在丽江结束来检查返程航班。
 
+如果计划在云南玩8天，可以参考[两人及四人家庭的旅行费用明细](/yunnan-private-tour-cost)，其中列出了住宿、用车、导游、餐饮及门票预算，国际机票另计。
+
 [**在WhatsApp上询问6天云南行程 →**](/whatsapp?text=Hi%2C%20I%27m%20travelling%20from%20Singapore%20and%20interested%20in%20the%206-day%20Kunming-Dali-Shaxi-Lijiang%20private%20journey.%20My%20travel%20dates%20are%3A)
 
 还在决定在哪里多住几晚？请阅读[大理旅行指南](/dali-travel-guide)、[大理住宿指南](/where-to-stay-in-dali)和[沙溪与大理周边游指南](/dali-hidden-gems-off-the-beaten-path)。
