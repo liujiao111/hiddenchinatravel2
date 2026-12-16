@@ -36,11 +36,11 @@ travelStyles:
   - "当地文化"
 experiences:
   - {"title":"在沙溪留宿一晚","description":"傍晚走过玉津桥，回寺登街找家小馆吃晚饭。次日清晨再来，细看古戏台上的木雕。","image":"/assets/journeys/kunming-dali-shaxi-lijiang-6-days/shaxi-yujin-bridge.webp","imageAlt":"沙溪玉津桥"}
-  - {"title":"喜洲早市与周城扎染","description":"在喜洲早市尝一块热腾腾的粑粑。到了周城，可提前预约扎染，亲手扎布、染色，再拆开线看花纹。","image":"/assets/journeys/kunming-dali-shaxi-lijiang-6-days/zhoucheng-bai-tie-dye-courtyard.webp","imageAlt":"周城白族扎染庭院"}
+  - {"title":"跟尼西手艺人学做黑陶","description":"手艺人先示范，你再试着一手转动陶坯，一手用木板轻拍，慢慢把一团泥塑成器皿。工坊体验需提前预约。","image":"/assets/destinations/yunnan/shangri-la.webp","imageAlt":"云南香格里拉风光"}
   - {"title":"探访石宝山石窟","description":"从沙溪去丽江的路上，沿石阶走进石宝山，近看岩壁上佛教造像的神态和衣纹。","image":"/assets/blog/dali-hidden-gems-off-the-beaten-path/shibaoshan-grotto-temple.webp","imageAlt":"石宝山石窟寺"}
   - {"title":"玉龙雪山与蓝月谷","description":"乘索道上山，再沿着蓝月谷的碧色水潭漫步。索道路线以天气、运营和票务情况为准。","image":"/assets/destinations/yunnan/blue-moon.webp","imageAlt":"玉龙雪山脚下的蓝月谷"}
   - {"title":"听金沙江奔过虎跳峡","description":"在上虎跳峡停下脚步，看金沙江从两岸峭壁间奔涌而过。前往香格里拉途中就能观景，无需多日徒步。","image":"/assets/destinations/yunnan/tiger-leaping.webp","imageAlt":"虎跳峡中的金沙江"}
-  - {"title":"尼西黑陶与藏家下午茶","description":"在香格里拉连住三晚，留出一个下午跟尼西手艺人学做黑陶，再到藏族家庭做客、一起喝下午茶。两项体验均需提前预约确认。","image":"/assets/destinations/yunnan/shangri-la.webp","imageAlt":"云南香格里拉"}
+  - {"title":"去藏族家庭做客，喝下午茶","description":"在香格里拉，和主人围坐喝茶。聊聊家里平常做什么菜，也说说你家乡的味道。藏家拜访需提前确认接待时间。","image":"/assets/blog/yunnan-travel-from-uk/shangri-la-pudacuo.webp","imageAlt":"香格里拉普达措风光"}
 itineraryHeading: "从昆明到香格里拉的十天"
 itineraryIntro: "点击每天查看安排。第2天转场最紧凑。"
 itinerary:

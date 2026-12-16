@@ -70,7 +70,7 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
     <section className="section preview-routes" id="highlights" aria-labelledby="highlights-title">
       <div className="shell">
         <div className="preview-heading">
-          <p className="kicker">{tr("DALI · SHAXI · LIJIANG · SHANGRI-LA","大理 · 沙溪 · 丽江 · 香格里拉")}</p>
+          <p className="kicker">{tr("SHAXI · LIJIANG · SHANGRI-LA","沙溪 · 丽江 · 香格里拉")}</p>
           <h2 id="highlights-title">{tr("Journey Highlights","六大旅行体验")}</h2>
         </div>
         <div className={s.highlights}>
