@@ -58,6 +58,7 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
     ]} action={{href:"#plan-form",label:tr("Get My Route & Price","获取我的专属路线与报价")}} />
     <JourneySectionNav links={[
       {href:"#glance",label:tr("At a glance","旅行亮点")},
+      {href:"#highlights",label:tr("Highlights","体验")},
       {href:"#route-map",label:tr("Route","路线")},
       {href:"#itinerary",label:tr("Itinerary","行程")},
       {href:"#private-journey",label:tr("Hotels & transport","住宿与交通")},
@@ -65,6 +66,21 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       {href:"#stories",label:tr("Reviews","评价")},
       {href:"#questions",label:tr("FAQ","问答")}
     ]} action={{href:"#plan-form",label:tr("Get a quote","获取报价")}} />
+    <section className="section preview-routes" id="highlights" aria-labelledby="highlights-title">
+      <div className="shell">
+        <div className="preview-heading">
+          <p className="kicker">{tr("DALI · SHAXI · LIJIANG · SHANGRI-LA","大理 · 沙溪 · 丽江 · 香格里拉")}</p>
+          <h2 id="highlights-title">{tr("Journey Highlights","六大旅行体验")}</h2>
+        </div>
+        <div className={s.highlights}>
+          {f.experiences.map(item=><article key={item.title}>
+            <div className={s.scene}><Image src={item.image} alt={item.imageAlt || item.title} fill unoptimized sizes="(max-width:640px) 100vw, (max-width:960px) 48vw, 33vw"/></div>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </article>)}
+        </div>
+      </div>
+    </section>
     <section id="route-map" className="section preview-routes"><div className="shell">
       <div className="preview-heading"><p className="kicker">{f.duration}</p><h2>{tr("Route map and daily stops","路线图与每日停留")}</h2><p>{f.heroNote}</p></div>
       <div className={s.overview}>
@@ -87,26 +103,6 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       <p className="preview-centered">{tr("On day 2, return from the Stone Forest to Kunming for the train to Dali. Travel north by private car from there.","第2天从石林返回昆明乘高铁到大理，之后乘专车北上。")}</p>
 <p className="preview-centered"><Link href="/yunnan-tour-packages">{lang === "zh" ? "比较全部云南旅游套餐 →" : "Compare all Yunnan tour packages →"}</Link></p>
     </div></section>
-    <section className="section sample-itinerary-section" id="sample-itinerary" aria-labelledby="sample-itinerary-heading">
-      <div className="shell">
-        <div className="preview-heading">
-      <p className="kicker">{tr("DAY 4 · DAY 5","第4天至第5天")}</p><h2 id="sample-itinerary-heading">{tr("Why stay overnight in Shaxi?","为什么在沙溪住一晚？")}</h2>
-      <p>{f.overviewDescription}</p>
-        </div>
-        <div className="sample-itinerary-card">
-      <div className="sample-itinerary-photo"><Image src={f.coverImage} alt={f.coverAlt || f.title} fill sizes="(max-width:760px) 100vw,45vw"/></div>
-          <div className="sample-itinerary-content">
-      <span className="sample-itinerary-label">{tr("SHAXI · TEA HORSE ROAD","沙溪 · 茶马古道")}</span>
-      <h3>{tr("An evening and a morning in Shaxi","在沙溪，留一个傍晚和一个清晨")}</h3>
-      <p>{tr("Walk over Yujin Bridge, follow the river past the fields and find a small restaurant on the way back to Sideng Square.","走过玉津桥，沿河看看田野，回寺登街的路上找家小馆吃晚饭。")}</p>
-      <p className="sample-itinerary-note">{tr("The next morning, step back into Sideng Square before the shops get busy. There’s time to look closely at the old theatre and Xingjiao Temple before you leave for Shibaoshan and Lijiang.","清晨再去寺登街，趁店铺还没忙起来，仔细看看古戏台和兴教寺。之后再出发去石宝山和丽江。")}</p>
-            <div className="sample-itinerary-actions">
-      <a href="#itinerary" className="button button-primary">{tr("View all 10 days","查看完整10天行程")}</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
     <section className="section journey-faq" id="itinerary"><div className="narrow">
       <h2>{f.itineraryHeading}</h2><p>{f.itineraryIntro}</p>
       {days.map((day,i)=><details id={"day-"+(i+1)} key={day.days}><summary>{day.days} · {day.title}<span>+</span></summary>
