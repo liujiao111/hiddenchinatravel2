@@ -5,7 +5,7 @@ import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-sto
 import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { crmHtml } from "./ui";
-import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, type OverviewKey } from "../../../../lib/crm-permissions";
+import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -81,7 +81,7 @@ export async function POST(request:Request){
   try{user=await currentUser(token,secret());}catch{return json({error:"登录验证暂不可用"},503);}
   if(!user)return json({error:"请登录"},401);
   const ownKey=user.role==="admin"?"admin":String(user.id);
-  const scope=user.role==="admin"?undefined:user.own_records_only?ownedScope(user.menu_permissions,ownKey):user.menu_permissions;
+  const scope:Scope=user.role==="admin"?undefined:user.own_records_only?ownedScope(user.menu_permissions,ownKey):user.menu_permissions;
   const finance=user.role==="admin"||user.finance_access;
   const exportAccess=user.role==="admin"||user.export_access;
   const safeData=<T>(value:T)=>finance?value:redactFinance(value);
