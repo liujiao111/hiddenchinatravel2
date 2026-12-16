@@ -212,6 +212,8 @@ Weather matters most when a particular outdoor day is essential to the trip. Rai
 
 For costs, compare complete journeys rather than multiplying a headline daily price. Additional nights bring accommodation and meals, but private transport, guide arrangements, tickets and the final transfer also affect the total. The [6-day private journey](/journeys/kunming-dali-shaxi-lijiang-6-days) and [8-day private journey](/journeys/kunming-dali-lijiang-shangri-la-private-tour) show their current pricing and inclusions; because they follow different routes, the price difference is not simply the cost of two more days.
 
+For a more detailed comparison, our [eight-day Yunnan travel budget](/yunnan-private-tour-cost) shows how accommodation, transport and guiding costs change between two and four travellers.
+
 If your budget is fixed, fewer overnight bases may leave more room for the accommodation or experiences you care about. [Send Joy your dates, party size and approximate budget](/private-yunnan-tours#plan) so the proposal can account for the whole route, including arrival and departure.
 
 ## Plan Your Yunnan Journey With Joy

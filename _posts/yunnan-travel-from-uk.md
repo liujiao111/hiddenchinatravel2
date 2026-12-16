@@ -152,6 +152,8 @@ Also compare UK school holidays with China's major public holidays before fixing
 
 A UK-to-UK holiday and a land-only Yunnan journey are different purchases. Price your international flights separately from accommodation, trains, road transfers, guide or driver arrangements, meals, admission tickets, insurance and additional nights.
 
+For the land portion, our [eight-day Yunnan budget breakdown](/yunnan-private-tour-cost) compares hotel standards and guiding costs for two and four travellers.
+
 The [First Encounter Yunnan](/journeys/kunming-dali-shaxi-lijiang-6-days) page shows its current **USD guide price and stated inclusions**. It does not price the ten-night examples above or include flights from the UK. Compare the final partner proposal with your flight and independently booked items, checking group size, hotel level, guide coverage, transfer points and any holiday-date changes. I would not turn a land-only USD starting price into a fixed GBP cost for your whole holiday.
 
 ## Travel Independently or Arrange Local Support?

@@ -236,6 +236,8 @@ Keep these practical guides handy before you fly:
 - [Google Maps not working in China](/google-maps-china-not-working/)
 - [Booking China high-speed rail](/book-china-high-speed-rail-foreigners)
 
+Once you've priced the long-haul flights, our [Yunnan private tour cost guide](/yunnan-private-tour-cost) can help you estimate the separate local budget for hotels, transportation, guides and meals.
+
 ## Planning Yunnan from the USA?
 
 Have a passport, flights and a rough route in mind? Send Joy your dates, departure city, travel pace and any Asian stopovers. He can help shape a realistic Yunnan route and connect you with a licensed local partner to arrange it.
