@@ -5,7 +5,7 @@ import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
 import type { Journey } from "@/lib/journeys";
 import type { LocaleAlternate } from "@/lib/i18n-seo";
 import { SiteHeader } from "./site-header";
-import { JourneyHero } from "./journey-landing";
+import { ClassicGallery } from "./classic-ten-gallery";
 import { ContentFooter } from "./content-footer";
 import { MobileCtaBar } from "./mobile-cta-bar";
 import { QuickAsk } from "./quick-ask";
@@ -47,33 +47,51 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
   ]};
   return <main className={"journey-page "+s.root}>
     <SiteHeader alternate={alternate} cta={{href:"#ask-joy",mailHref:"#ask-joy",label:ask,location:"header_journey_price"}} />
-    <JourneyHero title={f.title} name={f.shortTitle} eyebrow={f.heroEyebrow || f.duration} image={f.coverImage} imageAlt={f.coverAlt || f.title}
-      description={f.heroDescription || f.excerpt} primary={{href:"#itinerary",label:tr("Explore the 10 days","查看每日行程")}} secondary={{href:"#ask-joy",label:ask}}
-      includes={f.heroIncludes} chat={{href:whatsapp,label:tr("Ask on WhatsApp","通过 WhatsApp 咨询")}} note={f.heroNote || ""}/>
-    <nav className={s.nav} aria-label={tr("On this page","本页导航")}>{[["route",tr("Route","路线")],["itinerary",tr("Itinerary","行程")],["shaxi",tr("Shaxi","沙溪")],["stays",tr("Stays","住宿")],["details",tr("Pricing","费用")],["faq",tr("FAQs","问答")],["compare",tr("Compare","对比")]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
-    <section id="route" className={s.split}>
-      <div><span className={s.label}>{f.duration}</span><h2>{f.overviewTitle}</h2><p>{f.overviewDescription}</p>
-      <p><strong>{tr("Start in Kunming. Finish in Shangri-La.","昆明出发，香格里拉结束。")}</strong> {tr("On day 2, drive out to the Stone Forest and back to Kunming for the train to Dali. From Dali, travel north by private car.","第2天专车往返昆明和石林，回昆明后乘高铁到大理，再从大理乘专车一路北上。")}</p>
-      <p>{tr("The main transfer day comes early. Two nights in Dali and two in Lijiang give you a full day in each. In Shangri-La, three nights leave separate days for Songzanlin and Pudacuo.","转场最紧凑的一天在行程前段。大理和丽江各住两晚，各有一个完整游览日。香格里拉连住三晚，松赞林寺和普达措分开两天游览。")}</p>
-      <a className={s.more} href="#details">{tr("How your quote is calculated","了解报价方式")} →</a></div>
-      <figure className={s.map}>
-        <svg viewBox="0 0 480 455" role="img" aria-label={f.route}>
-          <path d="M340 352L423 408M119 302L119 222L191 154L124 96L88 37" fill="none" stroke="#286050" strokeWidth="4"/>
-          <path d="M340 352Q245 372 119 302" fill="none" stroke="#97552f" strokeWidth="4" strokeDasharray="9 6"/>
-          {stops.map(([x,y],i)=><g key={x+"-"+y}><circle cx={x} cy={y} r="16" fill="#164b41"/><text x={x} y={y+6} fill="white" textAnchor="middle">{i+1}</text><text x={x+23} y={y+6}>{stays[i][0]}</text></g>)}
-          <circle cx="124" cy="96" r="6"/><text x="142" y="100">{tr("Tiger Leaping Gorge","虎跳峡")}</text>
-          <circle cx="423" cy="408" r="6"/><text textAnchor="end" x="409" y="415">{tr("Stone Forest","石林")}</text>
-          <text x="145" y="390" fill="#87431d">{tr("Train to Dali","高铁至大理")}</text>
-          <text x="432" y="46">↑ N</text>
-        </svg>
-        <figcaption>{tr("Overnight stops in order · Dashed line indicates rail · Not to scale","数字为住宿顺序 · 虚线为高铁 · 路线示意图，非等比例")}</figcaption>
-      </figure>
+    <header className={s.cover}>
+      <div className={s.intro}>
+        <Link href="/yunnan-tour-packages" className={s.eyebrow}>{tr("Classic private tours","经典私人游")}</Link>
+        <h1>{tr("10-Day Classic Yunnan Tour","10天经典云南私人游")}<em>{tr("Ancient Towns & Tibetan Highlands","古镇与藏地高原")}</em></h1>
+        <p>{tr("Stay the night in Shaxi, walk beneath Jade Dragon Snow Mountain and spend three nights in Shangri-La.","在沙溪住一晚，漫步玉龙雪山脚下，最后在香格里拉连住三晚。")}</p>
+        <div className={s.actions}><a href="#ask-joy">{ask} <span aria-hidden="true">↗</span></a><a href="#itinerary">{tr("Day by day","每日行程")} ↓</a></div>
+        <a className={s.chat} href={whatsapp}>{tr("Ask a question on WhatsApp","通过 WhatsApp 咨询")} ↗</a>
+      </div>
+      <ClassicGallery zh={zh} photos={[
+        {src:"/assets/destinations/yunnan/jade-dragon.webp",caption:tr("Jade Dragon Snow Mountain","玉龙雪山")},
+        {src:f.coverImage,caption:tr("Yujin Bridge, Shaxi","沙溪 · 玉津桥")},
+        {src:"/assets/blog/dali-travel-guide/erhai-lake-cangshan.webp",caption:tr("Erhai Lake, Dali","大理 · 洱海")},
+        {src:"/assets/destinations/yunnan/tiger-leaping.webp",caption:tr("Tiger Leaping Gorge","虎跳峡")},
+        {src:"/assets/blog/yunnan-travel-from-uk/shangri-la-pudacuo.webp",caption:tr("Pudacuo, Shangri-La","香格里拉 · 普达措")}
+      ]}/>
+    </header>
+    <dl className={s.facts}>{[
+      [tr("Duration","旅行时长"),f.duration],[tr("From","起点"),stays[0][0]],[tr("To","终点"),stays[4][0]],[tr("Travel style","出行方式"),tr("Private · No shopping","私人定制 · 无购物")]
+    ].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <nav className={s.nav} aria-label={tr("On this page","本页导航")}>{[["route",tr("Route","路线")],["shaxi",tr("Shaxi","沙溪")],["itinerary",tr("Itinerary","行程")],["stays",tr("Stays","住宿")],["details",tr("Pricing","费用")],["faq",tr("FAQs","问答")],["compare",tr("Compare","对比")]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
+    <section id="route" className={s.route}>
+      <div><span className={s.label}>{tr("The route","旅行路线")}</span><h2>{tr("From Erhai Lake to the Tibetan highlands","从洱海到藏地高原")}</h2></div>
+      <div><p>{tr("Begin in Kunming with a visit to the Stone Forest. Take the train to Dali, then follow the old trading route through Shaxi and Lijiang. Beyond Tiger Leaping Gorge, the landscape opens into the highlands of Shangri-La.","从昆明出发游石林，乘高铁到大理，再沿古老的商道走过沙溪和丽江。越过虎跳峡，眼前便是香格里拉的高原风光。")}</p>
+      <p>{f.heroNote}</p></div>
+      <ol>{stays.map(([place,n])=><li key={place}><strong>{place}</strong><small>{n}{tr(n===1?" night":" nights","晚")}</small></li>)}</ol>
+      <details><summary>{tr("View route map","查看路线图")}</summary>
+      <div className={s.split}>{map}<div><h3>{tr("Day 2 · Stone Forest to Dali","第2天 · 石林到大理")}</h3><p>{tr("Return to Kunming after the Stone Forest for the high-speed train to Dali. From Dali onwards, travel by private car.","游览石林后返回昆明，乘高铁到大理。大理之后全程专车北上。")}</p></div></div></details>
+    </section>
+    <section id="shaxi" className={s.shaxi}>
+
+      <div><span className={s.label}>{tr("DAYS 4–5 · SHAXI","第4至5天 · 沙溪")}</span><h2>{tr("An evening and a morning in Shaxi","在沙溪，留一个傍晚和一个清晨")}</h2>
+      <p>{tr("By late afternoon you could already be on the road to Lijiang. We stop for the night. Walk over Yujin Bridge, follow the river past the fields and find a small restaurant on your way back to the square.","下午本可以继续赶往丽江，我们把这一晚留在沙溪。走过玉津桥，沿河看看田野，回寺登街的路上找家小馆吃晚饭。")}</p>
+      <p>{tr("In the morning, take a second look at the carved theatre across from Xingjiao Temple. There’s time for breakfast and a walk before the drive to the grottoes at Shibaoshan.","清晨再去兴教寺对面，仔细看看古戏台的木雕。吃完早餐，在街巷里转一圈，再出发去看石宝山石窟。")}</p></div>
+      <div className={s.pair}>
+        <figure><Photo src="/assets/blog/dali-hidden-gems-off-the-beaten-path/cover-shaxi.webp" alt={tr("Historic Shaxi","沙溪古镇")}/><figcaption>{tr("Shaxi · Tea Horse Road","沙溪 · 茶马古道")}</figcaption></figure>
+        <figure><Photo src={f.experiences[0].image} alt={tr("A lane in Shaxi","沙溪街巷")}/><figcaption>{tr("A side street in the old town","古镇街角")}</figcaption></figure>
+      </div>
     </section>
     <section id="itinerary" className={s.block}>
-      <span className={s.label}>{tr("DAY BY DAY","每日行程")}</span><h2>{f.itineraryHeading}</h2><p>{tr("Select a row for photos and travel details. Day 2 has the tightest train connection.","展开各行可看照片和交通安排。第2天石林游览后需赶高铁，时间最紧凑。")}</p>
-      <div className={s.columns} aria-hidden="true"><span>{tr("Day","天数")}</span><span>{tr("Route and plan","路线与游览安排")}</span><span>{tr("Overnight","住宿")}</span></div>
+      <span className={s.label}>{tr("DAY BY DAY","每日行程")}</span><h2>{tr("Your ten days in Yunnan","云南十日行程")}</h2><p>{tr("Select a row for photos and travel details. Day 2 has the tightest train connection.","展开各行可看照片和交通安排。第2天石林游览后需赶高铁，时间最紧凑。")}</p>
       {f.itinerary.map((d,i)=><details className={s.day} key={d.days}>
-        <summary><strong>{d.days}</strong><span>{d.title}</span><span>{i===9 ? tr("Departure","离开") : d.meta.replace(/^(Overnight in |住宿 · )/,"")}</span></summary>
+        <summary>
+          <Image src={d.image || "/assets/destinations/yunnan/shangri-la.webp"} width={112} height={76} alt="" unoptimized/>
+          <span><strong>{d.days}</strong><span>{d.title}</span><small>{d.meta}</small></span>
+        </summary>
         <div className={s.body}><div><strong>{modes[i]}</strong>{d.description.split("\n\n").map(p=><p key={p}>{p}</p>)}
         {i===5 && <p>{tr("Cable cars depend on weather, operations and ticket availability. Let us know about any altitude or walking concerns when planning.","索道以天气、运营和票务情况为准。如有海拔或步行方面的顾虑，请提前告知。")}</p>}</div>
         {d.image && <Photo src={d.image} alt={d.imageAlt || d.title}/>}</div>
@@ -90,16 +108,6 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
             <Photo src={x.image} alt={x.imageAlt || x.title}/>
           </article>;
         })}
-      </div>
-    </section>
-    <section id="shaxi" className={s.shaxi}>
-
-      <div><span className={s.label}>{tr("DAYS 4–5 · SHAXI","第4至5天 · 沙溪")}</span><h2>{tr("An evening and a morning in Shaxi","在沙溪，留一个傍晚和一个清晨")}</h2>
-      <p>{tr("By late afternoon you could already be on the road to Lijiang. We stop for the night. Walk over Yujin Bridge, follow the river past the fields and find a small restaurant on your way back to the square.","下午本可以继续赶往丽江，我们把这一晚留在沙溪。走过玉津桥，沿河看看田野，回寺登街的路上找家小馆吃晚饭。")}</p>
-      <p>{tr("In the morning, take a second look at the carved theatre across from Xingjiao Temple. There’s time for breakfast and a walk before the drive to the grottoes at Shibaoshan.","清晨再去兴教寺对面，仔细看看古戏台的木雕。吃完早餐，在街巷里转一圈，再出发去看石宝山石窟。")}</p></div>
-      <div className={s.pair}>
-        <figure><Photo src="/assets/blog/dali-hidden-gems-off-the-beaten-path/cover-shaxi.webp" alt={tr("Historic Shaxi","沙溪古镇")}/><figcaption>{tr("Shaxi · Tea Horse Road","沙溪 · 茶马古道")}</figcaption></figure>
-        <figure><Photo src={f.experiences[0].image} alt={tr("A lane in Shaxi","沙溪街巷")}/><figcaption>{tr("A side street in the old town","古镇街角")}</figcaption></figure>
       </div>
     </section>
     <section className={s.block} id="stays"><h2>{tr("Nine nights, five places to stay","九晚住宿，五处落脚点")}</h2>
