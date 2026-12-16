@@ -50,7 +50,7 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
     <JourneyHero title={f.title} name={f.shortTitle} eyebrow={f.heroEyebrow || f.duration} image={f.coverImage} imageAlt={f.coverAlt || f.title}
       description={f.heroDescription || f.excerpt} primary={{href:"#itinerary",label:tr("Explore the 10 days","查看每日行程")}} secondary={{href:"#ask-joy",label:ask}}
       includes={f.heroIncludes} chat={{href:whatsapp,label:tr("Ask on WhatsApp","通过 WhatsApp 咨询")}} note={f.heroNote || ""}/>
-    <nav className={s.nav} aria-label={tr("On this page","本页导航")}>{[["route",tr("Route","路线")],["shaxi",tr("Shaxi","沙溪")],["itinerary",tr("Itinerary","行程")],["stays",tr("Stays","住宿")],["details",tr("Pricing","费用")],["faq",tr("FAQs","问答")],["compare",tr("Compare","对比")]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
+    <nav className={s.nav} aria-label={tr("On this page","本页导航")}>{[["route",tr("Route","路线")],["itinerary",tr("Itinerary","行程")],["shaxi",tr("Shaxi","沙溪")],["stays",tr("Stays","住宿")],["details",tr("Pricing","费用")],["faq",tr("FAQs","问答")],["compare",tr("Compare","对比")]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
     <section id="route" className={s.split}>
       <div><span className={s.label}>{f.duration}</span><h2>{f.overviewTitle}</h2><p>{f.overviewDescription}</p>
       <p><strong>{tr("Start in Kunming. Finish in Shangri-La.","昆明出发，香格里拉结束。")}</strong> {tr("On day 2, drive out to the Stone Forest and back to Kunming for the train to Dali. From Dali, travel north by private car.","第2天专车往返昆明和石林，回昆明后乘高铁到大理，再从大理乘专车一路北上。")}</p>
@@ -69,27 +69,44 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
         <figcaption>{tr("Overnight stops in order · Dashed line indicates rail · Not to scale","数字为住宿顺序 · 虚线为高铁 · 路线示意图，非等比例")}</figcaption>
       </figure>
     </section>
-    <section className={s.block}><h2>{tr("Five moments along the way","沿途的五段时光")}</h2>
-      <div className={s.five}>{f.experiences.map(x=><article key={x.title}><Photo src={x.image} alt={x.imageAlt || x.title}/><h3>{x.title}</h3><p>{x.description}</p></article>)}</div>
-    </section>
-    <section id="shaxi" className={s.shaxi}>
-      <Photo src="/assets/blog/dali-hidden-gems-off-the-beaten-path/cover-shaxi.webp" alt={tr("Shaxi on the Tea Horse Road","茶马古道上的沙溪")}/>
-      <div><span className={s.label}>{tr("DAYS 4–5 · SHAXI","第4至5天 · 沙溪")}</span><h2>{tr("An evening and a morning in Shaxi","在沙溪，留一个傍晚和一个清晨")}</h2>
-      <p>{tr("By late afternoon you could already be on the road to Lijiang. We stop for the night. Walk over Yujin Bridge, follow the river past the fields and find a small restaurant on your way back to the square.","下午本可以继续赶往丽江，我们把这一晚留在沙溪。走过玉津桥，沿河看看田野，回寺登街的路上找家小馆吃晚饭。")}</p>
-      <p>{tr("In the morning, take a second look at the carved theatre across from Xingjiao Temple. There’s time for breakfast and a walk before the drive to the grottoes at Shibaoshan.","清晨再去兴教寺对面，仔细看看古戏台的木雕。吃完早餐，在街巷里转一圈，再出发去看石宝山石窟。")}</p></div>
-    </section>
     <section id="itinerary" className={s.block}>
-      <span className={s.label}>{tr("DAY BY DAY","每日行程")}</span><h2>{f.itineraryHeading}</h2><p>{f.itineraryIntro}</p>
-      {f.itinerary.map((d,i)=><details className={s.day} key={d.days} open={i===0}>
-        <summary><strong>{d.days}</strong><div><h3>{d.title}</h3><small>{d.meta} · {modes[i]}</small></div></summary>
-        <div className={s.body}><div>{d.description.split("\n\n").map(p=><p key={p}>{p}</p>)}
+      <span className={s.label}>{tr("DAY BY DAY","每日行程")}</span><h2>{f.itineraryHeading}</h2><p>{tr("Select a row for photos and travel details. Day 2 has the tightest train connection.","展开各行可看照片和交通安排。第2天石林游览后需赶高铁，时间最紧凑。")}</p>
+      <div className={s.columns} aria-hidden="true"><span>{tr("Day","天数")}</span><span>{tr("Route and plan","路线与游览安排")}</span><span>{tr("Overnight","住宿")}</span></div>
+      {f.itinerary.map((d,i)=><details className={s.day} key={d.days}>
+        <summary><strong>{d.days}</strong><span>{d.title}</span><span>{i===9 ? tr("Departure","离开") : d.meta.replace(/^(Overnight in |住宿 · )/,"")}</span></summary>
+        <div className={s.body}><div><strong>{modes[i]}</strong>{d.description.split("\n\n").map(p=><p key={p}>{p}</p>)}
         {i===5 && <p>{tr("Cable cars depend on weather, operations and ticket availability. Let us know about any altitude or walking concerns when planning.","索道以天气、运营和票务情况为准。如有海拔或步行方面的顾虑，请提前告知。")}</p>}</div>
         {d.image && <Photo src={d.image} alt={d.imageAlt || d.title}/>}</div>
       </details>)}
     </section>
+    <section className={s.block}>
+      <span className={s.label}>{tr("DAYS 3–9","第3至9天")}</span>
+      <h2>{tr("Journey highlights","沿途亮点")}</h2>
+      <div className={s.spread}>
+        {[1,2,3,4].map(i=>{
+          const x=f.experiences[i];
+          return <article key={x.title}>
+            <h3>{x.title}</h3><p>{x.description}</p>
+            <Photo src={x.image} alt={x.imageAlt || x.title}/>
+          </article>;
+        })}
+      </div>
+    </section>
+    <section id="shaxi" className={s.shaxi}>
+
+      <div><span className={s.label}>{tr("DAYS 4–5 · SHAXI","第4至5天 · 沙溪")}</span><h2>{tr("An evening and a morning in Shaxi","在沙溪，留一个傍晚和一个清晨")}</h2>
+      <p>{tr("By late afternoon you could already be on the road to Lijiang. We stop for the night. Walk over Yujin Bridge, follow the river past the fields and find a small restaurant on your way back to the square.","下午本可以继续赶往丽江，我们把这一晚留在沙溪。走过玉津桥，沿河看看田野，回寺登街的路上找家小馆吃晚饭。")}</p>
+      <p>{tr("In the morning, take a second look at the carved theatre across from Xingjiao Temple. There’s time for breakfast and a walk before the drive to the grottoes at Shibaoshan.","清晨再去兴教寺对面，仔细看看古戏台的木雕。吃完早餐，在街巷里转一圈，再出发去看石宝山石窟。")}</p></div>
+      <div className={s.pair}>
+        <figure><Photo src="/assets/blog/dali-hidden-gems-off-the-beaten-path/cover-shaxi.webp" alt={tr("Historic Shaxi","沙溪古镇")}/><figcaption>{tr("Shaxi · Tea Horse Road","沙溪 · 茶马古道")}</figcaption></figure>
+        <figure><Photo src={f.experiences[0].image} alt={tr("A lane in Shaxi","沙溪街巷")}/><figcaption>{tr("A side street in the old town","古镇街角")}</figcaption></figure>
+      </div>
+    </section>
     <section className={s.block} id="stays"><h2>{tr("Nine nights, five places to stay","九晚住宿，五处落脚点")}</h2>
       <p>{tr("These are suggested locations. We’ll name the properties and room types in your proposal, or check pickup points for hotels you book yourself.","以下为选址建议。具体酒店与房型写入报价方案。自订酒店也可以，我们会核对接送地点。")}</p>
-      <div className={s.five}>{stays.map(([name,n,copy])=><article key={name}><span className={s.label}>{n}{tr(n===1?" NIGHT":" NIGHTS","晚")}</span><h3>{name}</h3><p>{copy}</p></article>)}</div>
+      <table className={s.stays}><thead><tr><th scope="col">{tr("Stay","住宿地")}</th><th scope="col">{tr("Nights","晚数")}</th><th scope="col">{tr("Where to stay","选址建议")}</th></tr></thead>
+        <tbody>{stays.map(([name,n,copy])=><tr key={name}><th scope="row">{name}</th><td>{n}</td><td>{copy}</td></tr>)}</tbody>
+      </table>
     </section>
     <section className={s.split}><Photo src="/assets/partners/vehicles/seven-seat-mpv-captain-seats.webp" alt={tr("Example seating in a seven-seat MPV","七座商务车座椅示例")}/>
       <div><h2>{tr("Your car, driver and guide","专车、司机与导游")}</h2><p>{tr("Tell us how many people and suitcases are travelling. We’ll suggest a vehicle that fits both and agree on meeting points where cars cannot enter the old towns.","请告诉我们人数和行李件数，我们据此推荐车型。古镇内车辆不能通行的路段会提前约好会合点。")}</p>
