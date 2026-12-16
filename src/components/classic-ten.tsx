@@ -1,3 +1,4 @@
+import { PlanJourneyClose } from "@/components/plan-journey-close";
 
 import { Testimonials } from "@/components/testimonials";
 import { JsonLd } from "@/components/json-ld";
@@ -140,6 +141,14 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       <div className="preview-plan-joy"><p className="kicker">{f.shortTitle} · {f.duration}</p><h2>{ask}</h2><p>{tr("Tell us your dates, group size and room preferences. If you fly home from Kunming, please include the departure time.","请告诉我们出行日期、人数和房间需求。如需从昆明返程，请附上航班时间。")}</p><p>{tr("Free consultation. No payment to enquire. We use your details to reply about this trip.","免费咨询，无需付款。联系信息仅用于回复本次行程咨询。")}</p><p><Link href={whatsapp}>{tr("Chat with us on WhatsApp","通过 WhatsApp 咨询")} →</Link></p></div>
       <PreviewEnquiryForm locale={lang} journeyTitle={f.title}/>
     </div></section>
+    <PlanJourneyClose
+      id="ask-joy-final"
+      source={`/journeys/${journey.slug}`}
+      sourceTitle={f.heroTitle || f.title}
+      whatsapp={whatsapp}
+      routeHref="/private-yunnan-tours"
+      showForm={false}
+    />
     <MobileCtaBar whatsappHref={whatsapp} formHref="#plan-form" whatsappLabel="" formLabel={ask} formOnly formCtaLocation="preview_mobile_route_price" />
     <JsonLd data={schema}/>
     <ContentFooter reviewsInPage journeyWhatsapp={whatsapp}/>
