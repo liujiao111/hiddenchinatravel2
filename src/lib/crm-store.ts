@@ -139,7 +139,7 @@ export async function dashboard(scope?:Scope) {
   const cumulative=await crmSql(scoped("SELECT row_to_json(t)::text AS data FROM (SELECT currency,count(*) AS enquiry_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS booked_count,count(*) FILTER(WHERE category='review' OR details->>'review' IS NOT NULL) AS review_count,round(100.0*count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed'))/NULLIF(count(*),0),2) AS conversion_rate,sum(quote_amount) FILTER(WHERE category='travel') AS quoted_amount,sum(quote_amount) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS booked_amount,sum(ground_cost) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS ground_cost,sum(extra_cost) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS extra_cost,sum(COALESCE(total_profit,legacy_reported_profit)) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS estimated_profit,sum(personal_profit) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed')) AS personal_profit,sum(actual_profit) FILTER(WHERE category='travel' AND settled_on IS NOT NULL AND settled_on<=(now() AT TIME ZONE 'Asia/Shanghai')::date) AS actual_profit,sum(actual_personal_profit) FILTER(WHERE category='travel' AND settled_on IS NOT NULL AND settled_on<=(now() AT TIME ZONE 'Asia/Shanghai')::date) AS actual_personal_profit,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND quote_amount IS NOT NULL) AS booked_amount_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND ground_cost IS NOT NULL) AS ground_cost_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND COALESCE(total_profit,legacy_reported_profit) IS NOT NULL) AS profit_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND personal_profit IS NOT NULL) AS personal_profit_count,count(*) FILTER(WHERE category='travel' AND status IN ('booked','in_progress','completed') AND total_profit IS NULL AND legacy_reported_profit IS NOT NULL) AS legacy_profit_count FROM leads WHERE category IN ('travel','review') GROUP BY currency ORDER BY currency) t"));
   return {...data,finance:finance.map(unpack),cumulative:cumulative.map(unpack)};
 }
-export async function updateLead(id:string, patch:Row, actor?:string, guard?:{scope:Scope;updatedAt:string}) {
+export async function updateLead(id:string, patch:Row, actor?:string, guard?:{scope:Scope;updatedAt:string}, assignment?:{target:string|null;label:string;previous:string;version:string|null}) {
   const sets:string[]=[], params:Params=[id];
   const allowed: Record<string,readonly string[]>={category:categories,status:statuses,payment_status:paymentStatuses,currency:currencies,personal_profit_mode:["fixed","ratio"],channel:channels,service:serviceTypes};
   const limits:Record<string,number>={name:120,email:254,whatsapp:40,travel_timing:180,party:100,requirements:12000,summary:4000,next_action:2000,country:100,source_override:200,internal_notes:4000};
@@ -187,13 +187,20 @@ export async function updateLead(id:string, patch:Row, actor?:string, guard?:{sc
     const trigger=explicitBooking?"TRUE": "(payment_status NOT IN ('deposit_confirmed','paid_confirmed') OR status IN "+active+")";
     sets.push("booked_at=CASE WHEN "+requestedCategory+"='travel' AND ("+effectiveStatus+") IN "+booked+" AND "+trigger+" THEN COALESCE(booked_at,now()) ELSE booked_at END");
   }
+  let assignmentGuard="";
+  if(assignment){
+    params.push(assignment.target);const targetParam="$"+params.length;
+    sets.push("assigned_to="+targetParam+"::text","assigned_at=CASE WHEN "+targetParam+"::text IS NULL THEN NULL ELSE now() END");
+    if(assignment.target===null)sets.push("owner=\x27\x27");
+    if(assignment.target&&assignment.target!=="admin"){params.push(assignment.version);assignmentGuard=" AND EXISTS (SELECT 1 FROM crm_users WHERE id::text="+targetParam+"::text AND is_active AND auth_version=$"+params.length+"::int FOR SHARE)";}
+  }
   if(!sets.length) return false;
   const changedKeys=sets.map(s=>s.split("=")[0]);
   const lockKeys=changedKeys.filter(k=>["country","party","travel_timing","service","trip_days","departure_date","return_date","summary","next_action","category"].includes(k));
   if(lockKeys.length){params.push(JSON.stringify(lockKeys));sets.push("details=jsonb_set(details,\x27{ai_locked_fields}\x27,COALESCE(details->\x27ai_locked_fields\x27,\x27[]\x27::jsonb)||$"+params.length+"::jsonb,true)");}
-  params.push("Updated: "+changedKeys.join(", "));
+  params.push("Updated: "+changedKeys.join(", ")+(assignment?" · 负责人分配："+assignment.previous+" → "+assignment.label:""));
   const bodyParam=params.length;if(actor)params.push(actor);const actorParam=params.length;
-  let where='';if(guard){params.push(guard.updatedAt);where=' AND '+scopeSql(guard.scope)+' AND l.updated_at=$'+params.length+'::timestamptz';}
+  let where=assignmentGuard;if(guard){params.push(guard.updatedAt);where+=' AND '+scopeSql(guard.scope)+' AND l.updated_at=$'+params.length+'::timestamptz';}
   const rows=await crmSql("WITH changed AS (UPDATE leads l SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid"+where+" RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'update',$"+bodyParam+(actor?",$"+actorParam:"")+" FROM changed) SELECT id FROM changed",params);
   return rows.length>0;
 }
