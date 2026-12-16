@@ -14,7 +14,7 @@ const partyOptions = [
   { label: "7–10", count: 7 }, { label: "More than 10", count: 11 },
 ];
 
-export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) {
+export function PreviewEnquiryForm({ locale = "en", journeyTitle }: { locale?: "en" | "zh"; journeyTitle?: string }) {
   const zh = locale === "zh";
   const today = new Date();
   const monthOptions = Array.from({ length: 36 }, (_, index) => {
@@ -76,7 +76,7 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       budget: "Please advise",
       comfort: "Please advise",
       interests: [] as string[],
-      notes: ("Travelers selected: " + partyLabel + "\n\n" + String(form.get("notes") || "") + "\n\nEnquiry page: " + window.location.href).slice(0, 3000),
+      notes: ((journeyTitle ? journeyTitle + "\n" : "") + "Travelers selected: " + partyLabel + "\n\n" + String(form.get("notes") || "") + "\n\nEnquiry page: " + window.location.href).slice(0, 3000),
       website: String(form.get("website") || ""),
       consent: form.get("consent") === "yes",
       requestId: idRef.current,
@@ -123,7 +123,7 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       <EnquirySelect name="partyRange" label={zh ? "出行人数 *" : "Number of travelers *"} placeholder={zh ? "请选择人数" : "Select travelers"} required options={partyOptions.map(p => ({ value: p.label, label: p.label === "More than 10" && zh ? "超过10人" : p.label }))} />
     </div>
     <EnquirySelect name="travelTiming" label={zh ? "大致出行月份（选填）" : "Approximate travel month (optional)"} placeholder={zh ? "请选择具体月份" : "Select a month"} options={[{ value: "", label: zh ? "尚未决定" : "Not decided yet" }, ...monthOptions]} />
-    <EnquirySelect name="tripLength" label={zh ? "预计出行天数 *" : "Approximate trip length *"} placeholder={zh ? "计划玩几天？" : "How many days?"} required options={["5–6 days", "7–8 days", "9–12 days", "More than 12 days", "Not decided yet"].map((value, i) => ({ value, label: zh ? ["5–6天", "7–8天", "9–12天", "超过12天", "还没决定"][i] : value }))} />
+    {journeyTitle ? <input type="hidden" name="tripLength" value="9–12 days"/> : (<EnquirySelect name="tripLength" label={zh ? "预计出行天数 *" : "Approximate trip length *"} placeholder={zh ? "计划玩几天？" : "How many days?"} required options={["5–6 days", "7–8 days", "9–12 days", "More than 12 days", "Not decided yet"].map((value, i) => ({ value, label: zh ? ["5–6天", "7–8天", "9–12天", "超过12天", "还没决定"][i] : value }))} />)}
     <label><span>{zh ? "目的地、兴趣或问题" : "Places, interests or questions"} <small>{zh ? "（选填）" : "(optional)"}</small></span><textarea name="notes" rows={4} maxLength={2500} placeholder={zh ? "告诉我们的旅行顾问 你想去哪里、喜欢什么体验，或者其他旅行需求……" : "Tell us anything you'd like Joy to consider…"} /></label>
     <label className="contact-honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
     {status === "error" ? <p className="contact-form-error site-notice site-notice-error" role="alert">{error}</p> : null}

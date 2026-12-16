@@ -13,7 +13,6 @@ type Intent = "trip" | "advice";
 type Props = {
   source: string;
   sourceTitle: string;
-  journeyWhatsapp?: string;
   intent: Intent;
   id?: string;
   emailConfirmation?: boolean;
@@ -42,7 +41,7 @@ function syncMobileAskBars() {
   });
 }
 
-export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "ask-joy", layout = "band", emailConfirmation = false }: Props) {
+export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout = "band", emailConfirmation = false }: Props) {
   const t = useTranslations("quickAsk");
   const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -87,7 +86,7 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
   }, [id]);
 
   const plain = layout === "plain";
-  const standbyWhatsapp = journeyWhatsapp || buildWhatsAppUrl();
+  const standbyWhatsapp = buildWhatsAppUrl();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,11 +94,10 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
     const data = Object.fromEntries(new FormData(form).entries());
     const wantsQuote = intent === "trip" || data.quote === "on";
     const note = String(data.plans ?? "").trim();
-    const plans = journeyWhatsapp ? [sourceTitle, note].filter(Boolean).join("\n") : note || (wantsQuote ? t("defaultPlans", { sourceTitle }) : "");
+    const plans = note || (wantsQuote ? t("defaultPlans", { sourceTitle }) : "");
     const parsed = parseEnquiry({
       ...data,
       plans,
-      ...(journeyWhatsapp ? { originPage: source } : {}),
       interest: wantsQuote ? "Yunnan Journey" : "China Travel Advice",
       source: window.location.href,
     });
@@ -110,7 +108,7 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
       return;
     }
 
-    const whatsappUrl = standbyWhatsapp;
+    const whatsappUrl = buildWhatsAppUrl();
     setStatus("sending");
     setError("");
     setWhatsappHref(whatsappUrl);
@@ -166,7 +164,7 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
         {isQuoteReady(sent) ? t("successQuoteText") : t("successNoteText")}{" "}
         {t("replyTime")}
       </p>
-      {!journeyWhatsapp && sent.interest === "Yunnan Journey" ? <p><a href={siteConfig.sampleItineraryPdf} download>{t("downloadSample")}</a></p> : null}
+      {sent.interest === "Yunnan Journey" ? <p><a href={siteConfig.sampleItineraryPdf} download>{t("downloadSample")}</a></p> : null}
       <a className="button button-outline" href={whatsappHref}>{t("continueWhatsapp")}</a>
     </div>
   ) : (
@@ -195,7 +193,7 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
               <span>{t("travelers")}</span>
               <select name="travelers" defaultValue="" aria-label={t("travelers")}>
                 <option value="">{t("selectTravelers")}</option>
-                {partySizes.filter(option => !journeyWhatsapp || option !== "Not decided yet").map((option) => <option key={option} value={option}>{partySizeLabels[option] ?? option}</option>)}
+                {partySizes.map((option) => <option key={option} value={option}>{partySizeLabels[option] ?? option}</option>)}
               </select>
             </label>
             <label className="contact-honeypot" aria-hidden="true">
@@ -232,14 +230,14 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
             <span>{t("when")}</span>
             <select name="travelWindow" defaultValue="">
               <option value="">{t("notSureYet")}</option>
-              {journeyWhatsapp ? travelMonthOptions(locale, t("notSureYet")).filter(option => option !== t("notSureYet")).map(option => <option key={option} value={option}>{option}</option>) : travelWindows.map((option) => <option key={option} value={option}>{travelWindowLabels[option] ?? option}</option>)}
+              {travelWindows.map((option) => <option key={option} value={option}>{travelWindowLabels[option] ?? option}</option>)}
             </select>
           </label>
           <label>
             <span>{t("travelers")}</span>
             <select name="travelers" defaultValue="">
               <option value="">{t("notSureYet")}</option>
-              {partySizes.filter(option => !journeyWhatsapp || option !== "Not decided yet").map((option) => <option key={option} value={option}>{partySizeLabels[option] ?? option}</option>)}
+              {partySizes.map((option) => <option key={option} value={option}>{partySizeLabels[option] ?? option}</option>)}
             </select>
           </label>
           <label>
@@ -253,7 +251,7 @@ export function QuickAsk({ journeyWhatsapp, source, sourceTitle, intent, id = "a
       ) : null}
       <label>
         <span>{intent === "trip" ? t("plansLabelTrip") : t("plansLabelAdvice")} <small>{intent === "trip" ? t("optional") : ""}</small></span>
-        <textarea maxLength={journeyWhatsapp ? 3999 - sourceTitle.length : undefined} name="plans" rows={intent === "trip" ? 3 : 4} required={intent === "advice" && !quoteRequested} placeholder={journeyWhatsapp ? (locale === "zh" ? "具体日期、房间数、英文导游需求、是否返回昆明…" : "Exact dates, rooms, English guiding days, return to Kunming…") : intent === "trip" || quoteRequested ? t("plansPlaceholderTrip") : t("plansPlaceholderAdvice")} />
+        <textarea name="plans" rows={intent === "trip" ? 3 : 4} required={intent === "advice" && !quoteRequested} placeholder={intent === "trip" || quoteRequested ? t("plansPlaceholderTrip") : t("plansPlaceholderAdvice")} />
       </label>
       <div className="quick-ask-actions">
         <button className="button button-primary" type="submit" disabled={status === "sending"}>{status === "sending" ? t("sending") : intent === "trip" || quoteRequested ? t("submitTrip") : t("submitAdvice")}</button>
