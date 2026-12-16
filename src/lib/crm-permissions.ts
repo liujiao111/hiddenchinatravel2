@@ -1,7 +1,7 @@
 import { normalizeService, serviceReadSql } from "./crm-service";
 export const menuKeys=["overview","tourOverview","driverOverview","tourCustomers","driverCustomers","unknown","tourOrders","driverOrders","business","ref"] as const;
 export type MenuKey=typeof menuKeys[number];
-export type Scope=readonly MenuKey[] | undefined; // undefined is reserved for Admin
+export type Scope=(readonly MenuKey[] & {ownerKey?:string}) | undefined; // undefined is reserved for Admin
 export function parseMenus(value:unknown):MenuKey[]|null{
   if(typeof value==="string"){try{value=JSON.parse(value);}catch{return null;}}
   if(!Array.isArray(value)||value.some(x=>typeof x!=="string"||!(menuKeys as readonly string[]).includes(x)))return null;
@@ -18,7 +18,7 @@ export function recordMenu(category:unknown,status:unknown,service:unknown):Menu
   return s==="private_tour"?(isOrder?"tourOrders":"tourCustomers"):(isOrder?"driverOrders":"driverCustomers");
 }
 export function mayRecord(scope:Scope,row:Record<string,unknown>){
-  return can(scope,recordMenu(row.category,row.status,row.service));
+  return can(scope,recordMenu(row.category,row.status,row.service)) && (!scope?.ownerKey || row.assigned_to===scope.ownerKey);
 }
 export function mayList(scope:Scope,view:string,service:string){
   if(scope===undefined)return true;
@@ -47,7 +47,8 @@ export function scopeSql(scope:Scope,view=""){
   }
   if(can(scope,"unknown"))terms.push("(l.category<>'business' AND "+serviceReadSql+"='')");
   if(can(scope,"business")&&view!=="customers"&&view!=="orders")terms.push("l.category='business'");
-  return terms.length?"("+terms.join(" OR ")+")":"FALSE";
+  const base=terms.length?"("+terms.join(" OR ")+")":"FALSE";
+  return base+(scope.ownerKey? " AND "+ownerSql(scope.ownerKey):"");
 }
 export const financialKey=(key:string)=>/(?:profit|cost|settled_on)/i.test(key);
 export function redactFinance<T>(value:T):T{
@@ -79,3 +80,7 @@ export function overviewRange(period:unknown,from:unknown,to:unknown,now=new Dat
   const start=period==="today"?today:period==="month"?today.slice(0,7)+"-01":period==="year"?today.slice(0,4)+"-01-01":new Date(Date.parse(today+"T00:00:00Z")-6*86400000).toISOString().slice(0,10);
   return {from:start,to:today};
 }
+
+// UUIDs are validated before interpolation; admin is a reserved synthetic identity.
+export function ownerSql(key:string){if(key==="admin")return "l.assigned_to='admin'";if(key==="unassigned")return "l.assigned_to IS NULL";if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(key))throw Error("Invalid owner");return "l.assigned_to='"+key+"'";}
+export function ownedScope(scope:Scope,key:string):Scope{return Object.assign([...(scope??menuKeys)],{ownerKey:key});}
