@@ -39,6 +39,7 @@ export function mayList(scope:Scope,view:string,service:string){
 }
 export function scopeSql(scope:Scope,view=""){
   if(scope===undefined)return "TRUE";
+  if(scope.ownerKey==="admin"&&scope.length===menuKeys.length&&menuKeys.every(k=>scope.includes(k)))return ownerSql("admin");
   const terms:string[]=[];
   const order="(l.category='travel' AND l.status IN ('booked','in_progress','completed'))";
   for(const [service,customer,orderMenu] of [["private_tour","tourCustomers","tourOrders"],["private_driver","driverCustomers","driverOrders"]] as const){
