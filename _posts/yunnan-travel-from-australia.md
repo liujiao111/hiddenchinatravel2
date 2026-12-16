@@ -287,6 +287,8 @@ Independent travel through Yunnan is entirely doable. A private journey tends to
 - people who prefer a flexible pace rather than a fixed group schedule
 - travellers who'd rather not navigate language, transfers and digital payment systems solo
 
+Before deciding how much local support you need, compare the [cost of a private Yunnan trip](/yunnan-private-tour-cost) for different group sizes and hotel standards. The guide separates local expenses from international flights.
+
 Hidden China Travel is a travel-planning brand founded by Joy Liu. Joy handles initial enquiries and route planning. For Yunnan private journeys, Kunming Dianguoguo International Travel Agency Co., Ltd. (昆明滇果果国际旅行社有限公司) handles subsequent quotations, contracting and on-the-ground arrangements. Confirmed services follow the written proposal and contract.
 
 ## Plan Your Yunnan Journey from Australia
