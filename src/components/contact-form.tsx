@@ -72,7 +72,7 @@ export function ContactForm() {
       }
 
       // Count a lead only after the enquiry API confirms successful submission.
-      trackEvent("generate_lead", analyticsParams);
+      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", analyticsParams);
       clearContactOrigin();
       setSent(parsed);
       setStatus("success");
