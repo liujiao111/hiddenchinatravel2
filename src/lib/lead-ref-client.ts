@@ -1,10 +1,42 @@
 import { analyticsDenied, getAttribution } from "./attribution";
+import { driverGaClientId } from "./analytics";
+import { parseGaSessionCookie, parseQualifiedTracking, type QualifiedTracking } from "./qualified-tracking";
+
+function qualificationContext():QualifiedTracking {
+  const raw:Record<string,unknown>={};
+  try {
+    const win=window as Window & {dataLayer?:ArrayLike<unknown>[];google_tag_data?:{ics?:{entries?:Record<string,{update?:boolean;default?:boolean}>}}};
+    for(const key of ["analytics_storage","ad_storage","ad_user_data","ad_personalization"]){
+      const entry=win.google_tag_data?.ics?.entries?.[key];
+      const current=entry?.update??entry?.default;
+      if(typeof current==="boolean")raw[key]=current?"granted":"denied";
+      for(const item of win.dataLayer||[]){
+        if(item?.[0]==="consent"&&(item[1]==="default"||item[1]==="update")){
+          const consent=item[2] as Record<string,unknown>|undefined;
+          if(consent?.[key]==="granted"||consent?.[key]==="denied")raw[key]=consent[key];
+        }
+      }
+    }
+    if(analyticsDenied())raw.analytics_storage="denied";
+    else {
+      raw.client_id=driverGaClientId();
+      const measurement=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+      if(measurement&&/^G-[A-Z0-9]+$/.test(measurement)){
+        const cookie=document.cookie.split("; ").find(x=>x.startsWith("_ga_"+measurement.slice(2)+"="));
+        if(cookie)raw.session_id=parseGaSessionCookie(decodeURIComponent(cookie.slice(cookie.indexOf("=")+1)));
+      }
+    }
+  }catch{/* optional analytics context must never delay or fail a form */}
+  return parseQualifiedTracking(raw);
+}
+
 
 // Browser helper: never send traveller details to the attribution store or GA.
 export function createFormTracking(ref: string, formName: string, productId = "") {
   const allowed = !analyticsDenied();
   return {
     ref, form_name: formName, product_id: productId,
+    conversion: qualificationContext(),
     conversion_url: allowed ? window.location.href : window.location.origin + window.location.pathname,
     ...(allowed ? { attribution: getAttribution() } : {}),
   };
