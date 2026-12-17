@@ -110,9 +110,9 @@ test("AI failure preserves intake and prevents side effects; delivery retries ke
  const key=notified[0].key;mailFailure=false;await s.processEnquiryIntake(id);
  assert.equal(state.status,"delivered");assert.equal(notified[1].key,key);
 });
-test("source routes stage before CRM and mail, payment checkout keeps its separate path, and pending receipt is not a conversion",()=>{
+test("source routes stage before CRM and mail, payment checkout keeps its separate path, and accepted pending receipt uses the legacy-compatible conversion dispatcher",()=>{
  const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
  const contact=read("src/app/api/enquiry/route.ts");assert.ok(contact.indexOf("await enqueueEnquiry")<contact.indexOf("await captureCrm(intake)"));assert.match(contact,/screeningPending:true/);
  const custom=read("src/app/api/custom-journey/route.ts");assert.ok(custom.indexOf("await createDirectDriverCheckout")<custom.indexOf("await enqueueEnquiry"));assert.match(custom,/screeningPending:true/);
- for(const p of ["contact-form","custom-journey-form","package-enquiry-form","preview-enquiry-form","quick-ask","yunnan-private-driver-booking"])assert.match(read("src/components/"+p+".tsx"),/screeningPending === true \? "form_submit_success" : "generate_lead"/);
+ for(const p of ["contact-form","custom-journey-form","package-enquiry-form","preview-enquiry-form","quick-ask","yunnan-private-driver-booking"])assert.match(read("src/components/"+p+".tsx"),/trackAcceptedEnquiry\((?:result|data),/);
 });
