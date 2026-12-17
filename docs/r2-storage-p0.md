@@ -102,7 +102,13 @@ Recommended CORS policy:
 ]
 ```
 
-The included script adds the production origins, the stable P0 Preview branch origin, and localhost. It merges its named HCT rule into the existing policy and preserves unrelated rules. It requires a Cloudflare API token with **Workers R2 Storage Write** permission scoped to these two buckets:
+The included script adds the production origins, the stable P0 Preview branch origin, and localhost. It merges its named HCT rule into the existing policy and preserves unrelated rules.
+
+**Credential distinction:** the R2 Account API token created under **R2 → Manage R2 API Tokens** returns an Access Key ID and Secret Access Key for the S3 API. Those are the credentials used by the application; they are not accepted by the Cloudflare REST API used by this CORS script.
+
+To run the script, create a separate Cloudflare API token under **My Profile → API Tokens** with **Workers R2 Storage Write** permission for the account. This is an account-level permission that can edit bucket configuration, so use it only temporarily and revoke it after setup. If you prefer not to create this additional token, use the dashboard JSON instructions above instead.
+
+The script requires that temporary Cloudflare API token in `CLOUDFLARE_API_TOKEN`:
 
 ```bash
 CLOUDFLARE_API_TOKEN=... node scripts/configure-r2-cors.mjs
