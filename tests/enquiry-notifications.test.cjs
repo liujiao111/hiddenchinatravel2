@@ -7,7 +7,7 @@ Module._load=function(request,parent,main){
   if(request==="./crm-store")return {crmSql:async(q,p=[])=>{
    calls.push({q,p});
    if(q.startsWith("INSERT INTO enquiry_rule_daily"))return [];
-   if(q.startsWith("SELECT id,reason"))return records.has("review:synthetic-id")?[]:[{id:"synthetic-id",reason:"AI 暂不可用 https://bad.test"}];
+   if(q.startsWith("SELECT id,reason")){assert.match(q,/notification_key=\x27review:\x27\|\|i\.id::text/);return records.has("review:synthetic-id")?[]:[{id:"synthetic-id",reason:"AI 暂不可用 https://bad.test"}];}
    if(q.startsWith("SELECT (("))return [{day:"2026-12-16"}];
    if(q.startsWith("SELECT 1 AS present"))return records.has(p[0])?[{present:1}]:[];
    if(q.startsWith("SELECT reason,sum"))return [{reason:"transfer_claim",count:3}];
