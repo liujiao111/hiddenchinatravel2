@@ -64,10 +64,11 @@ test.beforeEach(()=>{state=null;decision=null;aiFailure=false;mailFailure=false;
 };});
 test.after(()=>{global.fetch=oldFetch;if(oldKey===undefined)delete process.env.DEEPSEEK_API_KEY;else process.env.DEEPSEEK_API_KEY=oldKey;});
 test("high-confidence rules catch link lures in body/name without blanket language or URL blocking",()=>{
- assert.equal(spam.detectEnquirySpam(input("Photos for my escort application are uploaded. Preview: https://example.test/a")),"unrelated_application_lure");
- assert.equal(spam.detectEnquirySpam(input("x",{name:"Вам перевод 100 руб. получить тут https://example.test/a"})),"transfer_claim");
- assert.equal(spam.detectEnquirySpam(input("Please quote a private tour",{email:"person@blocked.example"}),"blocked.example"),"known_sender_domain");
- for(const msg of ["Здравствуйте! Мы хотим тур в Юньнань.","您好，想去云南旅游","Hi, can you help?","How much for 2 people?","Our itinerary: https://example.test/plan","We require an escort for our travel application and a guide; photos at https://example.test/plan","We are a DMC partner in Malaysia."])assert.equal(spam.detectEnquirySpam(input(msg),""),null,msg);
+ const check=(i,domains)=>spam.detectEnquirySpam({name:i.name,email:i.email,message:i.requirements},domains);
+ assert.equal(check(input("Photos for my escort application are uploaded. Preview: https://example.test/a")),"unrelated_application_lure");
+ assert.equal(check(input("x",{name:"Вам перевод 100 руб. получить тут https://example.test/a"})),"transfer_claim");
+ assert.equal(check(input("Please quote a private tour",{email:"person@blocked.example"}),"blocked.example"),"known_sender_domain");
+ for(const msg of ["Здравствуйте! Мы хотим тур в Юньнань.","您好，想去云南旅游","Hi, can you help?","How much for 2 people?","Our itinerary: https://example.test/plan","We require an escort for our travel application and a guide; photos at https://example.test/plan","We are a DMC partner in Malaysia."])assert.equal(check(input(msg),""),null,msg);
 });
 test("six intent decisions require evidence; weak and fabricated evidence stay in review",()=>{
  for(const [intent,msg] of [["travel_enquiry","Please arrange a private Yunnan tour"],["business_partnership","We seek a local DMC partner"],["customer_support","Please amend my existing booking"],["unsolicited_promotion","Buy 100 backlinks"],["malicious_spam","Claim your fake transfer"],["uncertain","Hello"]]){
