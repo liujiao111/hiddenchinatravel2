@@ -529,7 +529,7 @@ test('PC WhatsApp QR scan creates a separate phone Ref linked to its parent PC a
 });
 
 
-test('AI-screened accepted travel enquiry preserves legacy GA4, Google Ads and UET goals exactly once', () => {
+test('AI-screened accepted travel enquiry preserves legacy GA4 and UET goals exactly once', () => {
   const { events } = browser();
   const { trackAcceptedEnquiry } = require('../src/lib/analytics.ts');
   const ref = w.generateLeadId();
@@ -581,4 +581,39 @@ test('six travel form success paths use the accepted-enquiry dispatcher; busines
   const driver=fs.readFileSync(path.join(root,'src/components/yunnan-private-driver-booking.tsx'),'utf8');
   assert.match(driver,/trackEvent\("generate_lead",\s*\{\s*form_name:\s*formName,\s*lead_type:\s*"private_driver_checkout_started"/);
   assert.match(driver,/trackEcommerceEvent\("begin_checkout"/);
+});
+
+
+test('configured direct Google Ads conversion receives exactly one legacy send_to event, never the receipt metric', () => {
+  const {events}=browser();
+  const modulePath=require.resolve('../src/lib/analytics.ts');
+  const priorModule=require.cache[modulePath];
+  const keys=['NEXT_PUBLIC_GOOGLE_ADS_ID','NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL'];
+  const original=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  try{
+    process.env[keys[0]]='AW-123456789';
+    process.env[keys[1]]='Synthetic_Label';
+    delete require.cache[modulePath];
+    const {trackAcceptedEnquiry}=require(modulePath);
+    const ref=w.generateLeadId(),params={lead_id:ref,event_id:'synthetic-event'};
+    trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+    trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+    assert.deepEqual(events.filter(x=>x[1]==='conversion'),[['event','conversion',{send_to:'AW-123456789/Synthetic_Label',event_id:'synthetic-event'}]]);
+    assert.equal(events.filter(x=>x[1]==='generate_lead').length,1);
+    assert.equal(events.filter(x=>x[1]==='form_submit_success').length,1);
+  }finally{
+    for(const k of keys){if(original[k]===undefined)delete process.env[k];else process.env[k]=original[k];}
+    delete require.cache[modulePath];
+    if(priorModule)require.cache[modulePath]=priorModule;
+  }
+});
+
+test('contact and Quick Ask retain the same reference for unchanged retries and guard synchronous double submits',()=>{
+  for(const file of ['contact-form','quick-ask']){
+    const source=fs.readFileSync(path.join(root,'src/components',file+'.tsx'),'utf8');
+    assert.match(source,/if \(submitting\.current \|\| status === "success"\) return/);
+    assert.match(source,/submission\.current\?\.fingerprint !== fingerprint/);
+    assert.match(source,/const formRef = submission\.current\.ref/);
+    assert.match(source,/finally \{\s*submitting\.current = false/);
+  }
 });
