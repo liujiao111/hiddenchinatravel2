@@ -8,7 +8,7 @@ import { siteConfig } from "@/lib/site-config";
 import { generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
 import { JourneyPlaceSelection, useJourneyInspiration } from "@/components/journey-inspiration-context";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 
 export function CustomJourneyForm() {
   const t = useTranslations("customForm");
@@ -39,7 +39,7 @@ export function CustomJourneyForm() {
       const result = await response.json();
       if (!response.ok || result.success !== true) throw new Error(result.error || t("sendError"));
       setStatus("success");
-      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", { form_name: "custom_journey_enquiry", lead_id: refId.current || undefined, page_path: window.location.pathname, lead_type: "tailor_made_journey", event_id: requestId.current || undefined });
+      trackAcceptedEnquiry(result, { form_name: "custom_journey_enquiry", lead_id: refId.current || undefined, page_path: window.location.pathname, lead_type: "tailor_made_journey", event_id: requestId.current || undefined });
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : t("sendErrorAlt"));
