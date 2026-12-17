@@ -5,7 +5,7 @@ import { EnquirySelect } from "@/components/enquiry-select";
 import { getAttribution } from "@/lib/attribution";
 import { generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 
 const partyOptions = [
   { label: "1", count: 1 }, { label: "2", count: 2 },
@@ -99,7 +99,7 @@ export function PackageEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       if (!response.ok || result.success !== true) throw new Error(result.error || "We could not send your enquiry.");
       setReplyChannel(whatsapp ? "whatsapp" : "email");
       setStatus("success");
-      trackEvent("generate_lead", {
+      trackAcceptedEnquiry(result, {
         form_name: "yunnan_package_enquiry",
         lead_type: "yunnan_package",
         lead_id: leadRef.current || undefined,

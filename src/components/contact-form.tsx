@@ -2,14 +2,14 @@
 
 import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { scrollToConfirmation } from "@/components/hash-link";
 import { scheduleScrollToEnquire, scrollToEnquire } from "@/components/enquire-link";
 import { parseEnquiry, partySizes, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 import { clearContactOrigin, readContactOrigin } from "@/lib/contact-origin";
 
 export function ContactForm() {
@@ -17,6 +17,8 @@ export function ContactForm() {
   const tq = useTranslations("quickAsk");
   const privacy = useTranslations("customForm");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const submitting = useRef(false);
+  const submission = useRef<{ fingerprint: string; ref: string; eventId: string } | null>(null);
   const [error, setError] = useState("");
   const [whatsappHref, setWhatsappHref] = useState("");
   const [sent, setSent] = useState<Enquiry | null>(null);
@@ -31,6 +33,7 @@ export function ContactForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current || status === "success") return;
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     const origin = readContactOrigin();
     const parsed = parseEnquiry({ ...data, source: window.location.href, originPage: origin?.page || "", originCta: origin?.cta || "", allowEmptyPlans: true });
@@ -45,9 +48,17 @@ export function ContactForm() {
     setError("");
     setWhatsappHref(whatsappUrl);
 
-    const formRef = generateLeadId();
+    // Keep the same reference for a retry of the same enquiry. A changed
+    // enquiry is a new submission, and the synchronous guard prevents double clicks.
+    const fingerprint = JSON.stringify(parsed);
+    if (submission.current?.fingerprint !== fingerprint) {
+      submission.current = { fingerprint, ref: generateLeadId(), eventId: crypto.randomUUID() };
+    }
+    const formRef = submission.current.ref;
+    submitting.current = true;
     const analyticsParams = {
       lead_id: formRef,
+      event_id: submission.current.eventId,
       form_name: "trip_planning_contact",
       travel_window: parsed.travelWindow,
       interest: parsed.interest,
@@ -55,7 +66,7 @@ export function ContactForm() {
       enquiry_origin_page: parsed.originPage || "direct_or_unknown",
       enquiry_origin_cta: parsed.originCta || "unknown",
     };
-    trackEvent("form_submit_attempt", analyticsParams);
+    try { trackEvent("form_submit_attempt", analyticsParams); } catch { /* analytics cannot block a form */ }
 
     try {
       const response = await fetch("/api/enquiry", {
@@ -65,20 +76,22 @@ export function ContactForm() {
       });
       const result = await response.json().catch(() => ({ error: t("sendError") }));
 
-      if (!response.ok) {
+      if (!response.ok || result.ok !== true) {
         setStatus("error");
         setError(typeof result.error === "string" ? result.error : t("sendError"));
         return;
       }
 
       // Count a lead only after the enquiry API confirms successful submission.
-      trackEvent("generate_lead", analyticsParams);
+      trackAcceptedEnquiry(result, analyticsParams);
       clearContactOrigin();
       setSent(parsed);
       setStatus("success");
     } catch {
       setStatus("error");
       setError(t("sendError"));
+    } finally {
+      submitting.current = false;
     }
   }
 

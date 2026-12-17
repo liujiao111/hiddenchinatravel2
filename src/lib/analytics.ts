@@ -87,3 +87,29 @@ export function driverGaClientId() {
     return match ? match[1] + "." + match[2] : undefined;
   } catch { return undefined; }
 }
+
+// A durable enquiry receipt is the original lead goal. AI screening happens
+// later; the secondary receipt event must never replace or duplicate that goal.
+// This is browser-session deduplication, not an assertion of platform delivery.
+const acceptedEnquiryRefs = new Set<string>();
+export function trackAcceptedEnquiry(receipt: { ok?: unknown; success?: unknown; ref?: unknown; screeningPending?: unknown }, params: AnalyticsParams) {
+  if (typeof window === "undefined" || !receipt || (receipt.ok !== true && receipt.success !== true)) return;
+  // Only the travel enquiry endpoints issue this reference; the business
+  // enquiry endpoint intentionally omits it. Use the server-accepted identity.
+  const ref = typeof receipt.ref === "string" ? receipt.ref : "";
+  if (!/^HCT-\d{8}-[A-F0-9]{16}$/.test(ref)) return;
+  const key = "hct:accepted-enquiry:" + ref;
+  if (acceptedEnquiryRefs.has(key)) return;
+  const storageAllowed = !analyticsDenied();
+  try { if (storageAllowed && window.sessionStorage.getItem(key) === "1") return; } catch { /* storage can be disabled */ }
+  if (acceptedEnquiryRefs.size >= 1024) acceptedEnquiryRefs.clear();
+  acceptedEnquiryRefs.add(key);
+  try { if (storageAllowed) window.sessionStorage.setItem(key, "1"); } catch { /* keep in-memory guard */ }
+  const payload = { ...params, lead_id: ref };
+  // Keep the legacy GA4 / UET / optional Google Ads dispatch and its parameters.
+  // A third-party analytics error must not turn a successful form into a failure.
+  try { trackEvent("generate_lead", payload); } catch { /* analytics is best effort */ }
+  if (receipt.screeningPending === true) {
+    try { trackEvent("form_submit_success", payload); } catch { /* secondary metric only */ }
+  }
+}

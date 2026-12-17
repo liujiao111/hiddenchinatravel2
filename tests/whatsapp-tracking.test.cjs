@@ -438,7 +438,8 @@ test('Passive QR events are separated from confirmed form leads and obey the pub
 test('Contact form separates business email from travel attribution and stores only accepted travel enquiries', async () => {
   const route = require('../src/app/api/enquiry/route.ts');
   const oldToken=process.env.BLOB_READ_WRITE_TOKEN, oldKey=process.env.RESEND_API_KEY, oldFrom=process.env.ENQUIRY_FROM_EMAIL, oldFetch=global.fetch;
-  const oldEmailError=emailError;
+  const oldEmailError=emailError, oldScreening=process.env.ENQUIRY_SCREENING_ENABLED;
+  process.env.ENQUIRY_SCREENING_ENABLED='false';
   process.env.BLOB_READ_WRITE_TOKEN='vercel_blob_rw_testStore_foobar';
   process.env.RESEND_API_KEY='test-resend-key';
   process.env.ENQUIRY_FROM_EMAIL='Hidden China <test@example.com>';
@@ -489,6 +490,7 @@ test('Contact form separates business email from travel attribution and stores o
     assert.equal(bad.status,502);assert.equal(saved,undefined);
   } finally {
     global.fetch=oldFetch; emailError=oldEmailError;
+    if(oldScreening===undefined)delete process.env.ENQUIRY_SCREENING_ENABLED;else process.env.ENQUIRY_SCREENING_ENABLED=oldScreening;
     if(oldToken===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=oldToken;
     if(oldKey===undefined)delete process.env.RESEND_API_KEY;else process.env.RESEND_API_KEY=oldKey;
     if(oldFrom===undefined)delete process.env.ENQUIRY_FROM_EMAIL;else process.env.ENQUIRY_FROM_EMAIL=oldFrom;
@@ -524,4 +526,94 @@ test('PC WhatsApp QR scan creates a separate phone Ref linked to its parent PC a
     assert.equal(saved.ref,outboundRef);assert.equal(saved.parent_ref,parentRef);
     assert.equal(saved.status,'qr_link_open');assert.equal(saved.first.source,'google');
   }finally{global.fetch=oldFetch;if(oldToken===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=oldToken;}
+});
+
+
+test('AI-screened accepted travel enquiry preserves legacy GA4 and UET goals exactly once', () => {
+  const { events } = browser();
+  const { trackAcceptedEnquiry } = require('../src/lib/analytics.ts');
+  const ref = w.generateLeadId();
+  const params = {form_name:'custom_journey_enquiry',lead_id:ref,event_id:'synthetic-event',page_path:'/private-yunnan-tours',lead_type:'tailor_made_journey'};
+  trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+  trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+  const lead = events.filter(x=>x[1]==='generate_lead');
+  assert.equal(lead.length,1);
+  assert.deepEqual(lead[0],['event','generate_lead',{currency:'USD',value:1,...params}]);
+  assert.deepEqual(events.filter(x=>x[1]==='form_submit_success'),[['event','form_submit_success',params]]);
+  assert.deepEqual(window.uetq,['event','generate_lead',{}]);
+  assert.equal(window.sessionStorage.getItem('hct:accepted-enquiry:'+ref),'1');
+});
+
+test('legacy receipt keeps old event only; invalid, refused or explicit business receipt never counts', () => {
+  const {events}=browser();
+  const {trackAcceptedEnquiry}=require('../src/lib/analytics.ts');
+  const ref=w.generateLeadId();
+  for(const receipt of [{ok:true,screeningPending:true},{success:false,ref},{ok:false,ref},{success:true,ref:'invalid'},{ref,screeningPending:true}])trackAcceptedEnquiry(receipt,{form_name:'trip_planning_contact'});
+  assert.equal(events.length,0);
+  assert.equal(window.uetq,undefined);
+  trackAcceptedEnquiry({ok:true,ref},{form_name:'trip_planning_contact',lead_id:ref});
+  assert.equal(events.filter(x=>x[1]==='generate_lead').length,1);
+  assert.equal(events.filter(x=>x[1]==='form_submit_success').length,0);
+  assert.deepEqual(window.uetq,['event','generate_lead',{}]);
+});
+
+test('analytics storage denial and analytics script failure do not break accepted enquiry', () => {
+  browser();
+  const {trackAcceptedEnquiry}=require('../src/lib/analytics.ts');
+  window.dataLayer=[['consent','update',{analytics_storage:'denied'}]];
+  window.gtag=()=>{throw new Error('blocked analytics')};
+  const ref=w.generateLeadId();
+  assert.doesNotThrow(()=>trackAcceptedEnquiry({ok:true,ref,screeningPending:true},{form_name:'quick_ask'}));
+  assert.equal(window.uetq,undefined);
+  assert.equal(window.sessionStorage.getItem('hct:accepted-enquiry:'+ref),null);
+});
+
+test('six travel form success paths use the accepted-enquiry dispatcher; business, WhatsApp and checkout stay separate', () => {
+  const forms=['contact-form','custom-journey-form','package-enquiry-form','preview-enquiry-form','quick-ask','yunnan-private-driver-booking'];
+  for(const name of forms){
+    const source=fs.readFileSync(path.join(root,'src/components',name+'.tsx'),'utf8');
+    assert.match(source,/trackAcceptedEnquiry\((?:result|data),/);
+    assert.doesNotMatch(source,/screeningPending\s*===\s*true\s*\?\s*"form_submit_success"\s*:\s*"generate_lead"/);
+    assert.match(source,/!response\.ok/);
+  }
+  const business=fs.readFileSync(path.join(root,'src/components/business-enquiry-form.tsx'),'utf8');
+  assert.doesNotMatch(business,/trackAcceptedEnquiry|generate_lead/);
+  const driver=fs.readFileSync(path.join(root,'src/components/yunnan-private-driver-booking.tsx'),'utf8');
+  assert.match(driver,/trackEvent\("generate_lead",\s*\{\s*form_name:\s*formName,\s*lead_type:\s*"private_driver_checkout_started"/);
+  assert.match(driver,/trackEcommerceEvent\("begin_checkout"/);
+});
+
+
+test('configured direct Google Ads conversion receives exactly one legacy send_to event, never the receipt metric', () => {
+  const {events}=browser();
+  const modulePath=require.resolve('../src/lib/analytics.ts');
+  const priorModule=require.cache[modulePath];
+  const keys=['NEXT_PUBLIC_GOOGLE_ADS_ID','NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL'];
+  const original=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  try{
+    process.env[keys[0]]='AW-123456789';
+    process.env[keys[1]]='Synthetic_Label';
+    delete require.cache[modulePath];
+    const {trackAcceptedEnquiry}=require(modulePath);
+    const ref=w.generateLeadId(),params={lead_id:ref,event_id:'synthetic-event'};
+    trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+    trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+    assert.deepEqual(events.filter(x=>x[1]==='conversion'),[['event','conversion',{send_to:'AW-123456789/Synthetic_Label',event_id:'synthetic-event'}]]);
+    assert.equal(events.filter(x=>x[1]==='generate_lead').length,1);
+    assert.equal(events.filter(x=>x[1]==='form_submit_success').length,1);
+  }finally{
+    for(const k of keys){if(original[k]===undefined)delete process.env[k];else process.env[k]=original[k];}
+    delete require.cache[modulePath];
+    if(priorModule)require.cache[modulePath]=priorModule;
+  }
+});
+
+test('contact and Quick Ask retain the same reference for unchanged retries and guard synchronous double submits',()=>{
+  for(const file of ['contact-form','quick-ask']){
+    const source=fs.readFileSync(path.join(root,'src/components',file+'.tsx'),'utf8');
+    assert.match(source,/if \(submitting\.current \|\| status === "success"\) return/);
+    assert.match(source,/submission\.current\?\.fingerprint !== fingerprint/);
+    assert.match(source,/const formRef = submission\.current\.ref/);
+    assert.match(source,/finally \{\s*submitting\.current = false/);
+  }
 });

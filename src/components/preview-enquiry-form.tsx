@@ -6,7 +6,7 @@ import { EnquirySelect } from "@/components/enquiry-select";
 import { getAttribution } from "@/lib/attribution";
 import { generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 
 const partyOptions = [
   { label: "1", count: 1 }, { label: "2", count: 2 },
@@ -80,7 +80,7 @@ export function PreviewEnquiryForm({ locale = "en", journeyTitle }: { locale?: "
       website: String(form.get("website") || ""),
       consent: form.get("consent") === "yes",
       requestId: idRef.current,
-      tracking: createFormTracking(leadRef.current, "private_yunnan_enquiry"),
+      tracking: createFormTracking(leadRef.current, "private_yunnan_enquiry", journeyTitle ? "10-day-classic-yunnan-tour" : ""),
     };
     setStatus("sending");
     setError("");
@@ -92,11 +92,12 @@ export function PreviewEnquiryForm({ locale = "en", journeyTitle }: { locale?: "
       if (!response.ok || result.success !== true) throw new Error(result.error || "We could not send your enquiry.");
       setReplyChannel(whatsapp ? "whatsapp" : "email");
       setStatus("success");
-      trackEvent("generate_lead", {
+      trackAcceptedEnquiry(result, {
         form_name: "custom_journey_enquiry",
         lead_type: "tailor_made_journey",
         lead_id: leadRef.current || undefined,
         page_path: window.location.pathname,
+        ...(journeyTitle ? {product_id:"10-day-classic-yunnan-tour"} : {}),
         event_id: idRef.current || undefined,
       });
     } catch (caught) {

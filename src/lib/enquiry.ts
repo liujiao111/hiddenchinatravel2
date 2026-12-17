@@ -71,11 +71,11 @@ export function parseEnquiry(input: Record<string, unknown>): Enquiry | { error:
   const allowEmptyPlans = input.allowEmptyPlans === true;
   const travelers = optionalChoice(String(input.travelers ?? "").trim(), partySizes);
   const budget = optionalChoice(String(input.budget ?? "").trim(), budgetBands);
-  const honeypot = String(input.website ?? input.company ?? "").trim();
+  const honeypot = String(input.website ?? "").trim() || String(input.company ?? "").trim();
 
   if (honeypot) return { error: "Unable to send this enquiry." };
-  if (name.length < 2 || /[\r\n]/.test(name)) return { error: "Please add your name." };
-  if (!emailPattern.test(email) || /[\r\n]/.test(email)) return { error: "Please add a valid email address." };
+  if (name.length < 2 || name.length > 120 || /[\r\n]/.test(name)) return { error: "Please add your name." };
+  if (email.length > 254 || !emailPattern.test(email) || /[\r\n]/.test(email)) return { error: "Please add a valid email address." };
   if (travelWindow === null) return { error: "Please check your travel dates." };
   if (!interests.includes(interestValue as (typeof interests)[number])) return { error: "Please choose what you are hoping to plan." };
   if (travelers === null) return { error: "Please choose a group size." };

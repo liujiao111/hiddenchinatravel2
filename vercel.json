@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/enquiry-screening",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, cr
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
 import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
+import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
+import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
 import { crmHtml } from "./ui";
 import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
@@ -99,6 +101,26 @@ export async function POST(request:Request){
     }
     switch(data.action){
       case "identity":return json({user});
+      case "screening_list":{
+        if(user.role!=="admin")return forbidden();
+        const filter=data.filter??"",page=Number(data.page??0);
+        if(typeof filter!=="string"||!["","pending","review","rejected","ready","delivered"].includes(filter)||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选无效"},400);
+        return json(await listEnquiryScreening(filter,page));
+      }
+      case "screening_review":{
+        if(user.role!=="admin")return forbidden();
+        if(!isUuid(data.id)||typeof data.intent!=="string"||!enquiryIntents.includes(data.intent as EnquiryIntent)||data.intent==="uncertain")return json({error:"审核参数无效"},400);
+        return await reviewEnquiry(data.id,data.intent as EnquiryIntent,actorKey(user))?json({ok:true}):json({error:"记录正在处理或状态已改变，请刷新"},409);
+      }
+      case "screening_retry":{
+        if(user.role!=="admin")return forbidden();
+        if(!isUuid(data.id))return json({error:"记录无效"},400);
+        return await retryEnquiryDelivery(data.id,actorKey(user))?json({ok:true}):json({error:"任务正在处理或已超出邮件幂等窗口，请人工核实发送状态"},409);
+      }
+      case "screening_run":{
+        if(user.role!=="admin")return forbidden();
+        return json(await runDueEnquiryScreening());
+      }
       case "assignment_users":return json({items:await assignmentUsers()});
       case "assign": {
         if(user.role!=="admin")return forbidden();
@@ -137,7 +159,11 @@ export async function POST(request:Request){
       }
       case "detail": {
         if(!isUuid(data.id))return json({error:"Invalid ID"},400);
-        const lead=await allowedLead(data.id);return lead?json(safeData(lead)):json({error:"未找到客户"},404);
+        const lead=await allowedLead(data.id);if(!lead)return json({error:"未找到客户"},404);
+        // Derive editor capabilities from the authenticated session on every
+        // detail request, rather than relying on a cached browser identity.
+        const editor={can_assign:user.role==="admin",assignment_users:user.role==="admin"?await assignmentUsers():[]};
+        return json({...safeData(lead),editor});
       }
       case "create":{
         const channel=clean(data.channel,20),category=clean(data.category,20)||"review";
@@ -156,12 +182,32 @@ export async function POST(request:Request){
       }
       case "edit": {
         if(!isUuid(data.id)||!data.patch||typeof data.patch!=="object"||Array.isArray(data.patch))return json({error:"Invalid edit"},400);
-        const patch=data.patch as Record<string,unknown>;
-        if(["owner","assigned_at","assigned_name"].some(k=>Object.hasOwn(patch,k)))return forbidden();
-        if(Object.hasOwn(patch,"assigned_to")&&user.role!=="admin")return forbidden();
+        const patch={...data.patch as Record<string,unknown>};
+        if(["assigned_at","assigned_name"].some(k=>Object.hasOwn(patch,k)))return json({error:"负责人名称与分配时间由系统维护，请刷新后台后重试",code:"READ_ONLY_ASSIGNMENT_FIELD"},403);
+        if((Object.hasOwn(patch,"assigned_to")||Object.hasOwn(patch,"owner"))&&user.role!=="admin")return json({error:"仅管理员可以分配负责人",code:"ADMIN_REQUIRED"},403);
         if(!finance&&Object.keys(patch).some(financialKey))return forbidden();
         if(Object.hasOwn(patch,"internal_notes")&&(typeof patch.internal_notes!=="string"||patch.internal_notes.length>4000))return json({error:"备注最多4000字，请检查内容"},400);
         const old=await allowedLead(data.id);if(!old)return json({error:"未找到客户"},404);
+        // Cached legacy admin clients may submit the historical free-text
+        // owner field. Preserve an unchanged legacy value; otherwise resolve
+        // an exact active username or ID to the canonical assignment key.
+        // Staff may never use either field to assign records.
+        if(Object.hasOwn(patch,"owner")){
+          const legacy=patch.owner;
+          delete patch.owner;
+          if(typeof legacy!=="string")return json({error:"旧版负责人格式无效，请刷新后台",code:"STALE_OWNER_FIELD"},400);
+          const value=legacy.trim();
+          if(!Object.hasOwn(patch,"assigned_to")&&value!==String(old.owner??"").trim()&&value!==String(old.assigned_name??"").trim()){
+            if(value==="未分配"||value==="unassigned")patch.assigned_to=null;
+            else if(value==="admin")patch.assigned_to="admin";
+            else if(isUuid(value))patch.assigned_to=value;
+            else {
+              const matches=(await assignmentUsers()).filter(u=>String(u.username).toLowerCase()===String(value).toLowerCase()&&(u.is_active===true||u.is_active==="true"||u.is_active==="t"));
+              if(matches.length!==1)return json({error:"旧版负责人无法对应启用员工，请刷新后台并使用下拉选择",code:"STALE_OWNER_FIELD"},400);
+              patch.assigned_to=matches[0].id;
+            }
+          }
+        }
         if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
@@ -180,6 +226,7 @@ export async function POST(request:Request){
             assignment={target,label,version,previous:String(old.assigned_name||old.owner||"未分配")};
           }
         }
+        if(!assignment&&!Object.keys(patch).length)return json({ok:true});
         return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "note": {
