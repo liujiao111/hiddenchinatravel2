@@ -32,6 +32,7 @@ export function screeningContext(input:Intake) {
   const before=humanHeader.join("\n").trim();
   const message=redact([before,narrative].filter(Boolean).join("\n"),known)
     .replace(/https?:\/\/[^\s]+|\bwww\.[^\s]+/gi,"[link]")
+    .replace(/^\s*Travelers selected\s*:.*/gim,"")
     .replace(/\b(?:Source page|Enquiry page)\s*:.*/gi,"")
     .slice(0,6000);
   // These fields are user-provided hints, not proof of identity. Never send raw
