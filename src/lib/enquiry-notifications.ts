@@ -54,7 +54,7 @@ async function queue(key:string,mail:{subject:string;body:string}){
 async function prepareNotifications(){
  // Review notices are generated on the next scheduled pass, including
  // exhausted AI retries. Existing rows receive at most one alert.
- const reviews=await crmSql("SELECT id,reason FROM enquiry_intakes i WHERE status='review' AND NOT EXISTS(SELECT 1 FROM enquiry_internal_notifications n WHERE n.notification_key='review:'+i.id::text) ORDER BY updated_at,id LIMIT 12");
+ const reviews=await crmSql("SELECT id,reason FROM enquiry_intakes i WHERE status='review' AND NOT EXISTS(SELECT 1 FROM enquiry_internal_notifications n WHERE n.notification_key='review:'||i.id::text) ORDER BY updated_at,id LIMIT 12");
  for(const r of reviews){const id=String(r.id);await queue("review:"+id,buildReviewNotice(id,String(r.reason||"")));}
  // Reuse the five-minute cron. At/after 09:00 JST snapshot the prior day
  // once, and keep the exact body in the outbox for idempotent retries.
