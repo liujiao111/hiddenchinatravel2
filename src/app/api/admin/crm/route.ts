@@ -202,7 +202,7 @@ export async function POST(request:Request){
             else if(value==="admin")patch.assigned_to="admin";
             else if(isUuid(value))patch.assigned_to=value;
             else {
-              const matches=(await assignmentUsers()).filter(u=>String(u.username).toLowerCase()===value.toLowerCase()&&(u.is_active===true||u.is_active==="true"||u.is_active==="t"));
+              const matches=(await assignmentUsers()).filter(u=>String(u.username).toLowerCase()===String(value).toLowerCase()&&(u.is_active===true||u.is_active==="true"||u.is_active==="t"));
               if(matches.length!==1)return json({error:"旧版负责人无法对应启用员工，请刷新后台并使用下拉选择",code:"STALE_OWNER_FIELD"},400);
               patch.assigned_to=matches[0].id;
             }
