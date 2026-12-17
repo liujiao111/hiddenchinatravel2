@@ -31,7 +31,7 @@ Add these variables to the `hiddenchinatravel2` Vercel project for Preview and P
 | `R2_SECRET_ACCESS_KEY` | R2 Secret Access Key |
 | `R2_PUBLIC_BUCKET` | `hct-public-files` |
 | `R2_PRIVATE_BUCKET` | `hct-private-files` |
-| `R2_PUBLIC_BASE_URL` | `https://media.hiddenchinatravel.com` after the custom domain is connected |
+| `R2_PUBLIC_BASE_URL` | `https://img.hiddenchinatravel.com` after the custom domain is connected |
 
 Optional separate credentials:
 
@@ -51,7 +51,7 @@ The S3 region is `auto`.
 For `hct-public-files`:
 
 1. Keep public access enabled only for this bucket.
-2. Connect the custom domain `media.hiddenchinatravel.com` in the bucket's **Settings → Custom Domains** section.
+2. Connect the custom domain `img.hiddenchinatravel.com` in the bucket's **Settings → Custom Domains** section.
 3. Wait until Cloudflare reports the custom domain as active.
 4. Do not use the development `r2.dev` URL for production website assets.
 5. Keep private customer documents out of this bucket.
@@ -64,6 +64,7 @@ Recommended CORS policy:
     "AllowedOrigins": [
       "https://hiddenchinatravel.com",
       "https://www.hiddenchinatravel.com",
+      "https://hiddenchinatravel2-git-feat-r2-storage-p0-liujiao111s-projects.vercel.app",
       "http://localhost:3000"
     ],
     "AllowedMethods": ["GET", "HEAD", "PUT"],
@@ -93,7 +94,7 @@ Recommended CORS policy:
       "https://www.hiddenchinatravel.com",
       "http://localhost:3000"
     ],
-    "AllowedMethods": ["GET", "HEAD", "PUT", "DELETE"],
+    "AllowedMethods": ["GET", "HEAD", "PUT"],
     "AllowedHeaders": ["Content-Type", "Cache-Control"],
     "ExposeHeaders": ["ETag", "Content-Length"],
     "MaxAgeSeconds": 3600
