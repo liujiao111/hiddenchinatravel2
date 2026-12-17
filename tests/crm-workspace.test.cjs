@@ -42,20 +42,23 @@ test("Driver staff see only granted menus, fixed service filters and no financia
  }finally{f.dom.window.close();}
 });
 
-test("Sidebar groups collapse by default and expand selected authorized submenu",async()=>{
+test("Sidebar groups open by default and collapse independently across navigation",async()=>{
  const f=fixture();
  try{
   await until(()=>!f.$("overview").hidden&&f.$("workCards").children.length>0);
   const customers=f.$("customerNav"),orders=f.$("orderNav");
-  assert.equal(customers.open,false);assert.equal(orders.open,false);
-  customers.open=true;
+  assert.equal(f.$("overviewNav").open,true);assert.equal(customers.open,true);assert.equal(orders.open,true);
   f.d.querySelector('[data-tab="driverCustomers"]').click();
   await until(()=>f.$("listTitle").textContent==="私人包车客户");
   assert.equal(customers.open,true);assert.ok(customers.classList.contains("current"));
-  orders.open=true;
   f.d.querySelector('[data-tab="driverOrders"]').click();
   await until(()=>f.$("listTitle").textContent==="私人包车订单");
-  assert.equal(orders.open,true);assert.equal(customers.open,false);
+  assert.equal(orders.open,true);assert.equal(customers.open,true);assert.equal(f.$("overviewNav").open,true);
+  customers.open=false;
+  f.d.querySelector('[data-tab="overview"]').click();await until(()=>!f.$("overview").hidden&&f.$("workCards").children.length>0);
+  assert.equal(customers.open,false);assert.equal(orders.open,true);
+  f.d.querySelector('[data-tab="driverOrders"]').click();await until(()=>f.$("listTitle").textContent==="私人包车订单");
+  assert.equal(customers.open,false);assert.equal(orders.open,true);
   assert.equal(f.d.querySelector('[data-tab="driverOrders"]').getAttribute("aria-current"),"page");
  }finally{f.dom.window.close();}
 });
