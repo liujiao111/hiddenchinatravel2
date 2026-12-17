@@ -184,7 +184,7 @@ export async function POST(request: Request) {
         to:enquiry.email,subject:zh?"Hidden China Travel 已收到包车申请":"Hidden China Travel received your driver request",
         text:zh?`我们会核实车源并联系你。用此专属链接查看申请、报价及接送安排：\n${orderUrl}`:`We will check availability and contact you. Use your private link to view your request, quote and pickup details:\n${orderUrl}`
       }:undefined;
-      await enqueueEnquiry({intake,formRecord,mail:{subject:body.subject,text:body.text,replyTo:enquiry.email||undefined},acknowledgement});
+      await enqueueEnquiry({intake,formRecord,conversion:tracking.conversion,mail:{subject:body.subject,text:body.text,replyTo:enquiry.email||undefined},acknowledgement});
       return Response.json({success:true,ref:formRecord.ref,orderPath,screeningPending:true},{headers:{"Cache-Control":"no-store"}});
     }
     await captureCrm(intake);

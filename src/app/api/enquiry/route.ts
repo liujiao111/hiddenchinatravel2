@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   const success = { ok: true, ref: formRecord?.ref };
   if (screeningEnabled()) {
     try {
-      await enqueueEnquiry({intake,mail:{subject,text,replyTo},formRecord});
+      await enqueueEnquiry({intake,mail:{subject,text,replyTo},formRecord,conversion:(body.tracking as Record<string,unknown>|undefined)?.conversion});
       return Response.json({...success,screeningPending:true}, {headers:{"Cache-Control":"no-store"}});
     } catch {
       console.error("[enquiry-screening] durable intake unavailable");

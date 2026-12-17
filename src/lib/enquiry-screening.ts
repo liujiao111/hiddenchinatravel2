@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { parseQualifiedTracking } from "./qualified-tracking";
 import { crmSql, createLead, type Intake } from "./crm-store";
 import { redact, processLeadAI } from "./crm-ai";
 import { crmCategoryForIntent, enquiryIntents, type EnquiryIntent } from "./enquiry-spam";
@@ -6,7 +7,7 @@ import { getEnquiryMailConfig } from "./enquiry-mail";
 import { saveFormRecord, type prepareFormRecord } from "./lead-ref";
 
 type Mail = { subject:string; text:string; replyTo?:string };
-export type ScreeningPayload = { intake: Intake; mail: Mail; formRecord?:ReturnType<typeof prepareFormRecord>; acknowledgement?:{ to:string; subject:string; text:string } };
+export type ScreeningPayload = { conversion?:unknown; intake: Intake; mail: Mail; formRecord?:ReturnType<typeof prepareFormRecord>; acknowledgement?:{ to:string; subject:string; text:string } };
 type Decision = {intent:EnquiryIntent; reason:string; evidence:string};
 type Row = Record<string,unknown>;
 const approved = (intent:EnquiryIntent) => ["travel_enquiry","business_partnership","customer_support"].includes(intent);
@@ -54,6 +55,8 @@ export async function classifyEnquiry(input:Intake):Promise<Decision> {
 }
 export async function enqueueEnquiry(payload:ScreeningPayload):Promise<string> {
   const i=payload.intake;
+  // Store only validated tracking context, isolated from mail and CRM extraction.
+  payload={...payload,conversion:payload.formRecord?parseQualifiedTracking(payload.conversion):undefined};
   // Exclude volatile attribution timestamps and generated mail wording from
   // the idempotency digest; bind the same REF/request ID to the same content.
   const digest=createHash("sha256").update(JSON.stringify([i.channel,i.name,i.email,i.whatsapp,i.travelTiming,i.party,i.service,i.requirements,i.details])).digest("hex");
