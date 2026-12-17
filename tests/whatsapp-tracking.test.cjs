@@ -349,13 +349,14 @@ test('Operator lookup prioritizes Direct session and labels old ChatGPT UTM attr
   assert.equal(output.includes('ChatGPT · 浏览器引荐来源（Referrer）'),false);
   win.close();
 });
-test('Custom enquiry email preserves optional timing, reference and first/last attribution without breaking legacy clients', () => {
+test('Custom enquiry email omits empty display fields and compacts first/last attribution without losing parsed data', () => {
   const custom = require(path.join(root, 'src/lib/custom-journey-enquiry.ts'));
   const payload = {name:'Test Traveler',email:'traveler@example.test',whatsapp:'',travelTiming:'',tripLength:'7–8 days',adults:2,children:0,destinations:'',budget:'Please advise',comfort:'Please advise',interests:[],notes:'',website:'',consent:true,requestId:'12345678-1234-1234-1234-123456789abc'};
   const legacy = custom.parseCustomJourneyEnquiry(payload);
   assert.ok(legacy);
-  assert.match(custom.enquiryEmailText(legacy), /Travel dates: Not provided/);
-  assert.match(custom.enquiryEmailText(legacy), /Enquiry ID: 12345678-1234/);
+  assert.doesNotMatch(custom.enquiryEmailText(legacy), /Travel dates:|Not provided/);
+  assert.doesNotMatch(custom.enquiryEmailText(legacy), /Enquiry ID:/);
+  assert.equal(legacy.requestId,payload.requestId);
   const first = touch('https://hiddenchinatravel.com/shaxi-ancient-town-guide?utm_source=google&utm_medium=cpc&gclid=test-id');
   const last = touch('https://hiddenchinatravel.com/private-yunnan-tours?utm_source=newsletter&utm_medium=email');
   const attribution = {version:1,first,last,session:last,expires:Date.now()+1000};
@@ -363,9 +364,11 @@ test('Custom enquiry email preserves optional timing, reference and first/last a
   assert.ok(parsed);
   const email = custom.enquiryEmailText(parsed);
   assert.match(email,/Travel dates: 2027-01/);
-  assert.match(email,/First source: google/);
-  assert.match(email,/Last source: newsletter/);
-  assert.match(email,/gclid=test-id/);
+  assert.match(email,/Source \(browser-reported\): first google \/ cpc/);
+  assert.match(email,/last newsletter \/ email/);
+  assert.doesNotMatch(email,/gclid=test-id/);
+  assert.deepEqual(parsed.attribution,attribution);
+  assert.equal(parsed.attribution.first.params.gclid,'test-id');
   assert.match(email,/Submission page: \/private-yunnan-tours/);
   const invalid = custom.parseCustomJourneyEnquiry({...payload,conversionPage:'https://evil.test',attribution:{version:1}});
   assert.ok(invalid);
