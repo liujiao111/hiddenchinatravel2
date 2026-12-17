@@ -1,6 +1,7 @@
 import { captureCrm, type Intake } from "@/lib/crm-store";
 import { enqueueEnquiry, screeningEnabled } from "@/lib/enquiry-screening";
-import { isEnquirySpam } from "@/lib/enquiry-spam";
+import { recordRuleRejection, internalNotificationsEnabled } from "@/lib/enquiry-notifications";
+import { detectEnquirySpam, isEnquirySpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { Resend } from "resend";
 import { businessEnquiryEmailText, enquiryEmailText, enquirySubject, parseBusinessEnquiry, parseEnquiry } from "@/lib/enquiry";
@@ -37,6 +38,17 @@ export async function POST(request: Request) {
   }
 
   if ((travel && isEnquirySpam({name:travel.name,email:travel.email,message:travel.plans})) || (business && isEnquirySpam({name:business.name,email:business.email,message:business.message}))) {
+    if (internalNotificationsEnabled()) {
+      // Bound counter writes with the same shared rate limiter; a telemetry
+      // outage must never weaken the original rejection.
+      try {
+        const limit=await checkDriverRateLimit(request,"contact-enquiry");
+        if(limit.allowed){
+          const reason=travel?detectEnquirySpam({name:travel.name,email:travel.email,message:travel.plans}):business?detectEnquirySpam({name:business.name,email:business.email,message:business.message}):null;
+          if(reason)await recordRuleRejection(business?"business":"contact",reason);
+        }
+      } catch { console.error("[enquiry-internal] rule counter deferred"); }
+    }
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
 
