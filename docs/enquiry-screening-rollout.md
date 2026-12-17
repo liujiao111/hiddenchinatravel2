@@ -1,0 +1,25 @@
+# Enquiry intent screening — rollout and validation
+
+The screening inbox is separate from CRM leads. The existing Honeypot and distributed rate limiter remain active. High-confidence hard rules reject with HTTP 422 before mail or sales records. Unknown languages, normal URLs, missing dates and short questions are not grounds for rejection.
+
+## Screening (feature flag)
+
+- Set `ENQUIRY_SCREENING_ENABLED=true` only after applying `db/crm/020_enquiry_screening.sql` to the correct Neon database and validating it in an isolated Preview environment.
+- Uses the existing `CRM_DATABASE_URL`, `DEEPSEEK_API_KEY`, optional `CRM_AI_MODEL`, and enquiry mail configuration. Configure `ENQUIRY_SPAM_EMAIL_DOMAINS` as an exact comma-separated list of operator-confirmed abusive domains if desired; leave it empty otherwise.
+- The new `CRON_SECRET` must be configured as a strong secret in the deployment environment. Vercel Pro invokes the authenticated worker every five minutes in Production. Preview does not automatically run Vercel Cron; use the admin-only "执行待处理任务" button to exercise retries.
+- The response is successful only after a durable staging insert. An unavailable database returns a retryable error rather than silently dropping a consultation. The worker uses lease-guarded claims, retry limits and stable email idempotency keys.
+- Review and rejected records stay outside normal leads. The admin inbox supports manual approval, rejection, recovery of false positives, and retry of operator notification. Business and customer-support intent override the selected form. Support is stored as a CRM review record with an explicit screening intent, not automatically merged into an existing customer's record.
+- For non-payment driver requests, the existing unpaid guest request is created first to preserve the private request link; operator and guest emails and CRM promotion are gated. Direct Stripe checkout (including its existing payment events and operator checkout notifications) remains unchanged.
+- Approved CRM records retain attribution, original details and screening classification. Subsequent structured extraction cannot overwrite the qualified category. Existing CRM records and historical email/WhatsApp ingestion are unchanged.
+- New async receipts emit `form_submit_success` rather than `generate_lead`. Server-side qualified conversion delivery (including Google Ads/GA4 consent, click IDs and deduplication) is P1 and intentionally not sent yet. Do not enable the production flag until marketing measurement impact has been reviewed.
+
+## Required pre-release checks
+
+1. Confirm isolated Preview database and scoped credentials; apply the SQL migration only there first.
+2. Run the full build and `node --test tests/enquiry-screening.test.cjs`.
+3. Exercise the real DeepSeek service on de-identified examples in multiple languages, including short valid enquiries, DMC collaborations, changes to an existing booking, unrelated promotional messages and malicious lures. Review ambiguous cases. Never fetch submitted URLs.
+4. Submit synthetic contact, business, package and driver forms on Preview. Route test emails to an approved sink, not real customers or live operator automations. Verify database persistence, manual recovery, no CRM/email/conversion effects before approval and no duplicate notifications after simulated failure.
+5. Validate admin permissions, Stripe checkout regression, attribution REF/UTM persistence, and retry recovery. Confirm Cron secret and schedule before enabling the feature in Production.
+6. Production rollout requires applying the migration to the confirmed production DB, scoped environment configuration, and a reviewed deployment. Rollback: disable new intake via the feature flag, retain pending data, and optionally set `ENQUIRY_SCREENING_DRAIN=true` to continue the existing queue. Do not drop the staging table or auto-delete unreviewed submissions.
+
+Quarantine retention and automated conversion feedback are separate follow-ups. The queue stores original submitted contact information for manual review; restrict access to administrators and establish a retention policy before prolonged production use. No live customer examples or secrets belong in this public repository.

@@ -153,7 +153,7 @@ export function buildExtractionPatch(row:Row,parsed:Row,source:string){
   if(n!==null&&(n<1||n>366))for(const k of dateGroup)delete patch[k];
   // Existing booked/settled records and operator-assigned categories must not be reclassified.
   const operatorCreated=details.operator_created===true;
-  const categorySafe=!legacy&&!locks.has("category")&&!operatorCreated&&!["booked","in_progress","completed"].includes(String(row.status||""))&&!["deposit_confirmed","paid_confirmed"].includes(String(row.payment_status||""));
+  const categorySafe=!details.screening_intent&&!legacy&&!locks.has("category")&&!operatorCreated&&!["booked","in_progress","completed"].includes(String(row.status||""))&&!["deposit_confirmed","paid_confirmed"].includes(String(row.payment_status||""));
   if(categorySafe&&(row.category==="review"||row.channel==="form"||row.category===prev.category)&&["travel","business","spam","review"].includes(String(parsed.category)))patch.category=str(parsed.category,20);
   for(const k of ["summary","next_action"]){
     const value=str(parsed[k],k==="summary"?4000:2000);

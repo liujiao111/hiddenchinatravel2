@@ -4,6 +4,8 @@ import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, cr
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
 import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
+import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
+import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
 import { crmHtml } from "./ui";
 import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
@@ -99,6 +101,26 @@ export async function POST(request:Request){
     }
     switch(data.action){
       case "identity":return json({user});
+      case "screening_list":{
+        if(user.role!=="admin")return forbidden();
+        const filter=data.filter??"",page=Number(data.page??0);
+        if(typeof filter!=="string"||!["","pending","review","rejected","ready","delivered"].includes(filter)||!Number.isInteger(page)||page<0||page>2000)return json({error:"筛选无效"},400);
+        return json(await listEnquiryScreening(filter,page));
+      }
+      case "screening_review":{
+        if(user.role!=="admin")return forbidden();
+        if(!isUuid(data.id)||typeof data.intent!=="string"||!enquiryIntents.includes(data.intent as EnquiryIntent)||data.intent==="uncertain")return json({error:"审核参数无效"},400);
+        return await reviewEnquiry(data.id,data.intent as EnquiryIntent,actorKey(user))?json({ok:true}):json({error:"记录正在处理或状态已改变，请刷新"},409);
+      }
+      case "screening_retry":{
+        if(user.role!=="admin")return forbidden();
+        if(!isUuid(data.id))return json({error:"记录无效"},400);
+        return await retryEnquiryDelivery(data.id,actorKey(user))?json({ok:true}):json({error:"任务正在处理或已超出邮件幂等窗口，请人工核实发送状态"},409);
+      }
+      case "screening_run":{
+        if(user.role!=="admin")return forbidden();
+        return json(await runDueEnquiryScreening());
+      }
       case "assignment_users":return json({items:await assignmentUsers()});
       case "assign": {
         if(user.role!=="admin")return forbidden();

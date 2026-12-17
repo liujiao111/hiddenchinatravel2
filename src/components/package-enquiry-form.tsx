@@ -99,7 +99,7 @@ export function PackageEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       if (!response.ok || result.success !== true) throw new Error(result.error || "We could not send your enquiry.");
       setReplyChannel(whatsapp ? "whatsapp" : "email");
       setStatus("success");
-      trackEvent("generate_lead", {
+      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", {
         form_name: "yunnan_package_enquiry",
         lead_type: "yunnan_package",
         lead_id: leadRef.current || undefined,

@@ -1,0 +1,14 @@
+import { timingSafeEqual } from "node:crypto";
+import { runDueEnquiryScreening, screeningEnabled } from "@/lib/enquiry-screening";
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+export const maxDuration=120;
+export async function GET(request:Request) {
+  const secret=process.env.CRON_SECRET;
+  const received=request.headers.get("authorization")||"";
+  const expected=secret?"Bearer "+secret:"";
+  if(!secret||Buffer.byteLength(received)!==Buffer.byteLength(expected)||!timingSafeEqual(Buffer.from(received),Buffer.from(expected)))return Response.json({error:"Unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  if(!screeningEnabled()&&process.env.ENQUIRY_SCREENING_DRAIN!=="true")return Response.json({disabled:true},{headers:{"Cache-Control":"no-store"}});
+  try{return Response.json(await runDueEnquiryScreening(),{headers:{"Cache-Control":"no-store"}});}
+  catch{console.error("[enquiry-screening] scheduled worker unavailable");return Response.json({error:"Worker unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});}
+}

@@ -1,5 +1,6 @@
-import { captureCrm } from "@/lib/crm-store";
-import { isTransferClaimSpam } from "@/lib/enquiry-spam";
+import { captureCrm, type Intake } from "@/lib/crm-store";
+import { enqueueEnquiry, screeningEnabled } from "@/lib/enquiry-screening";
+import { isEnquirySpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { Resend } from "resend";
 import { businessEnquiryEmailText, enquiryEmailText, enquirySubject, parseBusinessEnquiry, parseEnquiry } from "@/lib/enquiry";
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     return Response.json({ error: travel.error }, { status: 400 });
   }
 
-  if (travel && isTransferClaimSpam(travel.plans)) {
+  if ((travel && isEnquirySpam({name:travel.name,email:travel.email,message:travel.plans})) || (business && isEnquirySpam({name:business.name,email:business.email,message:business.message}))) {
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
 
@@ -66,19 +67,25 @@ export async function POST(request: Request) {
   } else {
     return Response.json({ error: "Unable to read this enquiry." }, { status: 400 });
   }
-  // CRM capture is independent of email delivery. Keep legacy notification and
-  // response behavior when CRM is unavailable; exact retries dedupe by content.
-  if (business) {
-    await captureCrm({ channel:"form", category:"business", name:business.name, email:business.email,
-      service:"B2B / "+business.organization, requirements:business.message,
-      details:{organization:business.organization,website:business.website} });
-  } else if (travel && formRecord) {
-    await captureCrm({channel:"form",name:travel.name,email:travel.email,whatsapp:travel.whatsapp,
-      travelTiming:travel.travelWindow,party:travel.travelers,service:travel.interest,requirements:travel.plans,
-      ref:formRecord.ref,attribution:formRecord,details:{budget:travel.budget,originPage:travel.originPage,originCta:travel.originCta}});
-  }
+  const intake: Intake = business ? { channel:"form", category:"business", name:business.name, email:business.email,
+    service:"B2B / "+business.organization, requirements:business.message,
+    details:{organization:business.organization,website:business.website} }
+    : {channel:"form",name:travel!.name,email:travel!.email,whatsapp:travel!.whatsapp,
+      travelTiming:travel!.travelWindow,party:travel!.travelers,service:travel!.interest,requirements:travel!.plans,
+      ref:formRecord!.ref,attribution:formRecord,details:{budget:travel!.budget,originPage:travel!.originPage,originCta:travel!.originCta}};
   const replyTo = business?.email ?? travel?.email;
   const success = { ok: true, ref: formRecord?.ref };
+  if (screeningEnabled()) {
+    try {
+      await enqueueEnquiry({intake,mail:{subject,text,replyTo},formRecord});
+      return Response.json({...success,screeningPending:true}, {headers:{"Cache-Control":"no-store"}});
+    } catch {
+      console.error("[enquiry-screening] durable intake unavailable");
+      return Response.json({error:"We could not save your enquiry. Please try again or contact us on WhatsApp."},{status:503});
+    }
+  }
+  // Existing path is retained behind the rollout flag until Preview validation.
+  await captureCrm(intake);
   const { apiKey: key, from, to } = getEnquiryMailConfig();
 
   if (!key) {
