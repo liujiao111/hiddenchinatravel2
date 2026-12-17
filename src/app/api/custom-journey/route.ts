@@ -1,6 +1,7 @@
 import { captureCrm, type Intake } from "@/lib/crm-store";
 import { enqueueEnquiry, screeningEnabled } from "@/lib/enquiry-screening";
-import { isEnquirySpam, isTransferClaimSpam } from "@/lib/enquiry-spam";
+import { recordRuleRejection, internalNotificationsEnabled } from "@/lib/enquiry-notifications";
+import { detectEnquirySpam, isEnquirySpam, isTransferClaimSpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { createHash } from "node:crypto";
 import { driverDirectPrices, DRIVER_FULL_ORDER_TEST_ID, DRIVER_FULL_ORDER_TEST_ROUTE, DRIVER_FULL_ORDER_TEST_USD_CENTS } from "@/lib/driver-direct-prices";
@@ -45,6 +46,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "Booking is temporarily busy. Please retry shortly." }, { status: 503 });
   }
   if (driverOrder?.checkout === true ? isTransferClaimSpam(enquiry.notes) : isEnquirySpam({name:enquiry.name,email:enquiry.email,message:[enquiry.notes,enquiry.destinations].join("\n")})) {
+    if(internalNotificationsEnabled()){
+      const reason=driverOrder?.checkout===true?"transfer_claim":detectEnquirySpam({name:enquiry.name,email:enquiry.email,message:[enquiry.notes,enquiry.destinations].join("\n")});
+      if(reason)await recordRuleRejection(driverOrder?.checkout===true?"checkout":"journey",reason);
+    }
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
   const locale = driverOrder?.locale === "zh" ? "zh" : "en";
