@@ -1,5 +1,5 @@
 import { captureCrm } from "@/lib/crm-store";
-import { isTransferClaimSpam } from "@/lib/enquiry-spam";
+import { isEnquirySpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { Resend } from "resend";
 import { businessEnquiryEmailText, enquiryEmailText, enquirySubject, parseBusinessEnquiry, parseEnquiry } from "@/lib/enquiry";
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return Response.json({ error: travel.error }, { status: 400 });
   }
 
-  if (travel && isTransferClaimSpam(travel.plans)) {
+  if ((travel && isEnquirySpam({name:travel.name,email:travel.email,message:travel.plans})) || (business && isEnquirySpam({name:business.name,email:business.email,message:business.message}))) {
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
 
