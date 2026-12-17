@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { budgetBands, isQuoteReady, parseEnquiry, partySizes, travelWindows, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
-import { newAnalyticsEventId, trackEvent } from "@/lib/analytics";
+import { newAnalyticsEventId, trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 
 type Intent = "trip" | "advice";
 
@@ -122,14 +122,14 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
         body: JSON.stringify({ ...parsed, tracking: createFormTracking(formRef, "quick_ask") }),
       });
       const result = await response.json().catch(() => ({ error: t("sendError") }));
-      if (!response.ok) {
+      if (!response.ok || result.ok !== true) {
         setStatus("error");
         setError(typeof result.error === "string" ? result.error : t("sendError"));
         return;
       }
       setSent(parsed);
       setStatus("success");
-      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", {
+      trackAcceptedEnquiry(result, {
         form_name: "quick_ask",
         lead_id: formRef,
         interest: parsed.interest,
