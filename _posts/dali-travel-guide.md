@@ -183,6 +183,8 @@ For the full pre-departure sequence—visa, data, payments, maps, transport, and
 
 ## Plan the Dali part before you book every night
 
+If you’re weighing an extra night in Dali against a stop in Shaxi, [compare the overnight stops on three Yunnan tours](/yunnan-tour-packages).
+
 Dali gets worse when it is overpacked. Old Town, Erhai, villages, Cangshan, and a rushed jump to Lijiang can look like five separate “must-dos” until you put the route on a calendar.
 
 If the unresolved part is the route itself—how long to stay, where to base yourselves, or whether to continue through Shaxi to Lijiang—read the [Shaxi Ancient Town guide](/shaxi-ancient-town-guide) for the overnight stop and road transfer, then use the [complete Yunnan travel guide](/china-destinations/yunnan) for the wider route. For travelers who want the difficult logistics handled without joining a coach group, [First Encounter Yunnan](/journeys/kunming-dali-shaxi-lijiang-6-days) is the closest match.

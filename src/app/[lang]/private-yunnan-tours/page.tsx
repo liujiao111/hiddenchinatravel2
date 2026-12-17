@@ -22,10 +22,10 @@ type Props = { params: Promise<{ lang: AppLocale }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   const isZh = lang === "zh";
-  const title = isZh ? "云南私人定制游｜6天 US$680 起 · 不拼团无购物" : "Private Yunnan Tours | Custom Trips from US$680";
+  const title = isZh ? "云南私人定制游｜按日期、兴趣和节奏设计行程" : "Private Yunnan Tours | Tailor-Made Trips with Local Planners";
   const description = isZh
-    ? "云南私人定制游，每人 US$680 起。昆明、大理、沙溪、丽江、香格里拉，中文或英文司机兼向导，私人用车、灵活行程、无强制购物。"
-    : "Private Yunnan tours from US$680 per person. Explore Dali, Shaxi, Lijiang and Shangri-La with a private driver-guide, flexible itinerary and no shopping stops.";
+    ? "告诉我们出行日期、同行人数和旅行偏好。云南本地团队为你定制路线、住宿、车辆和导游服务，预订前提供书面报价。"
+    : "Plan a private Yunnan trip with a local team. Choose your pace, hotels, guides and transfers. Get a custom itinerary and written quote for your group.";
   return localizedStaticMetadata(lang, "/private-yunnan-tours", {
     title, description,
     openGraph: { title, description, images: [{ url:"https://hiddenchinatravel.com/home/hero.webp",alt:isZh?"云南玉龙雪山":"Jade Dragon Snow Mountain, Yunnan" }],type:"website" },
@@ -186,13 +186,13 @@ export default async function PrivateYunnanTours({ params }: Props) {
 ];
 
 const faqs = [
-  [L("How many days do I need for Yunnan?"), L("Six days works well for Dali, Shaxi and Lijiang. Seven to eight days can include Tiger Leaping Gorge and Shangri-La; ten to twelve days gives you more time to explore at a comfortable pace.")],
+  [lang==="zh"?"只有大概日期，可以开始规划吗？":"Can you plan around a flexible arrival date?",lang==="zh"?"可以。告诉我们最早抵达和最晚离开的日期，我们会比较不同方案的转场时间。":"Yes. Share your earliest arrival and latest departure so we can compare travel times before you book flights."],
   [L("How much does a private Yunnan tour cost?"), L("Our sample 6-day journey starts at US$680 per person and the 8-day Mountains & Ancient Towns journey starts at US$799 per person. These are starting prices, not fixed quotes. Final costs depend on season, hotel choice, group size and the confirmed inclusions.")],
-  [L("Can I customize the 6-day or 8-day route?"), L("Yes. Add or remove destinations, adjust the pace, select hotels and choose experiences. We will explain what fits comfortably within your available days.")],
+  [lang==="zh"?"有现成行程，能只调整其中几天吗？":"Can you adjust just part of my itinerary?",lang==="zh"?"可以。把想保留的行程和需要协助的天数发给我们。":"Yes. Share what you want to keep and which days you need help arranging."],
   [L("Is the journey completely private?"), L("Yes. Travel with your own partner, family or friends, without shared groups or mandatory shopping stops. Choose Chinese- or English-speaking service at no extra guide-language charge, with one dedicated driver-guide for the full journey. Your assigned guide and vehicle are confirmed before departure.")],
-  [L("What is normally included in the quotation?"), L("The sample 6-day tour includes private transport, one driver-guide throughout, premium hotels with breakfast, second-class high-speed rail and listed attraction tickets. Lunches and dinners, international flights, travel insurance and personal expenses are not included. Your written quote specifies all services for your chosen route.")],
+  [lang==="zh"?"定制报价会列出哪些内容？":"What will my custom quote show?",lang==="zh"?"方案会列出确认的酒店、车辆、导游服务日期、门票、交通与自理费用。":"Your proposal lists the agreed hotels, vehicle, guiding days, tickets and transfers, plus any costs you need to cover separately."],
   [L("What happens if the weather or train times change?"), L("Your dedicated trip coordinator works with the local team to coordinate changes to the agreed itinerary, including revised pickups or alternate visits where practical. Weather-sensitive sites and train tickets depend on availability. Proposed changes, charges and any refunds are discussed before confirmation.")],
-  [L("Do I need confirmed dates before enquiring?"), L("No. Your group size and approximate trip length are enough to get started.")],
+  [lang==="zh"?"可以保留已预订的酒店吗？":"Can I keep hotels I’ve already booked?",lang==="zh"?"可以。请告知酒店地址和入住日期，方便核实接送点和车程。":"Yes. Send us the addresses and check-in dates so we can confirm pickup points and travel times."],
   [L("How does booking and payment work?"), L("Review the written itinerary and quotation first, then sign the licensed agency's travel contract. Pay a 20% deposit. The balance is normally due after you arrive in Kunming and meet your guide.")],
 ];
 
@@ -209,7 +209,7 @@ const cta = L("Get a Suggested Route & Price");
 
   return <main className="tailor-preview">
     <SiteHeader cta={{ href: "#plan-form", label: cta }} />
-    <JourneyHero title={L("Private Yunnan Tours, Designed Around You")} eyebrow={L("TAILOR-MADE YUNNAN")} image="/home/hero.webp" imageAlt={L("Yunnan's Jade Dragon Snow Mountain")} description={L("Explore Dali, Shaxi, Lijiang, Tiger Leaping Gorge and Shangri-La on a private journey shaped around your dates, interests and pace.")} primary={{href:"#plan-form",label:cta}} secondary={{href:"#routes",label:L("Explore Route Ideas")}} price={L("6-Day Private Yunnan Tour · From US$680 per person")} note={L("Based on two adults sharing one room. Final prices depend on travel dates, group size, hotels and confirmed services.")}/>
+    <JourneyHero title={L("Private Yunnan Tours, Designed Around You")} eyebrow={L("TAILOR-MADE YUNNAN")} image="/home/hero.webp" imageAlt={L("Yunnan's Jade Dragon Snow Mountain")} description={lang==="zh"?"告诉我们出发日期、抵离城市和最想去的地方。我们根据同行人的需要安排路线、车辆、住宿和导游。":"Tell us when you’re coming, where you land and what you most want to see. We’ll plan your route, transport, stays and guide around your group."} primary={{href:"#plan-form",label:cta}} secondary={{href:"#routes",label:lang==="zh"?"查看定制示例":"See planning examples"}} note={lang==="zh"?"先了解行程和报价，再决定是否预订。":"Review your itinerary and quote before deciding whether to book."}/>
     <section className="payment-trust-band"><div className="shell"><PaymentTrust locale={lang} /></div></section>
     <JourneyFactCards id="glance" title={L("At a glance")} cards={[
       { icon:"calendar", title:L("Flexible Duration"), lines:[L("6–12 Days"),L("A route shaped around your available time, interests and preferred pace.")] },
@@ -222,33 +222,34 @@ const cta = L("Get a Suggested Route & Price");
       <article><p className="kicker">{L("SEASONAL ADVICE")}</p><h2>{L("When to go")}</h2><p>{L("March to May and September to November are generally the most comfortable periods for classic Dali, Lijiang and Shangri-La routes.")}</p><p>{L("Summer is greener but wetter. Winter is quieter, with colder conditions at higher elevations.")}</p></article>
     </div></section>
     <section className="section preview-routes" id="routes"><span id="ideas" /><span id="places" /><div className="shell"><div className="preview-heading">
-      <p className="kicker">{L("A STARTING POINT, NOT A FIXED PACKAGE")}</p>
-      <h2>{L("Start with a Ready-Planned Yunnan Route")}</h2>
-      <p>{L("Explore two carefully planned journeys, then customize the route, pace and hotels around your trip.")}</p>
+      <p className="kicker">{lang==="zh"?"定制示例":"PLANNING EXAMPLES"}</p>
+      <h2>{lang==="zh"?"同一段假期，可以怎样安排？":"How would you spend your time in Yunnan?"}</h2>
+      <p>{lang==="zh"?"带孩子旅行，可以少换酒店。想多看自然风光，可以给雪山和高原多留一天。以下路线都能调整。":"Travelling with children? We can reduce hotel changes. Prefer mountain walks? We can leave more time in the highlands. Here are two itineraries we can adapt."}</p>
     </div>
     <div className="journeys-card-grid preview-reused-journeys">{routes.map(r =>
       <JourneyCard key={r.num} journey={{
         title: r.title, subtitle: r.description, href: r.href, image: r.image, imageAlt: r.alt,
-        destination: r.places, fromPrice: r.price, features: [`${L("Best for ")}${r.best}`],
+        destination: r.places,  features: [`${L("Best for ")}${r.best}`],
         ctaLabel: r.num === "01" ? L("View the 6-Day Journey") : L("View the 8-Day Journey"),
         secondaryHref: "#plan-form", secondaryLabel: L("Customize This Route"),
         trackingLocation: "preview_route_" + r.num,
       }} />
     )}</div>
-    <p className="preview-price-note">{L("Starting prices are per person, based on two adults sharing a room. Final prices vary by travel dates, group size, hotel selection and confirmed services.")}</p>
-    <p className="preview-centered"><Link href="/yunnan-tour-packages">{lang === "zh" ? "比较全部云南旅游套餐 →" : "Compare all Yunnan tour packages →"}</Link></p>
+
+    <p className="preview-centered"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "查看10天经典云南私人游 · 沙溪与梅里雪山 →" : "Explore 10 days in Yunnan with Shaxi and Meili Snow Mountain →"}</Link></p>
+<p className="preview-centered"><Link href="/yunnan-tour-packages">{lang === "zh" ? "比较全部云南旅游套餐 →" : "Compare all Yunnan tour packages →"}</Link></p>
     <p className="preview-centered"><Link href="/yunnan-private-tour-cost">{lang === "zh" ? "查看云南私人定制游预算指南：人数、酒店及导游费用 →" : "Read our Yunnan private tour cost guide: group budgets, hotels and guiding →"}</Link></p>
     </div>
     <div className="preview-longer-journey">
       <div className="shell preview-longer-inner">
         <div className="preview-longer-copy">
-          <p className="kicker">{L("NEED MORE TIME IN YUNNAN?")}</p>
-          <h3>{L("Planning a 10–12 Day Journey?")}</h3>
-          <p>{L("Explore Kunming, Dali, Shaxi, Lijiang and Shangri-La at a more comfortable pace, with extra time for local culture, photography, food or hiking.")}</p>
-          <p>{L("Share your trip length, group size and interests. Our travel team will suggest a suitable route and initial price range.")}</p>
+      <p className="kicker">{lang==="zh"?"个性化需求":"SPECIAL REQUESTS"}</p>
+      <h3>{lang==="zh"?"机票已订，或有特别的出行需求？":"Already booked flights or travelling with specific needs?"}</h3>
+      <p>{lang==="zh"?"发来航班时间、已订酒店和步行偏好，我们会核对接送地点、每天车程和合适的停留时间。":"Share your flight times, existing bookings and walking preferences. We’ll check pickup points, daily drives and how long you can spend at each stop."}</p>
+
         </div>
         <div className="preview-longer-action">
-          <a className="button button-light" href="#plan-form" data-cta-location="preview_longer_journey">{L("Design My Longer Yunnan Journey →")}</a>
+          <a className="button button-light" href="#plan-form" data-cta-location="preview_longer_journey">{cta}</a>
         </div>
       </div>
     </div>
@@ -277,22 +278,22 @@ const cta = L("Get a Suggested Route & Price");
     </section>
     <RealJourneyEvidence locale={lang} />
     <section className="section preview-inclusions" id="included-excluded"><span id="quote" /><div className="shell">
-      <div className="preview-heading"><p className="kicker">{L("THE 6-DAY REFERENCE JOURNEY")}</p><h2>{L("What’s Included — and What’s Not")}</h2><p>{L("The same inclusions and exclusions listed on our 6-day journey page. For the 8-day route or custom plans, your written proposal confirms the exact services.")}</p></div>
+      <div className="preview-heading"><p className="kicker">{lang==="zh"?"按需报价":"YOUR CUSTOM QUOTE"}</p><h2>{lang==="zh"?"哪些服务需要我们安排？":"What would you like us to arrange?"}</h2><p>{lang==="zh"?"你可以保留已订的酒店和车票。预订前我们会逐项列明费用。":"Keep the hotels or trains you’ve already booked. Your proposal will list the services we arrange and their costs."}</p></div>
       <div className="preview-inclusion-grid">
-        <article><span className="journey-detail-label">{L("INCLUDED IN THE 6-DAY TOUR")}</span><ul>
+        <article><span className="journey-detail-label">{lang==="zh"?"可选服务":"SERVICES ON REQUEST"}</span><ul>
           <li>{L("A private vehicle throughout the journey, including fuel, tolls, parking, and your driver’s meals and accommodation")}</li>
-          <li>{L("One Chinese- or English-speaking driver-guide for the whole journey, included at the same price")}</li>
+        <li>{lang==="zh"?"按游览日期和语言需求安排导游":"Guiding on the days you choose, in your preferred language subject to availability"}</li>
           <li>{L("Premium hotels throughout, with breakfast included")}</li>
           <li>{L("High-speed rail tickets during the journey, in second class")}</li>
           <li>{L("Entrance tickets for the sights listed in the itinerary")}</li>
         </ul></article>
-        <article><span className="journey-detail-label">{L("NOT INCLUDED")}</span><ul>
+        <article><span className="journey-detail-label">{lang==="zh"?"除非另有约定，以下费用另计":"BUDGET SEPARATELY UNLESS AGREED"}</span><ul>
           <li>{L("Lunch and dinner")}</li><li>{L("International flights")}</li><li>{L("Travel insurance")}</li><li>{L("Personal expenses")}</li>
         </ul></article>
       </div>
-      <p className="preview-inclusions-note">{L("Chinese- or English-speaking driver-guide service is included at the same price, with one dedicated guide for your journey. All tour details are confirmed in the written proposal.")}</p>
+      <p className="preview-inclusions-note">{lang==="zh"?"司机和导游的服务范围、日期及费用以书面报价为准。":"Your written quote specifies the driver and guide arrangements, dates and fees."}</p>
     </div></section>
-    <section className="section preview-custom" id="possibilities"><div className="shell"><div className="preview-heading"><p className="kicker">{L("TAILORED TO YOU")}</p><h2>{L("Make the Journey Yours")}</h2><p>{lang === "zh" ? "你可以修改现有参考路线，也可以从零设计一趟云南行程。6天和8天路线只是起点，不是固定出发的拼团，也不是我们仅能安排的行程。" : "You can adapt one of our sample routes or ask us to design a Yunnan itinerary from scratch. The 6- and 8-day journeys are starting points, rather than fixed departures or the only trips we arrange."}</p></div><div className="preview-two">
+    <section className="section preview-custom" id="possibilities"><div className="shell"><div className="preview-heading"><p className="kicker">{L("TAILORED TO YOU")}</p><h2>{L("Make the Journey Yours")}</h2><p>{lang==="zh"?"从已有路线出发，或根据你的想法从头规划。":"Start with a suggested itinerary or bring your own ideas."}</p></div><div className="preview-two">
     <article><h3>{L("Route & Pace")}</h3><ul><li>{L("Add or remove destinations")}</li><li>{L("Spend longer in fewer places, such as an extra night in Dali or Lijiang")}</li><li>{L("Choose gentler starts or fuller days")}</li><li>{L("Adjust hiking and altitude exposure")}</li></ul></article>
     <article><h3>{L("Hotels & Experiences")}</h3><ul><li>{L("Comfortable, premium or characterful hotels, confirmed by name")}</li><li>{L("Bai tie-dye workshops in Zhoucheng and a night in Shaxi")}</li><li>{L("Local food, photography and countryside walks")}</li><li>{L("Family-friendly arrangements")}</li><li>{L("Dietary and mobility requirements")}</li></ul></article>
     </div></div></section>

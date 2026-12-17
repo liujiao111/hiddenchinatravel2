@@ -189,6 +189,8 @@ We'd be more cautious about inconvenient accommodation, an unsuitable vehicle or
 
 ## What would your own trip cost?
 
+For a longer trip, see how our [10-day private Yunnan tour](/journeys/10-day-classic-yunnan-tour) puts nine nights across five stops. Ask for a quote with your preferred hotels and guiding days.
+
 Send us your approximate dates, number of travellers, trip length, hotel preferences and the places you want to see. If you already have a budget in mind, say so. We'll explain what fits, what doesn't, and where the cost could be adjusted.
 
 [**Get your personalised Yunnan route and price**](/private-yunnan-tours#plan-form)

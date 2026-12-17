@@ -56,6 +56,8 @@ We'll start with the one that takes the most effort to reach — the payoff is w
 
 ## Shaxi Ancient Town — A Tea Horse Road Stop Worth Staying For
 
+Our [10-day classic Yunnan tour](/journeys/10-day-classic-yunnan-tour) leaves the evening and the following morning free to explore Shaxi before continuing to Shibaoshan.
+
 Shaxi (沙溪) sits in Jianchuan County between Dali and Lijiang. Its historic Sideng Square, old theatre stage and traditional courtyards make it a rewarding overnight stop rather than a rushed day trip. It has cafés and guesthouses today, but the valley, river and quieter mornings still give it a different rhythm from Dali Old Town.
 
 ![Traditional theater courtyard framed by an old doorway in Shaxi Ancient Town](/assets/blog/dali-hidden-gems-off-the-beaten-path/shaxi-theater-courtyard.webp)

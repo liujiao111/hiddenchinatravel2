@@ -68,6 +68,8 @@ Our [Yunnan Travel Guide](/china-destinations/yunnan) introduces the destination
 
 **Count arrival and departure days within these totals.** The examples below describe days inside Yunnan, not a promise that international flights fit within the same schedule. A late arrival, an early departure or a return through Kunming may require another night. The linked private journeys have their own published routes and inclusions, so check those details alongside your flights.
 
+If your dates are fixed, [compare the 6-, 8- and 10-day Yunnan tour packages](/yunnan-tour-packages) to see where each trip ends before you book a return flight.
+
 ## Is Six Days Enough for Yunnan?
 
 *Yunnan itinerary: 6 days / 5 nights*
@@ -170,6 +172,8 @@ In Dali, an extra night lets you separate a lakeside day from a village-and-craf
 This is more useful than adding another circuit of the lake simply to fill the day. Our [Dali Travel Guide](/dali-travel-guide) explains how the old town, lake and village visits fit together.
 
 ### An overnight stay in Shaxi
+
+See the [10-day itinerary from Kunming to Shangri-La](/journeys/10-day-classic-yunnan-tour) for a day-by-day plan with an overnight stop in Shaxi.
 
 Shaxi fits between Dali and Lijiang, but its value is easier to appreciate when you stay. Arriving in the afternoon gives you the evening around Sideng Square and the old streets, with the possibility of visiting Shibaoshan before continuing north the next day. A brief midday stop gives you less of that experience while still adding time to the transfer.
 

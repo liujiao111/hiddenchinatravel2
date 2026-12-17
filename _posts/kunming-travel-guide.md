@@ -125,6 +125,8 @@ If you are building your own dates, use the 6-day pattern unless you already kno
 
 ## How Kunming connects west
 
+Booking a round-trip flight? [Compare where each Yunnan tour ends](/yunnan-tour-packages). The eight-day route returns to Kunming, while the six- and ten-day routes require a separate connection back.
+
 The high-speed train from Kunming to Dali is the reason this city works as a gateway. The journey is roughly **two hours**. You do not need a domestic flight for that stretch.
 
 A simple first-trip shape:

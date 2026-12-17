@@ -237,6 +237,7 @@ export function JourneyPage({ journey, alternate }: { journey: Journey; alternat
     />
     {frontmatter.bookingNotes?.length ? null : <YunnanTravelNotes />}
 
+    {isSixDayYunnanJourney && <p className="shell preview-centered"><Link href="/journeys/10-day-classic-yunnan-tour">{lang === "zh" ? "想在沙溪之后继续去香格里拉？查看10天行程 →" : "Continue from Shaxi to the highlands on our 10-day journey →"}</Link></p>}
     {isSixDayYunnanJourney ? <PlanJourneyClose id="ask-joy-final" source={`/journeys/${journey.slug}`} sourceTitle={frontmatter.heroTitle || frontmatter.title} whatsapp={whatsapp} routeHref="/private-yunnan-tours" showForm={false} /> : <section className="journey-final-cta"><div><p>{t("finalKicker")}</p><h2>{t("finalHeading")}</h2><span>{t("finalText")}</span><HashLink href="#ask-joy" className="button button-light">{t("startPlanning")}</HashLink><Link href={whatsapp} className="journey-final-alt">{t("chatWhatsapp")}</Link><Link href="/private-yunnan-tours" className="journey-final-alt" data-cta-location="journey_custom_alternative">{t("customRouteLink")}</Link></div></section>}
     <MobileCtaBar
       whatsappHref={whatsapp}

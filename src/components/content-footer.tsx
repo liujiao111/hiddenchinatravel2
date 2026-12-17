@@ -12,10 +12,10 @@ export function ContentCta() {
   return <section className="content-cta"><div><p>{t("kicker")}</p><h2>{t("heading")}</h2><span>{t("body")}</span><a className="button button-light" href="#ask-joy">{t("button")}</a></div></section>;
 }
 
-export function ContentFooter({ reviewsInPage = false }: { reviewsInPage?: boolean }) {
+export function ContentFooter({ reviewsInPage = false, journeyWhatsapp }: { reviewsInPage?: boolean; journeyWhatsapp?: string }) {
   const t = useTranslations("footer");
   const isZh = useLocale() === "zh";
-  const whatsapp = buildWhatsAppMessageUrl(t("whatsappMessage"));
+  const whatsapp = journeyWhatsapp || buildWhatsAppMessageUrl(t("whatsappMessage"));
   const agencyValues = {
     agencyEn: licensedOperator.nameEn,
     agencyZh: licensedOperator.nameZh,
@@ -59,6 +59,7 @@ export function ContentFooter({ reviewsInPage = false }: { reviewsInPage?: boole
           <Link href="/yunnan-tour-packages" data-cta-location="footer_tour_packages">{t("journeyAll")}</Link>
           <Link href="/journeys/kunming-dali-shaxi-lijiang-6-days" data-cta-location="footer_first_encounter">{t("journeyFirst")}</Link>
           <Link href="/journeys/kunming-dali-lijiang-shangri-la-private-tour" data-cta-location="footer_essence">{t("journeyEssence")}</Link>
+          <Link href="/journeys/10-day-classic-yunnan-tour" data-cta-location="footer_classic_ten">{isZh ? "10天经典云南" : "10-Day Classic Yunnan"}</Link>
           <h3>{t("independentHeading")}</h3>
           <Link href="/yunnan-private-driver" data-cta-location="footer_private_driver">{t("privateDriver")}</Link>
           <Link href="/yunnan-private-driver#multi-day-private-driver" data-cta-location="footer_driver_multi">{t("multiDayDriver")}</Link>
