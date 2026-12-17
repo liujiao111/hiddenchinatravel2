@@ -9,7 +9,7 @@ import { scrollToConfirmation } from "@/components/hash-link";
 import { scheduleScrollToEnquire, scrollToEnquire } from "@/components/enquire-link";
 import { parseEnquiry, partySizes, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 import { clearContactOrigin, readContactOrigin } from "@/lib/contact-origin";
 
 export function ContactForm() {
@@ -65,14 +65,14 @@ export function ContactForm() {
       });
       const result = await response.json().catch(() => ({ error: t("sendError") }));
 
-      if (!response.ok) {
+      if (!response.ok || result.ok !== true) {
         setStatus("error");
         setError(typeof result.error === "string" ? result.error : t("sendError"));
         return;
       }
 
       // Count a lead only after the enquiry API confirms successful submission.
-      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", analyticsParams);
+      trackAcceptedEnquiry(result, analyticsParams);
       clearContactOrigin();
       setSent(parsed);
       setStatus("success");
