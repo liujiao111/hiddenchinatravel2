@@ -1,5 +1,5 @@
 import { captureCrm } from "@/lib/crm-store";
-import { isTransferClaimSpam } from "@/lib/enquiry-spam";
+import { isEnquirySpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { createHash } from "node:crypto";
 import { driverDirectPrices, DRIVER_FULL_ORDER_TEST_ID, DRIVER_FULL_ORDER_TEST_ROUTE, DRIVER_FULL_ORDER_TEST_USD_CENTS } from "@/lib/driver-direct-prices";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     console.error("[driver-security] Shared request limiter unavailable");
     return Response.json({ error: "Booking is temporarily busy. Please retry shortly." }, { status: 503 });
   }
-  if (isTransferClaimSpam(enquiry.notes)) {
+  if (isEnquirySpam({name:enquiry.name,email:enquiry.email,message:[enquiry.notes,enquiry.destinations].join("\n")})) {
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
   const locale = driverOrder?.locale === "zh" ? "zh" : "en";
