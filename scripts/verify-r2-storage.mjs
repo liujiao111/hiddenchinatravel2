@@ -14,7 +14,8 @@ import {
 const accountId = process.env.R2_ACCOUNT_ID?.trim() ?? "";
 const publicBucket = process.env.R2_PUBLIC_BUCKET?.trim() || "hct-public-files";
 const privateBucket = process.env.R2_PRIVATE_BUCKET?.trim() || "hct-private-files";
-const publicBaseUrl = (process.env.R2_PUBLIC_BASE_URL?.trim() ?? "").replace(/\\/+$/, "");
+let publicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.trim() ?? "";
+while (publicBaseUrl.endsWith("/")) publicBaseUrl = publicBaseUrl.slice(0, -1);
 
 if (!/^[a-f0-9]{32}$/i.test(accountId)) {
   console.error("[r2-canary] Missing or invalid R2_ACCOUNT_ID");
