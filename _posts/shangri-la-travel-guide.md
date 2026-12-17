@@ -92,7 +92,7 @@ Mornings in the northwest can be cold when Kunming still feels mild. Pack the la
 
 Autumn is often the easiest season for clearer views. Summer is wetter. Winter is a different trip. If your dates are short and the mountain weather looks unstable, staying in Lijiang is the better first-visit choice.
 
-For two full days here, the [10-day Yunnan itinerary with three nights in Shangri-La](/journeys/10-day-classic-yunnan-tour) puts Songzanlin and Pudacuo on separate days. It ends in Shangri-La, so check onward connections before booking.
+For Tibetan cultural experiences and Meili Snow Mountain, see our [10-day private Yunnan itinerary](/journeys/10-day-classic-yunnan-tour), including Songzanlin, Nixi pottery, Tibetan family tea and a night at Feilaisi before returning to Shangri-La.
 
 ## How this fits a first Yunnan week
 
