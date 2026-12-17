@@ -129,7 +129,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
       }
       setSent(parsed);
       setStatus("success");
-      trackEvent("generate_lead", {
+      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", {
         form_name: "quick_ask",
         lead_id: formRef,
         interest: parsed.interest,
