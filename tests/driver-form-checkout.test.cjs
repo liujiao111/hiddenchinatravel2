@@ -20,6 +20,7 @@ const nativeLoad = Module._load;
 Module._load = function(request, parent, isMain) {
   if (request === "@/lib/crm-store") return {captureCrm: async lead => { crmLeads.push(lead); return null; }};
   if (request === "@/lib/enquiry-spam") return {isTransferClaimSpam: () => false, isEnquirySpam: () => false};
+  if (request === "@/lib/enquiry-notifications") return {internalNotificationsEnabled:()=>false,recordRuleRejection:async()=>{}};
   if (request === "@/lib/enquiry-screening") return {screeningEnabled: () => false, enqueueEnquiry: async()=>{throw Error("checkout must not use screening");}};
   if (request === "@/lib/driver-distributed-rate-limit.mjs") return {checkDriverRateLimit: async () => ({allowed:true,retryAfter:0})};
   if (request === "@/lib/lead-ref") return {
