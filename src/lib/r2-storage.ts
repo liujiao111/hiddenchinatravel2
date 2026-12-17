@@ -92,20 +92,25 @@ export function getR2ConfigStatus(): R2ConfigStatus {
   const publicBucket = process.env.R2_PUBLIC_BUCKET?.trim() || "hct-public-files";
   const privateBucket = process.env.R2_PRIVATE_BUCKET?.trim() || "hct-private-files";
   const sharedCredentials = Boolean(process.env.R2_ACCESS_KEY_ID?.trim() && process.env.R2_SECRET_ACCESS_KEY?.trim());
-  const publicCredentials = Boolean(
-    (process.env.R2_PUBLIC_ACCESS_KEY_ID?.trim() && process.env.R2_PUBLIC_SECRET_ACCESS_KEY?.trim()) || sharedCredentials,
-  );
-  const privateCredentials = Boolean(
-    (process.env.R2_PRIVATE_ACCESS_KEY_ID?.trim() && process.env.R2_PRIVATE_SECRET_ACCESS_KEY?.trim()) || sharedCredentials,
-  );
-  const credentialsConfigured = publicCredentials && privateCredentials;
-  const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.trim() ?? "";
+  const hasPair = (prefix: string) => {
+    const id = process.env[`${prefix}_ACCESS_KEY_ID`]?.trim() ?? "";
+    const secret = process.env[`${prefix}_SECRET_ACCESS_KEY`]?.trim() ?? "";
+    return Boolean(id) === Boolean(secret) && (Boolean(id && secret) || sharedCredentials);
+  };
+  const credentialsConfigured = hasPair("R2_PUBLIC") && hasPair("R2_PRIVATE");
+  const rawPublicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.trim() ?? "";
+  let publicBaseUrlConfigured = false;
+  try {
+    publicBaseUrlConfigured = new URL(rawPublicBaseUrl).protocol === "https:";
+  } catch {
+    publicBaseUrlConfigured = false;
+  }
 
   if (!/^[a-f0-9]{32}$/i.test(accountId)) missing.push("R2_ACCOUNT_ID");
   if (!/^[a-z0-9-]{3,63}$/.test(publicBucket)) missing.push("R2_PUBLIC_BUCKET");
   if (!/^[a-z0-9-]{3,63}$/.test(privateBucket) || privateBucket === publicBucket) missing.push("R2_PRIVATE_BUCKET");
   if (!credentialsConfigured) missing.push("R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY");
-  if (!publicBaseUrl) missing.push("R2_PUBLIC_BASE_URL");
+  if (!publicBaseUrlConfigured) missing.push("R2_PUBLIC_BASE_URL");
 
   return {
     configured: missing.length === 0,
@@ -113,7 +118,7 @@ export function getR2ConfigStatus(): R2ConfigStatus {
     publicBucketConfigured: /^[a-z0-9-]{3,63}$/.test(publicBucket),
     privateBucketConfigured: /^[a-z0-9-]{3,63}$/.test(privateBucket) && privateBucket !== publicBucket,
     credentialsConfigured,
-    publicBaseUrlConfigured: Boolean(publicBaseUrl),
+    publicBaseUrlConfigured,
     missing,
   };
 }
@@ -182,16 +187,22 @@ export async function headR2Object(
   visibility: R2Visibility,
   objectKey: string,
 ): Promise<R2ObjectHead | null> {
-  const result = await getR2Client(visibility).send(new HeadObjectCommand({
-    Bucket: getR2BucketName(visibility),
-    Key: objectKey,
-  }));
-  return {
-    contentType: result.ContentType ?? null,
-    contentLength: typeof result.ContentLength === "number" ? result.ContentLength : null,
-    etag: result.ETag ?? null,
-    lastModified: result.LastModified?.toISOString() ?? null,
-  };
+  try {
+    const result = await getR2Client(visibility).send(new HeadObjectCommand({
+      Bucket: getR2BucketName(visibility),
+      Key: objectKey,
+    }));
+    return {
+      contentType: result.ContentType ?? null,
+      contentLength: typeof result.ContentLength === "number" ? result.ContentLength : null,
+      etag: result.ETag ?? null,
+      lastModified: result.LastModified?.toISOString() ?? null,
+    };
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+    if (status === 404) return null;
+    throw error;
+  }
 }
 
 export async function createR2PrivateDownloadUrl(
