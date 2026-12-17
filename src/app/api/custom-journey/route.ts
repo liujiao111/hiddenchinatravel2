@@ -1,5 +1,6 @@
-import { captureCrm } from "@/lib/crm-store";
-import { isEnquirySpam } from "@/lib/enquiry-spam";
+import { captureCrm, type Intake } from "@/lib/crm-store";
+import { enqueueEnquiry, screeningEnabled } from "@/lib/enquiry-screening";
+import { isEnquirySpam, isTransferClaimSpam } from "@/lib/enquiry-spam";
 import { prepareFormRecord, saveFormRecord } from "@/lib/lead-ref";
 import { createHash } from "node:crypto";
 import { driverDirectPrices, DRIVER_FULL_ORDER_TEST_ID, DRIVER_FULL_ORDER_TEST_ROUTE, DRIVER_FULL_ORDER_TEST_USD_CENTS } from "@/lib/driver-direct-prices";
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     console.error("[driver-security] Shared request limiter unavailable");
     return Response.json({ error: "Booking is temporarily busy. Please retry shortly." }, { status: 503 });
   }
-  if (isEnquirySpam({name:enquiry.name,email:enquiry.email,message:[enquiry.notes,enquiry.destinations].join("\n")})) {
+  if (driverOrder?.checkout === true ? isTransferClaimSpam(enquiry.notes) : isEnquirySpam({name:enquiry.name,email:enquiry.email,message:[enquiry.notes,enquiry.destinations].join("\n")})) {
     return Response.json({ error: "Please describe your travel plans and try again." }, { status: 422 });
   }
   const locale = driverOrder?.locale === "zh" ? "zh" : "en";
@@ -140,7 +141,8 @@ export async function POST(request: Request) {
     ? String(tracking.form_name) : "custom_journey_enquiry";
   const formRecord = prepareFormRecord(tracking, "https://hiddenchinatravel.com" + (enquiry.conversionPage || "/private-yunnan-tours"), formName, enquiry.requestId);
   const { apiKey, from, to } = getEnquiryMailConfig();
-  if (!apiKey || !from) return Response.json({ error: "The enquiry form is temporarily unavailable. Please try WhatsApp or email Joy below." }, { status: 503 });
+  const screening=screeningEnabled();
+  if (!screening && (!apiKey || !from)) return Response.json({ error: "The enquiry form is temporarily unavailable. Please try WhatsApp or email Joy below." }, { status: 503 });
   try {
     let orderPath: string | undefined;
     let orderUrl: string | undefined;
@@ -165,12 +167,22 @@ export async function POST(request: Request) {
       orderPath = `/driver-order/${access}`;
       orderUrl = new URL(orderPath, origin).href;
     }
-    await captureCrm({channel:"form",name:enquiry.name,email:enquiry.email,whatsapp:enquiry.whatsapp,travelTiming:enquiry.travelTiming,
+    const intake: Intake = {channel:"form",name:enquiry.name,email:enquiry.email,whatsapp:enquiry.whatsapp,travelTiming:enquiry.travelTiming,
       party:enquiry.notes.match(/^Travelers selected: ([^\n]+)/)?.[1]||enquiry.adults+" adults, "+enquiry.children+" children",
       service:formName.startsWith("yunnan_driver")?"Private driver":"Custom journey",requirements:[enquiry.destinations,enquiry.notes,enquiry.interests.join(", ")].filter(Boolean).join("\n"),
-      ref:formRecord.ref,attribution:formRecord,requestId:enquiry.requestId,details:{tripLength:enquiry.tripLength,budget:enquiry.budget,comfort:enquiry.comfort,destinations:enquiry.destinations,interests:enquiry.interests}});
+      ref:formRecord.ref,attribution:formRecord,requestId:enquiry.requestId,details:{tripLength:enquiry.tripLength,budget:enquiry.budget,comfort:enquiry.comfort,destinations:enquiry.destinations,interests:enquiry.interests}};
     const orderLine = orderUrl ? `\nGuest order link: ${orderUrl}` : "";
     const body = { from, to: [to], ...(enquiry.email ? { reply_to: enquiry.email } : {}), subject: `Custom journey enquiry — ${enquiry.name}`, text: "Ref: " + formRecord.ref + "\n\n" + enquiryEmailText(enquiry) + (airportTransfer ? `\nValidated transfer price: ${airportTransfer.manualQuote ? "manual quote required" : `CNY ${(airportTransfer.guideFen! / 100).toFixed(2)} per vehicle (reference only)`}` : "") + orderLine };
+    if (screening) {
+      const zh = driverOrder?.locale === "zh";
+      const acknowledgement=orderUrl&&enquiry.email?{
+        to:enquiry.email,subject:zh?"Hidden China Travel 已收到包车申请":"Hidden China Travel received your driver request",
+        text:zh?`我们会核实车源并联系你。用此专属链接查看申请、报价及接送安排：\n${orderUrl}`:`We will check availability and contact you. Use your private link to view your request, quote and pickup details:\n${orderUrl}`
+      }:undefined;
+      await enqueueEnquiry({intake,formRecord,mail:{subject:body.subject,text:body.text,replyTo:enquiry.email||undefined},acknowledgement});
+      return Response.json({success:true,ref:formRecord.ref,orderPath,screeningPending:true},{headers:{"Cache-Control":"no-store"}});
+    }
+    await captureCrm(intake);
     const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0,32);
     const result = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `custom-journey-${enquiry.requestId}-${digest}` },
