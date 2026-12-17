@@ -527,3 +527,58 @@ test('PC WhatsApp QR scan creates a separate phone Ref linked to its parent PC a
     assert.equal(saved.status,'qr_link_open');assert.equal(saved.first.source,'google');
   }finally{global.fetch=oldFetch;if(oldToken===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=oldToken;}
 });
+
+
+test('AI-screened accepted travel enquiry preserves legacy GA4, Google Ads and UET goals exactly once', () => {
+  const { events } = browser();
+  const { trackAcceptedEnquiry } = require('../src/lib/analytics.ts');
+  const ref = w.generateLeadId();
+  const params = {form_name:'custom_journey_enquiry',lead_id:ref,event_id:'synthetic-event',page_path:'/private-yunnan-tours',lead_type:'tailor_made_journey'};
+  trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+  trackAcceptedEnquiry({success:true,ref,screeningPending:true},params);
+  const lead = events.filter(x=>x[1]==='generate_lead');
+  assert.equal(lead.length,1);
+  assert.deepEqual(lead[0],['event','generate_lead',{currency:'USD',value:1,...params}]);
+  assert.deepEqual(events.filter(x=>x[1]==='form_submit_success'),[['event','form_submit_success',params]]);
+  assert.deepEqual(window.uetq,['event','generate_lead',{}]);
+  assert.equal(window.sessionStorage.getItem('hct:accepted-enquiry:'+ref),'1');
+});
+
+test('legacy receipt keeps old event only; invalid, refused or explicit business receipt never counts', () => {
+  const {events}=browser();
+  const {trackAcceptedEnquiry}=require('../src/lib/analytics.ts');
+  const ref=w.generateLeadId();
+  for(const receipt of [{ok:true,screeningPending:true},{success:false,ref},{ok:false,ref},{success:true,ref:'invalid'},{ref,screeningPending:true}])trackAcceptedEnquiry(receipt,{form_name:'trip_planning_contact'});
+  assert.equal(events.length,0);
+  assert.equal(window.uetq,undefined);
+  trackAcceptedEnquiry({ok:true,ref},{form_name:'trip_planning_contact',lead_id:ref});
+  assert.equal(events.filter(x=>x[1]==='generate_lead').length,1);
+  assert.equal(events.filter(x=>x[1]==='form_submit_success').length,0);
+  assert.deepEqual(window.uetq,['event','generate_lead',{}]);
+});
+
+test('analytics storage denial and analytics script failure do not break accepted enquiry', () => {
+  browser();
+  const {trackAcceptedEnquiry}=require('../src/lib/analytics.ts');
+  window.dataLayer=[['consent','update',{analytics_storage:'denied'}]];
+  window.gtag=()=>{throw new Error('blocked analytics')};
+  const ref=w.generateLeadId();
+  assert.doesNotThrow(()=>trackAcceptedEnquiry({ok:true,ref,screeningPending:true},{form_name:'quick_ask'}));
+  assert.equal(window.uetq,undefined);
+  assert.equal(window.sessionStorage.getItem('hct:accepted-enquiry:'+ref),null);
+});
+
+test('six travel form success paths use the accepted-enquiry dispatcher; business, WhatsApp and checkout stay separate', () => {
+  const forms=['contact-form','custom-journey-form','package-enquiry-form','preview-enquiry-form','quick-ask','yunnan-private-driver-booking'];
+  for(const name of forms){
+    const source=fs.readFileSync(path.join(root,'src/components',name+'.tsx'),'utf8');
+    assert.match(source,/trackAcceptedEnquiry\((?:result|data),/);
+    assert.doesNotMatch(source,/screeningPending\s*===\s*true\s*\?\s*"form_submit_success"\s*:\s*"generate_lead"/);
+    assert.match(source,/!response\.ok/);
+  }
+  const business=fs.readFileSync(path.join(root,'src/components/business-enquiry-form.tsx'),'utf8');
+  assert.doesNotMatch(business,/trackAcceptedEnquiry|generate_lead/);
+  const driver=fs.readFileSync(path.join(root,'src/components/yunnan-private-driver-booking.tsx'),'utf8');
+  assert.match(driver,/trackEvent\("generate_lead",\s*\{\s*form_name:\s*formName,\s*lead_type:\s*"private_driver_checkout_started"/);
+  assert.match(driver,/trackEcommerceEvent\("begin_checkout"/);
+});
