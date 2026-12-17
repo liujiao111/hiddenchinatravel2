@@ -438,7 +438,8 @@ test('Passive QR events are separated from confirmed form leads and obey the pub
 test('Contact form separates business email from travel attribution and stores only accepted travel enquiries', async () => {
   const route = require('../src/app/api/enquiry/route.ts');
   const oldToken=process.env.BLOB_READ_WRITE_TOKEN, oldKey=process.env.RESEND_API_KEY, oldFrom=process.env.ENQUIRY_FROM_EMAIL, oldFetch=global.fetch;
-  const oldEmailError=emailError;
+  const oldEmailError=emailError, oldScreening=process.env.ENQUIRY_SCREENING_ENABLED;
+  process.env.ENQUIRY_SCREENING_ENABLED='false';
   process.env.BLOB_READ_WRITE_TOKEN='vercel_blob_rw_testStore_foobar';
   process.env.RESEND_API_KEY='test-resend-key';
   process.env.ENQUIRY_FROM_EMAIL='Hidden China <test@example.com>';
@@ -489,6 +490,7 @@ test('Contact form separates business email from travel attribution and stores o
     assert.equal(bad.status,502);assert.equal(saved,undefined);
   } finally {
     global.fetch=oldFetch; emailError=oldEmailError;
+    if(oldScreening===undefined)delete process.env.ENQUIRY_SCREENING_ENABLED;else process.env.ENQUIRY_SCREENING_ENABLED=oldScreening;
     if(oldToken===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=oldToken;
     if(oldKey===undefined)delete process.env.RESEND_API_KEY;else process.env.RESEND_API_KEY=oldKey;
     if(oldFrom===undefined)delete process.env.ENQUIRY_FROM_EMAIL;else process.env.ENQUIRY_FROM_EMAIL=oldFrom;
