@@ -2,11 +2,11 @@
 
 import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { budgetBands, isQuoteReady, parseEnquiry, partySizes, travelWindows, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
-import { newAnalyticsEventId, trackEvent } from "@/lib/analytics";
+import { newAnalyticsEventId, trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 
 type Intent = "trip" | "advice";
 
@@ -45,6 +45,8 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
   const t = useTranslations("quickAsk");
   const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const submitting = useRef(false);
+  const submission = useRef<{ fingerprint: string; ref: string; eventId: string } | null>(null);
   const [error, setError] = useState("");
   const [sent, setSent] = useState<Enquiry | null>(null);
   const [whatsappHref, setWhatsappHref] = useState("");
@@ -79,6 +81,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
       setError("");
       setSent(null);
       setWhatsappHref("");
+      submission.current = null;
     }
 
     window.addEventListener("quick-ask:reset", resetAskForm);
@@ -90,6 +93,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current || status === "success") return;
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
     const wantsQuote = intent === "trip" || data.quote === "on";
@@ -112,8 +116,15 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
     setStatus("sending");
     setError("");
     setWhatsappHref(whatsappUrl);
-    const eventId = newAnalyticsEventId();
-    const formRef = generateLeadId();
+    // Keep the same reference for a retry of the same enquiry. A changed
+    // enquiry is a new submission, and the synchronous guard prevents double clicks.
+    const fingerprint = JSON.stringify(parsed);
+    if (submission.current?.fingerprint !== fingerprint) {
+      submission.current = { fingerprint, ref: generateLeadId(), eventId: newAnalyticsEventId() };
+    }
+    const formRef = submission.current.ref;
+    const eventId = submission.current.eventId;
+    submitting.current = true;
 
     try {
       const response = await fetch("/api/enquiry", {
@@ -122,14 +133,14 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
         body: JSON.stringify({ ...parsed, tracking: createFormTracking(formRef, "quick_ask") }),
       });
       const result = await response.json().catch(() => ({ error: t("sendError") }));
-      if (!response.ok) {
+      if (!response.ok || result.ok !== true) {
         setStatus("error");
         setError(typeof result.error === "string" ? result.error : t("sendError"));
         return;
       }
       setSent(parsed);
       setStatus("success");
-      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", {
+      trackAcceptedEnquiry(result, {
         form_name: "quick_ask",
         lead_id: formRef,
         interest: parsed.interest,
@@ -141,6 +152,8 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
     } catch {
       setStatus("error");
       setError(t("sendError"));
+    } finally {
+      submitting.current = false;
     }
   }
 

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { getAttribution } from "@/lib/attribution";
 import { generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
-import { driverGaClientId, trackEvent, trackEcommerceEvent } from "@/lib/analytics";
+import { driverGaClientId, trackEvent, trackEcommerceEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 import { LocaleLink as Link } from "@/components/locale-link";
 import { airportTransferCatalog, chinaServiceDate, isOutsideTransferArea, transferGuidePrice, transferStartingPrice } from "@/lib/driver-airport-transfers";
 import { filterDriverProducts } from "@/lib/driver-product-filter";
@@ -419,7 +419,7 @@ function DriverEnquiryForm({ locale, kind, serviceId }: { locale: Locale; kind: 
         window.location.assign(url.href);
         return;
       }
-      trackEvent(data.screeningPending === true ? "form_submit_success" : "generate_lead", {
+      trackAcceptedEnquiry(data, {
         form_name: formName, lead_type: kind === "custom" ? "private_driver_custom" : "private_driver_product",
         product_id: service?.id || "custom-multi-day", service_category: service?.category || "custom",
         service_direction: isArrival ? arrivalDirection : direction || undefined, hotel_area: isArrival && !secondHub ? hotelArea || undefined : undefined, vehicle_requested: vehicle,

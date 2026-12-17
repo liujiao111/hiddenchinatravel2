@@ -6,7 +6,7 @@ import { EnquirySelect } from "@/components/enquiry-select";
 import { getAttribution } from "@/lib/attribution";
 import { generateLeadId } from "@/lib/whatsapp";
 import { createFormTracking } from "@/lib/lead-ref-client";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 
 const partyOptions = [
   { label: "1", count: 1 }, { label: "2", count: 2 },
@@ -92,7 +92,7 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       if (!response.ok || result.success !== true) throw new Error(result.error || "We could not send your enquiry.");
       setReplyChannel(whatsapp ? "whatsapp" : "email");
       setStatus("success");
-      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", {
+      trackAcceptedEnquiry(result, {
         form_name: "custom_journey_enquiry",
         lead_type: "tailor_made_journey",
         lead_id: leadRef.current || undefined,
