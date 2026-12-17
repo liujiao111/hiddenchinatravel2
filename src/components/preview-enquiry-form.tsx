@@ -92,7 +92,7 @@ export function PreviewEnquiryForm({ locale = "en" }: { locale?: "en" | "zh" }) 
       if (!response.ok || result.success !== true) throw new Error(result.error || "We could not send your enquiry.");
       setReplyChannel(whatsapp ? "whatsapp" : "email");
       setStatus("success");
-      trackEvent("generate_lead", {
+      trackEvent(result.screeningPending === true ? "form_submit_success" : "generate_lead", {
         form_name: "custom_journey_enquiry",
         lead_type: "tailor_made_journey",
         lead_id: leadRef.current || undefined,
