@@ -20,7 +20,13 @@ if (!/^[a-f0-9]{32}$/i.test(accountId)) {
   console.error("[r2-canary] Missing or invalid R2_ACCOUNT_ID");
   process.exit(1);
 }
-if (!/^https:\\/\\//i.test(publicBaseUrl)) {
+let publicUrl;
+try {
+  publicUrl = new URL(publicBaseUrl);
+} catch {
+  publicUrl = null;
+}
+if (!publicUrl || publicUrl.protocol !== "https:") {
   console.error("[r2-canary] Missing or invalid HTTPS R2_PUBLIC_BASE_URL");
   process.exit(1);
 }
