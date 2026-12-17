@@ -99,7 +99,7 @@ test("private bucket rejects HTML, SVG and executable formats", () => {
 
 test("filename sanitizer strips path traversal and control characters", () => {
   assert.equal(sanitizeR2Filename("../../secret.pdf"), "secret.pdf");
-  assert.equal(sanitizeR2Filename("C:\\temp\\passport.jpg"), "passport.jpg");
+  assert.equal(sanitizeR2Filename(String.raw`C:\temp\passport.jpg`), "passport.jpg");
   assert.equal(sanitizeR2Filename("  "), "file");
 });
 
