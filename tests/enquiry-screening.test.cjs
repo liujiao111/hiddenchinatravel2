@@ -116,3 +116,18 @@ test("source routes stage before CRM and mail, payment checkout keeps its separa
  const custom=read("src/app/api/custom-journey/route.ts");assert.ok(custom.indexOf("await createDirectDriverCheckout")<custom.indexOf("await enqueueEnquiry"));assert.match(custom,/screeningPending:true/);
  for(const p of ["contact-form","custom-journey-form","package-enquiry-form","preview-enquiry-form","quick-ask","yunnan-private-driver-booking"])assert.match(read("src/components/"+p+".tsx"),/trackAcceptedEnquiry\((?:result|data),/);
 });
+
+test("driver enquiry screening prioritizes the visitor narrative over generated metadata",()=>{
+ const raw=["Day 1: Xizhou + Zhoucheng walking day; Day 2: Cangshan hike (Zhonghe chairlift / Jade Belt Road)","PRODUCT ID: custom-multi-day","CATEGORY: custom","Service: Custom & Multi-Day Driver","Travel date: 2026-12-19","Pickup: Yupin Villa, Dali","Passengers: 3 adults, 0 children","Requirements: Hello! We are 3 adults (siblings) in Dali 18-21 Dec. We would like a car plus an ENGLISH-SPEAKING GUIDE for two day trips from our villa: Sat 19 Dec, a relaxed walking day in Xizhou and Zhoucheng (Saturday market, Bai courtyards, rice fields, tie-dye if possible). Sun 20 Dec, a Cangshan hike, ideally Zhonghe chairlift and the Jade Belt Road, starting early because of the afternoon wind; a moderate walk is fine. Could you quote for one or both days? We also travel to Xishuangbanna and Jingmai from 23-29 Dec and may need help there too. We arrive in Dali tomorrow evening, so a quick reply by email would be great. Thank you!"].join("\n");
+ const ctx=s.screeningContext(input(raw,{service:"Private driver",travelTiming:"2026-12-19",party:"3 adults, 0 children"}));
+ assert.match(ctx.message,/car plus an ENGLISH-SPEAKING GUIDE/);
+ assert.match(ctx.message,/Could you quote for one or both days/);
+ assert.match(ctx.message,/Xizhou \+ Zhoucheng/);
+ assert.doesNotMatch(ctx.message,/PRODUCT ID:|CATEGORY:|Pickup:|Passengers:/);
+ const evidence="car plus an ENGLISH-SPEAKING GUIDE";
+ assert.equal(s.validateScreeningDecision(valid("travel_enquiry",evidence),ctx).intent,"travel_enquiry");
+ const sparse=s.screeningContext(input("Travelers selected: 3–4\nPRODUCT ID: custom-journey\nEnquiry page: https://example.test/?gclid=secret",{service:"Custom journey",travelTiming:"2026-12",party:"3–4"}));
+ assert.match(sparse.message,/Travelers selected/);
+ assert.doesNotMatch(sparse.message,/gclid|example\.test|PRODUCT ID/);
+ assert.equal(s.validateScreeningDecision(valid("travel_enquiry","Travelers selected"),sparse).intent,"uncertain");
+});
