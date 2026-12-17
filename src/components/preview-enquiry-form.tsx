@@ -72,7 +72,7 @@ export function PreviewEnquiryForm({ locale = "en", journeyTitle }: { locale?: "
       tripLength: days,
       adults: travelers,
       children: 0,
-      destinations: journeyTitle ? "Kunming → Dali → Shaxi → Lijiang → Shangri-La" : "",
+      destinations: journeyTitle ? "Kunming → Dali → Shaxi → Lijiang → Shangri-La → Feilaisi → Shangri-La" : "",
       budget: "Please advise",
       comfort: "Please advise",
       interests: [] as string[],

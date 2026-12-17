@@ -197,7 +197,7 @@ export default async function Home({ params }: Props) {
             duration: T("10 days / 9 nights","10天9晚"),
             fromPrice: T("From US$1,299 per person","每人 US$1,299 起"),
             priceNote: T("Two adults sharing one room","两位成人同住一间房"),
-            features: [T("A night in Shaxi","沙溪住一晚"),T("Jade Dragon Snow Mountain & Tiger Leaping Gorge","玉龙雪山与虎跳峡"),T("Three nights in Shangri-La","香格里拉连住三晚")],
+            features: [T("A night in Shaxi","沙溪住一晚"),T("Jade Dragon Snow Mountain & Tiger Leaping Gorge","玉龙雪山与虎跳峡"),T("Meili Snow Mountain sunrise","梅里雪山日出")],
             ctaLabel: T("View the journey","查看行程"),
             trackingLocation: "home_featured_ten",
           }} />

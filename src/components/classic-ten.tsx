@@ -28,15 +28,15 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
   const source = "/journeys/"+journey.slug;
   const ask = tr("Get My Personalized Quote","获取我的专属报价");
   const whatsapp = buildWhatsAppMessageUrl(tr(
-    "Hi Hidden China Travel, I’m interested in the 10-Day Classic Yunnan Tour from Kunming to Shangri-La, including a night in Shaxi.\nDates: \nTravelers: \nHotel preferences: \nEnglish guide needed: \nReturn to Kunming: ",
-    "您好，我想咨询昆明出发、沙溪住一晚、香格里拉结束的10天经典云南私人游。\n日期：\n人数：\n住宿偏好：\n是否需要英文导游：\n是否返回昆明："));
+    "Hi Hidden China Travel, I’m interested in the 10-Day Classic Yunnan Tour from Kunming to Shangri-La, including Shaxi and Meili Snow Mountain.\nDates: \nTravelers: \nHotel preferences: \nEnglish guide needed: \nReturn to Kunming: ",
+    "您好，我想咨询昆明出发、沙溪与梅里雪山、香格里拉结束的10天经典云南私人游。\n日期：\n人数：\n住宿偏好：\n是否需要英文导游：\n是否返回昆明："));
 
   const price="US$"+f.fromPrice.toLocaleString("en-US");
   const from=tr("From "+price+" per person","每人 "+price+" 起");
   const basis=tr("Based on two adults sharing one room. Your dates, hotels and confirmed services determine the final price.","按两位成人同住一间房计算。实际价格取决于出行日期、酒店和确认的服务。");
-  const stops = [[340,352],[119,302],[119,222],[191,154],[88,37]];
-  const stays=f.route.split(" → ");
-  const mode=tr("Airport transfer|Private car and high-speed train|Car and village walks|Car and old town walk|Car and stone steps|Car, shuttle and cable car|Car and gorge viewpoint|Car and monastery steps|Park shuttle and boardwalk|Airport or station transfer","专车接机|专车与高铁|专车与村落漫步|专车与古镇漫步|专车与石阶步行|专车、景区车与索道|专车与峡谷观景|专车与寺院台阶|景区车与栈道步行|送机或送站").split("|");
+  const stops = [[340,352],[119,302],[119,222],[191,154],[102,90],[47,30]];
+  const stays=f.route.split(" → ").slice(0,6);
+  const mode=tr("Airport transfer|Private car and high-speed train|Car and village walks|Car and old town walk|Car and stone steps|Car, shuttle and cable car|Car and gorge viewpoint|Car and monastery steps|Scenic highland drive|Sunrise and return transfer","专车接机|专车与高铁|专车与村落漫步|专车与古镇漫步|专车与石阶步行|专车、景区车与索道|专车与峡谷观景|专车与寺院台阶|高原风光公路|日出与返程送机站").split("|");
   const cta=ask;
   const faqs=f.faqs.map(x=>[x.question,x.answer]);
   const days=f.itinerary;
@@ -52,10 +52,10 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       <Link href="/licensed-operator">{tr("Licensed operator","持牌旅行社")}</Link><span>{tr("Private group","独立成团")}</span><span>{tr("No shopping stops","无购物")}</span><Link href="/booking">{tr("20% deposit","20%定金")}</Link>
     </div></div>
     <JourneyFactCards id="glance" title={tr("At a glance","旅行亮点")} cards={[
-      { icon:"calendar", title:tr("10 days, 9 nights","10天9晚"), lines:[tr("Five overnight stops","五处住宿地"),f.route] },
+      { icon:"calendar", title:tr("10 days, 9 nights","10天9晚"), lines:[tr("Six overnight stops","六处住宿地"),f.route] },
       { icon:"route", title:tr("Just your group","私人出行"), lines:[tr("Private car and high-speed rail","专车与高铁"),tr("No shopping stops or shared departures.","独立成团，全程无购物安排。")] },
-      { icon:"star", title:tr("One night in Shaxi","沙溪住一晚"), lines:[tr("Two full days in Shangri-La","香格里拉两个整天"),tr("Visit Songzanlin and Pudacuo on separate days.","松赞林寺和普达措各留一天。")] },
-      { icon:"note", title:tr("Tailored quote","单独报价"), lines:[tr("English guide on request","英文导游按需安排"),tr("Based on dates, rooms, party size and guiding days.","根据出行日期、房间数、人数和导游天数核价。")] },
+      { icon:"star", title:tr("One night in Shaxi","沙溪住一晚"), lines:[tr("A night at Feilaisi","飞来寺住一晚"),tr("Tibetan culture and Meili sunrise (weather permitting).","藏族文化与梅里雪山日出（视天气）。")] },
+      { icon:"note", title:tr("Tailored quote","单独报价"), lines:[tr("Chinese driver + English online support","中文司机与英文在线管家"),tr("Based on dates, rooms, party size and guiding days.","根据出行日期、房间数、人数和导游天数核价。")] },
     ]} action={{href:"#plan-form",label:tr("Get My Route & Price","获取我的专属路线与报价")}} />
     <JourneySectionNav links={[
       {href:"#glance",label:tr("At a glance","旅行亮点")},
@@ -70,12 +70,12 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
     <section className="section preview-routes" id="highlights" aria-labelledby="highlights-title">
       <div className="shell">
         <div className="preview-heading">
-          <p className="kicker">{tr("SHAXI · LIJIANG · SHANGRI-LA","沙溪 · 丽江 · 香格里拉")}</p>
+          <p className="kicker">{tr("SHAXI · LIJIANG · SHANGRI-LA · MEILI","沙溪 · 丽江 · 香格里拉 · 梅里")}</p>
           <h2 id="highlights-title">{tr("Journey Highlights","六大旅行体验")}</h2>
         </div>
         <div className={s.highlights}>
           {f.experiences.map(item=><article key={item.title}>
-            <div className={s.scene}><Image src={item.image} alt={item.imageAlt || item.title} fill unoptimized sizes="(max-width:640px) 100vw, (max-width:960px) 48vw, 33vw"/></div>
+            {item.image && <div className={s.scene}><Image src={item.image} alt={item.imageAlt || item.title} fill unoptimized sizes="(max-width:640px) 100vw, (max-width:960px) 48vw, 33vw"/></div>}
             <h3>{item.title}</h3>
             <p>{item.description}</p>
           </article>)}
@@ -87,15 +87,15 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       <div className={s.overview}>
         <figure className={s.map}>
         <svg viewBox="0 0 480 455" role="img" aria-label={f.route}>
-          <path d="M340 352L423 408M119 302L119 222L191 154L124 96L88 37" fill="none" stroke="currentColor" strokeWidth="4"/>
+          <path d="M340 352L423 408M119 302L119 222L191 154L153 122L102 90L47 30" fill="none" stroke="currentColor" strokeWidth="4"/>
           <path d="M340 352Q245 372 119 302" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="9 6"/>
           {stops.map(([x,y],i)=><g key={x+"-"+y}><circle cx={x} cy={y} r="16" fill="currentColor"/><text x={x} y={y+6} fill="white" textAnchor="middle">{i+1}</text><text x={x+23} y={y+6}>{stays[i]}</text></g>)}
-          <circle cx="124" cy="96" r="6"/><text x="142" y="100">{tr("Tiger Leaping Gorge","虎跳峡")}</text>
+          <circle cx="153" cy="122" r="6"/><text x="175" y="126">{tr("Tiger Leaping Gorge","虎跳峡")}</text>
           <circle cx="423" cy="408" r="6"/><text textAnchor="end" x="409" y="415">{tr("Stone Forest","石林")}</text>
           <text x="116" y="387" fill="currentColor">{tr("Train to Dali","高铁至大理")}</text>
-          <text x="432" y="46">↑ N</text>
+          <path d="M47 30Q12 80 102 90" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5"/><text x="432" y="46">↑ N</text>
         </svg>
-        <figcaption>{tr("Overnight stops in order · Dashed line indicates rail · Not to scale","数字为住宿顺序 · 虚线为高铁 · 路线示意图，非等比例")}</figcaption>
+        <figcaption>{tr("Overnight stops in order · Long dashes: rail · Short dashes: return drive · Not to scale","数字为住宿顺序 · 长虚线为高铁 · 短虚线为返程 · 非等比例示意")}</figcaption>
       </figure>
         <table className={s.table}><thead><tr><th scope="col">{tr("Day","天数")}</th><th scope="col">{tr("Route & highlights","行程亮点")}</th><th scope="col">{tr("Overnight","住宿")}</th></tr></thead>
           <tbody>{days.map((d,i)=><tr key={d.days}><th scope="row">{i+1}</th><td>{d.title}</td><td>{i===9?"—":d.meta.replace(/^(Overnight in |住宿 · )/,"")}</td></tr>)}</tbody>
@@ -114,16 +114,16 @@ export function ClassicTen({journey, alternate}:{journey:Journey;alternate?:Loca
       </details>)}
     </div></section>
     <JourneyTrustSection showCredentials={false} showMuslimFriendly={false} hotelCities={["kunming","dali","lijiang","shangri-la"]}
-      kicker={tr("9 NIGHTS · 5 STOPS","9晚 · 5个住宿地")}
+      kicker={tr("9 NIGHTS · 6 STOPS","9晚 · 6个住宿地")}
       heading={tr("Where you’ll stay and how you’ll travel","住宿、车辆与导游")}
-      description={tr("One night in Kunming, two in Dali, one in a Shaxi courtyard inn, two in Lijiang and three in Shangri-La. We’ll confirm the hotels in writing or coordinate pickups at the hotels you book.","昆明1晚、大理2晚、沙溪庭院客栈1晚、丽江2晚、香格里拉3晚。酒店名称书面确认，也可在自订酒店安排接送。")}
-      hotelTitle={tr("Sample stays along the route","沿途酒店示例")} hotelCopy={tr("Photos show examples in four cities. Your Shaxi inn near Sideng Square will be proposed separately, subject to availability.","图中为四个城市的住宿示例。沙溪寺登街附近的客栈将按房态单独推荐。")}
+      description={tr("One night in Kunming, two in Dali, one in Shaxi, two in Lijiang, two in Shangri-La and one in Feilaisi. Four-star-standard accommodation with breakfast is included, with a mountain-view stay at Feilaisi. Hotel names are confirmed in writing.","昆明1晚、大理2晚、沙溪1晚、丽江2晚、香格里拉2晚、飞来寺1晚。包含四星标准住宿及早餐，飞来寺安排雪山观景住宿，具体酒店书面确认。")}
+      hotelTitle={tr("Sample stays along the route","沿途酒店示例")} hotelCopy={tr("Photos show examples in four cities. Shaxi and Feilaisi properties are confirmed separately, subject to availability.","图中为四个城市的住宿示例。沙溪与飞来寺酒店按房态单独确认。")}
       vehicleTitle={tr("A vehicle for your group and luggage","按人数与行李选车")} vehicleCopy={tr("Tell us your group size and number of bags. The vehicles shown are examples. We’ll confirm access and pickup points for old town hotels.","请告知人数和行李件数，图片仅为车型参考。古镇酒店将提前确认通行和接送地点。")}/>
-    <div className="shell preview-heading"><h3>{tr("Your driver and guide","司机和导游")}</h3><p>{tr("Your driver handles transport and usually speaks Chinese. English support is available online. Ask us to quote an English-speaking guide for the days you choose.","司机负责交通，通常说中文。我们提供英文在线支持，需要英文导游可按所选天数单独报价。")}</p></div>
+    <div className="shell preview-heading"><h3>{tr("Your driver and guide","司机和导游")}</h3><p>{tr("Your Chinese-speaking driver handles transport, with English-speaking online trip support included. Add an English-speaking guide on selected days for RMB 1,200 per day per group.","中文司机负责交通，包含英文在线管家服务。英文导游可按需增订，每团每天人民币1,200元。")}</p></div>
     <section className="section preview-inclusions" id="included-excluded"><span id="quote" /><div className="shell">
       <div className="preview-heading"><p className="kicker">{f.duration}</p><h2>{tr("How much does this 10-day Yunnan tour cost?","云南10天私人游多少钱？")}</h2><h3>{from}</h3><p>{basis}</p><p>{tr("We’ll confirm each inclusion and any extra costs in writing before booking.","预订前会书面列出包含项目和需另付的费用。")}</p></div>
       <div className="preview-inclusion-grid">
-      <article><span className="journey-detail-label">{tr("Services we can arrange","可代为安排")}</span><ul>{f.inclusions.map(x=><li key={x}>{x}</li>)}</ul></article>
+      <article><span className="journey-detail-label">{tr("Included in the package","团费包含")}</span><ul>{f.inclusions.map(x=><li key={x}>{x}</li>)}</ul></article>
       <article><span className="journey-detail-label">{tr("Budget separately","另计预算")}</span><ul>{f.exclusions.map(x=><li key={x}>{x}</li>)}</ul></article>
       </div>
     <p className="preview-centered"><Link href="/yunnan-private-tour-cost">{lang === "zh" ? "查看云南私人定制游预算指南：人数、酒店及导游费用 →" : "Read our Yunnan private tour cost guide: group budgets, hotels and guiding →"}</Link></p>
