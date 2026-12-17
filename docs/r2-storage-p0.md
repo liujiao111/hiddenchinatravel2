@@ -56,7 +56,7 @@ For `hct-public-files`:
 4. Do not use the development `r2.dev` URL for production website assets.
 5. Keep private customer documents out of this bucket.
 
-Recommended CORS policy:
+Recommended CORS policy (also applied by `node scripts/configure-r2-cors.mjs`):
 
 ```json
 [
@@ -102,7 +102,13 @@ Recommended CORS policy:
 ]
 ```
 
-For Vercel Preview testing, add the exact preview origin to both CORS policies when needed. Do not use a broad wildcard origin for private files.
+The included script adds the production origins, the stable P0 Preview branch origin, and localhost. It merges its named HCT rule into the existing policy and preserves unrelated rules. It requires a Cloudflare API token with **Workers R2 Storage Write** permission scoped to these two buckets:
+
+```bash
+CLOUDFLARE_API_TOKEN=... node scripts/configure-r2-cors.mjs
+```
+
+This Cloudflare API token is different from the R2 S3 Access Key ID / Secret Access Key used by the application's AWS SDK client. Do not commit either credential. Remove a temporary Cloudflare API token from Vercel after the one-time CORS setup. If a different Preview URL is used later, add that exact origin to both policies. Do not use a broad wildcard origin for private files.
 
 ## 5. Upload policy currently implemented
 
