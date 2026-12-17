@@ -26,7 +26,9 @@
     "remark-gfm": "^4.0.1",
     "resend": "^6.33.0",
     "stripe": "^23.1.0",
-    "@synapxlab/qrcode": "^1.0.0"
+    "@synapxlab/qrcode": "^1.0.0",
+    "@aws-sdk/client-s3": "^3.850.0",
+    "@aws-sdk/s3-request-presigner": "^3.850.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
