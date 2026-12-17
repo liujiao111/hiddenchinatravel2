@@ -116,3 +116,32 @@ test("source routes stage before CRM and mail, payment checkout keeps its separa
  const custom=read("src/app/api/custom-journey/route.ts");assert.ok(custom.indexOf("await createDirectDriverCheckout")<custom.indexOf("await enqueueEnquiry"));assert.match(custom,/screeningPending:true/);
  for(const p of ["contact-form","custom-journey-form","package-enquiry-form","preview-enquiry-form","quick-ask","yunnan-private-driver-booking"])assert.match(read("src/components/"+p+".tsx"),/trackAcceptedEnquiry\((?:result|data),/);
 });
+
+
+const {enquiryEmailText:operatorJourneyMail}=require("../src/lib/custom-journey-enquiry.ts");
+const journeyMailFixture=(extra={})=>({name:"Synthetic Guest",email:"guest@example.test",whatsapp:"+12025550123",travelTiming:"2027-01-28",tripLength:"7",adults:2,children:3,destinations:"Kunming-Dali-Kunming",budget:"Please advise",comfort:"Please advise",interests:[],notes:"",consent:true,website:"",requestId:id,conversionPage:"/private-yunnan-tours",...extra});
+test("driver operator email keeps useful fields and original multiline requirements, without duplicate metadata",()=>{
+ const original="28 Jan: Pick up from airport.\n29 Jan: Sightseeing.\n2 Feb: Airport by 21:30.\nTravelers selected: guest's own wording.";
+ const header=["PRODUCT ID: custom-multi-day","CATEGORY: custom","Service: Custom & Multi-Day Driver","Travel date: 2027-01-28","Pickup time: Not provided (China time)","Travel end date: 2027-02-02","Direction / selected route: Custom","Airport / railway station: Not applicable","Hotel service area: Not applicable","Arrival / departure flight or train: Not supplied","Pickup: Kunming","Drop-off: Kunming","Vehicle requested: Larger vehicle - quote required","Price: manual quote","Passengers: 2 adults, 3 children","Large suitcases: 4","Duration: 7","Stops / day plan: Kunming-Dali-Kunming","Requirements: "+original,"Status: enquiry only; no price, vehicle or payment confirmed","Source page: https://example.test/yunnan-private-driver?gclid=synthetic"];
+ const touch={source:"google",medium:"organic",source_label:"Google Organic",landing_page:"/yunnan-private-driver",params:{gclid:"synthetic"},referrer:"https://google.com",time:"2026-01-01"};
+ const fixture=journeyMailFixture({conversionPage:"/yunnan-private-driver",notes:header.join("\n"),attribution:{version:1,first:touch,last:touch,session:touch,expires:1}});
+ const snapshot=JSON.stringify(fixture),mail=operatorJourneyMail(fixture);
+ assert.equal(JSON.stringify(fixture),snapshot);
+ for(const value of ["New private driver enquiry","Travel dates: 2027-01-28 to 2027-02-02","Trip length: 7","Travelers: 2 adults, 3 children","Large suitcases: 4","Pickup: Kunming","Drop-off: Kunming","Vehicle requested: Larger vehicle - quote required","Price: manual quote","Customer requirements (original):\n"+original,"Status: enquiry only; not a confirmed booking or payment.","Source (browser-reported): google / organic"])assert.ok(mail.includes(value),value);
+ assert.equal(mail.split("Kunming-Dali-Kunming").length,2);
+ assert.doesNotMatch(mail,/PRODUCT ID:|CATEGORY:|Not applicable|Not supplied|Not provided|Please advise|gclid|Enquiry ID:|Passengers:|Duration:|First campaign parameters:/);
+});
+test("tailor-made operator mail retains actual choices and original notes, skips empty defaults",()=>{
+ const notes="Please include a market visit.\nWe have our own hotels.";
+ const fixture=journeyMailFixture({whatsapp:"",budget:"US$1,500–2,500",interests:["Local culture","Not sure yet"],notes});
+ const mail=operatorJourneyMail(fixture);
+ for(const value of ["New tailor-made Yunnan journey enquiry","US$1,500–2,500","Interests: Local culture",notes,"Submission page: /private-yunnan-tours"])assert.ok(mail.includes(value),value);
+ assert.doesNotMatch(mail,/WhatsApp:|Please advise|Not sure yet|Enquiry ID:|Attribution: unavailable/);
+});
+test("unknown driver note format remains visible, and transfer details and zero luggage are not suppressed",()=>{
+ const raw="A legacy request.\nRequirements: preserve all of this.";
+ assert.ok(operatorJourneyMail(journeyMailFixture({conversionPage:"/zh/yunnan-private-driver",notes:raw})).includes(raw));
+ const notes=["PRODUCT ID: airport-transfer","CATEGORY: airport","Service: Airport transfer","Travel date: 2027-01-28","Pickup: Airport","Drop-off: Hotel","Passengers: 2 adults, 3 children","Vehicle requested: Seven-seat car","Stops / day plan: Airport to hotel","Train number: D123","Scheduled arrival time: 17:00 (China time)","Large suitcases: 0","Online guide price: USD 40 per vehicle","Requirements: Please bring a child seat."].join("\n");
+ const mail=operatorJourneyMail(journeyMailFixture({conversionPage:"/zh/yunnan-private-driver",notes}));
+ for(const value of ["Train number: D123","Scheduled arrival time: 17:00 (China time)","Large suitcases: 0","Online guide price: USD 40 per vehicle","Please bring a child seat."])assert.ok(mail.includes(value),value);
+});
