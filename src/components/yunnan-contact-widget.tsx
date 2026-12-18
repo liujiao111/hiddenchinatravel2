@@ -139,10 +139,19 @@ export function YunnanContactWidget() {
     try {
       await navigator.clipboard.writeText(siteConfig.enquiryEmail);
       setCopyStatus(zh ? "已复制邮箱地址" : "Email address copied");
-      record("email_address_copy", "email", generateLeadId());
+      const ref = generateLeadId(); record("email_address_copy", "email", ref); savePassiveRecord(createPassiveRecord(ref, "email_address_copy", "email"));
     } catch { setCopyStatus(zh ? "无法自动复制，请手动复制邮箱地址。" : "Please select and copy the email address manually."); }
     if (copyTimer.current) clearTimeout(copyTimer.current);
     copyTimer.current = setTimeout(() => setCopyStatus(""), 4000);
+  }
+  async function copyWhatsApp() {
+    try {
+      await navigator.clipboard.writeText("+" + new URL(siteConfig.whatsappUrl).pathname.slice(1));
+      setCopyStatus(zh ? "已复制 WhatsApp 号码" : "WhatsApp number copied");
+      const ref=generateLeadId(); record("whatsapp_id_copy","whatsapp",ref); savePassiveRecord(createPassiveRecord(ref,"whatsapp_id_copy","whatsapp"));
+    } catch { setCopyStatus(zh ? "无法自动复制，请手动复制号码。" : "Please select and copy the number manually."); }
+    if(copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current=setTimeout(()=>setCopyStatus(""),4000);
   }
   function changeChannel(next: Channel, focus = false) {
     if (copyTimer.current) clearTimeout(copyTimer.current);
@@ -188,10 +197,10 @@ export function YunnanContactWidget() {
           <div className={styles.channelNotes}>
             <strong>{item === "whatsapp" ? (zh ? "扫码联系旅行顾问" : "Scan to contact our travel team") : (zh ? "添加 Joy 的微信" : "Add Joy on WeChat")}</strong>
             {item === "whatsapp" ? <><p className={styles.desktopHelp}>{zh ? <>用手机相机扫一扫，<br/>在 WhatsApp 上沟通。</> : "Scan with your phone camera to chat on WhatsApp."}</p><p className={styles.mobileHelp}>{zh ? <>用手机浏览？<br/>点击下方直接聊天。</> : "On your phone? Tap below to start chatting."}</p></> : <><p className={styles.desktopHelp}>{zh ? <>打开微信扫一扫，<br/>发送好友申请。</> : "Scan in WeChat and send a friend request."}</p><p className={styles.mobileHelp}>{zh ? <>保存二维码后，<br/>在微信相册中识别。</> : "Save the QR code, then open it in the WeChat scanner."}</p></>}
-            <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : WECHAT_QR_IMAGE} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
+            <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : WECHAT_QR_IMAGE} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item, "floating_contact", item === "whatsapp" ? qrRef : undefined)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        {item === "whatsapp" ? <a className={`button button-primary ${styles.direct}`} href={buildWhatsAppUrl(undefined, locale)} target="_blank" rel="noopener noreferrer" data-cta-location="floating_whatsapp">{zh ? "打开 WhatsApp 聊天" : "Chat on WhatsApp"} <span aria-hidden="true">↗</span></a> : <>
+        {item === "whatsapp" ? <><a className={`button button-primary ${styles.direct}`} href={buildWhatsAppUrl(undefined, locale)} target="_blank" rel="noopener noreferrer" data-cta-location="floating_whatsapp">{zh ? "打开 WhatsApp 聊天" : "Chat on WhatsApp"} <span aria-hidden="true">↗</span></a><div className={styles.idRow}><div><small>WhatsApp</small><strong>{"+"+new URL(siteConfig.whatsappUrl).pathname.slice(1)}</strong></div><button type="button" className={`button button-text ${styles.copy}`} onClick={copyWhatsApp}>{zh ? "复制号码" : "Copy number"}</button></div><div className={styles.status} role="status">{copyStatus}</div></> : <>
           <div className={styles.idRow}><div><small>{zh ? "微信号" : "WeChat ID"}</small><strong>{WECHAT_ID}</strong></div><button type="button" className={`button button-text ${styles.copy}`} onClick={copyWechat}>{copyStatus === (zh ? "已复制微信号" : "WeChat ID copied") ? (zh ? "已复制 ✓" : "Copied ✓") : (zh ? "复制微信号" : "Copy WeChat ID")}</button></div>
           <div className={styles.status} role="status">{copyStatus}</div>
         </>}
@@ -202,7 +211,7 @@ export function YunnanContactWidget() {
           <strong>{zh ? "给旅行顾问发邮件" : "Email our travel team"}</strong>
           <span className={styles.emailAddress}>{siteConfig.enquiryEmail}</span>
         </div>
-        <a className={`button button-primary ${styles.direct}`} href={emailHref} data-cta-location="floating_contact" onClick={() => record("email_click", "email", generateLeadId())}>{zh ? "发送邮件" : "Send an Email"} <span aria-hidden="true">↗</span></a>
+        <a className={`button button-primary ${styles.direct}`} href={emailHref} data-cta-location="floating_contact">{zh ? "发送邮件" : "Send an Email"} <span aria-hidden="true">↗</span></a>
         <div className={styles.emailCopyRow}><button type="button" className={`button button-text ${styles.copy}`} onClick={copyEmail}>{copyStatus === (zh ? "已复制邮箱地址" : "Email address copied") ? (zh ? "已复制 ✓" : "Copied ✓") : (zh ? "复制邮箱地址" : "Copy email address")}</button></div>
         <div className={styles.status} role="status">{copyStatus}</div>
       </div>

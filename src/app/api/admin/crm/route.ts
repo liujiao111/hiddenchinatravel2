@@ -7,6 +7,7 @@ import { processLeadAI } from "@/lib/crm-ai";
 import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
 import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
 import { crmHtml } from "./ui";
+import { contactFilters, listContactEvents, contactEventDetail, contactCustomerSearch } from "@/lib/contact-events";
 import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
 
@@ -119,6 +120,29 @@ export async function POST(request:Request){
     }
     switch(data.action){
       case "identity":return json({user});
+      case "contact_list": {
+        if(user.role!=="admin")return forbidden();
+        const filter=contactFilters(data);if(!filter)return json({error:"筛选无效"},400);
+        return json(await listContactEvents(filter));
+      }
+      case "contact_detail": {
+        if(user.role!=="admin")return forbidden();
+        const ref=clean(data.ref,60).toUpperCase();
+        const result=await contactEventDetail(ref);return result?json(result):json({error:"未找到记录"},404);
+      }
+      case "contact_customers": {
+        if(user.role!=="admin")return forbidden();
+        return json({items:await contactCustomerSearch(clean(data.search,120))});
+      }
+      case "contact_attach": {
+        if(user.role!=="admin")return forbidden();
+        if(!isUuid(data.id)||!(await allowedLead(data.id)))return json({error:"未找到客户"},404);
+        const ref=clean(data.ref,60).toUpperCase();
+        if(!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
+        const record=await findWhatsAppSource(ref);
+        if(!record)return json({error:"来源记录不存在"},404);
+        return await attachRef(data.id,ref,{...record,match_method:"manual"},actorKey(user),scope)?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
+      }
       case "screening_list":{
         if(user.role!=="admin")return forbidden();
         const filter=data.filter??"",page=Number(data.page??0);
@@ -193,7 +217,8 @@ export async function POST(request:Request){
         const requirements=clean(data.requirements,12000),name=clean(data.name,120),email=clean(data.email,254),whatsapp=clean(data.whatsapp,40);
         if(!requirements&&!name&&!email&&!whatsapp)return json({error:"请填写客户信息或原始咨询"},400);
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
-        const ref=clean(data.ref,60).toUpperCase();if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
+        const extracted=Array.from(new Set((requirements.match(/(?:Ref:\s*)HCT-\d{8}-[A-F0-9]{16}/gi)||[]).map(v=>v.match(/HCT-\d{8}-[A-F0-9]{16}/i)![0].toUpperCase())));
+        const ref=clean(data.ref,60).toUpperCase()||((can(scope,"ref")&&extracted.length===1)?extracted[0]:"");if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const attribution=ref?await findWhatsAppSource(ref).catch(()=>null):null;
         const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,details:{operator_created:true},actor:actorKey(user),assignedTo:user.role==="staff"?ownKey:undefined,travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
         if(id&&scope!==undefined&&!(await allowedLead(id)))return json({error:"客户保存结果待核实，请先搜索再重试"},409);

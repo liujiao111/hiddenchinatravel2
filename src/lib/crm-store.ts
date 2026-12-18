@@ -231,7 +231,7 @@ export async function addNote(id:string,note:string,actor?:string,scope?:Scope) 
 }
 export async function attachRef(id:string, ref:string, attribution:unknown, actor?:string,scope?:Scope) {
   if(!/^HCT-\d{8}-[A-F0-9]{16}$/.test(ref)) throw Error("Invalid Ref");
-  const query="INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $1,l.id,$3::jsonb FROM leads l WHERE l.id=$2::uuid AND "+scopeSql(scope)+" ON CONFLICT(ref) DO UPDATE SET attribution=COALESCE(lead_refs.attribution,excluded.attribution) WHERE lead_refs.lead_id=excluded.lead_id RETURNING ref";
+  const query="INSERT INTO lead_refs(ref,lead_id,attribution) SELECT $1,l.id,$3::jsonb FROM leads l WHERE l.id=$2::uuid AND "+scopeSql(scope)+" ON CONFLICT(ref) DO UPDATE SET attribution=COALESCE(NULLIF(lead_refs.attribution,'null'::jsonb),excluded.attribution) WHERE lead_refs.lead_id=excluded.lead_id RETURNING ref";
   const r=await crmSql(actor?"WITH changed AS ("+query+"), audit AS (INSERT INTO crm_audit_logs(actor,action,target_id) SELECT $4,'ref_attach',$2::uuid FROM changed) SELECT ref FROM changed":query,[ref,id,JSON.stringify(attribution||null),...(actor?[actor]:[])]);
   return r.length>0;
 }

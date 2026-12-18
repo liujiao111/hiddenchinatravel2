@@ -31,6 +31,21 @@ function qualificationContext():QualifiedTracking {
 }
 
 
+// Random first-party browser ID only when analytics storage is allowed; no fingerprinting.
+export function contactVisitorId(): string | undefined {
+  if (analyticsDenied()) {
+    try { localStorage.removeItem("hct_contact_visitor_v1"); } catch {}
+    return undefined;
+  }
+  try {
+    const stored = localStorage.getItem("hct_contact_visitor_v1");
+    if (stored && /^[0-9a-f-]{36}$/i.test(stored)) return stored;
+    const id = crypto.randomUUID();
+    localStorage.setItem("hct_contact_visitor_v1", id);
+    return id;
+  } catch { return undefined; }
+}
+
 // Browser helper: never send traveller details to the attribution store or GA.
 export function createFormTracking(ref: string, formName: string, productId = "") {
   const allowed = !analyticsDenied();
@@ -38,22 +53,23 @@ export function createFormTracking(ref: string, formName: string, productId = ""
     ref, form_name: formName, product_id: productId,
     conversion: qualificationContext(),
     conversion_url: allowed ? window.location.href : window.location.origin + window.location.pathname,
-    ...(allowed ? { attribution: getAttribution() } : {}),
+    ...(allowed ? { attribution: getAttribution(), visitor_id: contactVisitorId() } : {}),
   };
 }
 
 export function createPassiveRecord(
   ref: string,
-  status: "qr_view" | "qr_download" | "wechat_id_copy",
-  channel: "whatsapp" | "wechat",
+  status: "qr_view" | "qr_download" | "wechat_id_copy" | "whatsapp_id_copy" | "email_click" | "email_address_copy",
+  channel: "whatsapp" | "wechat" | "email",
+  location = "floating_contact", parentRef?: string,
 ) {
   if (analyticsDenied()) return null;
   const attr = getAttribution();
   return {
-    ref, status, channel,
+    ref, status, channel, visitor_id: contactVisitorId(), ...(parentRef ? {parent_ref:parentRef} : {}),
     captured_at: new Date().toISOString(),
     conversion_url: window.location.href,
-    whatsapp_location: "floating_contact",
+    whatsapp_location: location,
     first: attr.first, last: attr.last, session: attr.session,
   };
 }

@@ -1,8 +1,8 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, createHmac } from "node:crypto";
+import { crmConfigured, crmSql } from "./crm-store";
 
-// Minimal Vercel Blob REST adapter. Reuses the project's existing blob token,
-// without adding a database or new npm dependencies. Records are AES-GCM
-// encrypted before upload into the existing private Vercel Blob store.
+// Unified contact Ref format: new events use CRM Neon; legacy encrypted private
+// Blob records remain compatible for lookup and emergency persistence.
 export const WHATSAPP_REF_PATTERN = /^HCT-\d{8}-[A-F0-9]{16}$/;
 const PREFIX = "private-lead-attribution/v1/";
 const API_VERSION = "12";
@@ -10,8 +10,9 @@ const MAX_BLOB_BYTES = 12_000;
 
 export type SavedWhatsAppSource = {
   ref: string;
-  status: "whatsapp_click_unconfirmed" | "form_submitted" | "qr_view" | "qr_download" | "wechat_id_copy" | "qr_link_open";
-  channel?: "whatsapp" | "wechat" | "form";
+  status: "whatsapp_click_unconfirmed" | "form_submitted" | "qr_view" | "qr_download" | "wechat_id_copy" | "qr_link_open" | "email_click" | "email_address_copy" | "whatsapp_id_copy";
+  channel?: "whatsapp" | "wechat" | "form" | "email";
+  visitor_id?: string;
   form_name?: string;
   form_submission_id?: string;
   product_id?: string;
@@ -87,6 +88,9 @@ function touch(raw: unknown): SafeTouch {
   };
 }
 
+export function validVisitorId(value: unknown): string | undefined {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : undefined;
+}
 export function parseWhatsAppSource(input: unknown): SavedWhatsAppSource | null {
   if (!input || typeof input !== "object") return null;
   const data = input as Record<string, unknown>;
@@ -97,7 +101,7 @@ export function parseWhatsAppSource(input: unknown): SavedWhatsAppSource | null 
   if (!WHATSAPP_REF_PATTERN.test(ref) || !conversionUrl ||
       !Number.isFinite(when) || Math.abs(Date.now() - when) > 10 * 60 * 1000) return null;
   return {
-    ref, status: "whatsapp_click_unconfirmed", captured_at: new Date(when).toISOString(),
+    ref, status: "whatsapp_click_unconfirmed", channel: "whatsapp", ...(validVisitorId(data.visitor_id) ? { visitor_id: validVisitorId(data.visitor_id) } : {}), captured_at: new Date(when).toISOString(),
     conversion_page: new URL(conversionUrl).pathname,
     conversion_url: conversionUrl,
     whatsapp_location: str(data.whatsapp_location, 80),
@@ -113,10 +117,14 @@ export function parsePassiveSource(input: unknown): SavedWhatsAppSource | null {
   if (!base || !input || typeof input !== "object") return null;
   const data = input as Record<string, unknown>;
   const status = data.status;
-  if (status !== "qr_view" && status !== "qr_download" && status !== "wechat_id_copy") return null;
-  const channel = data.channel === "wechat" ? "wechat" : data.channel === "whatsapp" ? "whatsapp" : null;
-  if (!channel || (status === "wechat_id_copy" && channel !== "wechat")) return null;
-  return { ...base, status, channel };
+  const channel = data.channel === "wechat" ? "wechat" : data.channel === "whatsapp" ? "whatsapp" : data.channel === "email" ? "email" : null;
+  if (!channel) return null;
+  if (!((status === "qr_view" || status === "qr_download") && channel !== "email") &&
+      !(status === "wechat_id_copy" && channel === "wechat") &&
+      !(status === "whatsapp_id_copy" && channel === "whatsapp") &&
+      !((status === "email_click" || status === "email_address_copy") && channel === "email")) return null;
+  const parent = str(data.parent_ref, 60).toUpperCase();
+  return { ...base, status, channel, ...(status === "qr_download" && WHATSAPP_REF_PATTERN.test(parent) ? { parent_ref: parent } : {}) };
 }
 
 function credentials() {
@@ -147,7 +155,7 @@ export function decryptRecord(payload: Buffer, token: string): SavedWhatsAppSour
   return JSON.parse(plain.toString("utf8")) as SavedWhatsAppSource;
 }
 
-export async function saveWhatsAppSource(record: SavedWhatsAppSource) {
+async function saveBlobSource(record: SavedWhatsAppSource) {
   const { token, storeId } = credentials();
   const blob = encryptRecord(record, token);
   // Follow the Vercel Blob SDK wire protocol. The request-ID and attempt
@@ -184,7 +192,7 @@ export async function saveWhatsAppSource(record: SavedWhatsAppSource) {
   }
 }
 
-export async function findWhatsAppSource(ref: string): Promise<SavedWhatsAppSource | null> {
+async function findBlobSource(ref: string): Promise<SavedWhatsAppSource | null> {
   if (!WHATSAPP_REF_PATTERN.test(ref)) return null;
   const { token, storeId } = credentials();
   const res = await fetch(`https://${storeId}.private.blob.vercel-storage.com/${blobPath(ref)}?cache=0`, {
@@ -199,4 +207,44 @@ export async function findWhatsAppSource(ref: string): Promise<SavedWhatsAppSour
   const record = decryptRecord(bytes, token);
   if (record.ref !== ref) throw new Error("Mismatched reference");
   return record;
+}
+
+export function contactStorageConfigured() { return crmConfigured() || !!process.env.BLOB_READ_WRITE_TOKEN; }
+
+// Rate limits use a rotating bucket + keyed hash, never retain the raw IP.
+export async function contactEventAllowed(request: Request) {
+  if (!crmConfigured()) return true;
+  const key = process.env.CRM_ADMIN_SECRET;
+  if (!key) return false;
+  const bucket = Math.floor(Date.now() / 600000);
+  const ip = (request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-real-ip") || "unknown").split(",")[0].trim().slice(0, 100);
+  const hash = createHmac("sha256", key).update("contact-event:" + ip).digest("hex");
+  const rows = await crmSql("WITH expired AS (DELETE FROM contact_event_limits WHERE bucket < $1::bigint-6), attempt AS (INSERT INTO contact_event_limits(bucket,client_hash,attempts) VALUES($1::bigint,$2,1) ON CONFLICT(bucket,client_hash) DO UPDATE SET attempts=LEAST(contact_event_limits.attempts+1,301) RETURNING attempts) SELECT attempts FROM attempt", [bucket, hash]);
+  return Number(rows[0]?.attempts) <= 300;
+}
+
+// Neon is authoritative for new events. Existing encrypted Blob refs remain readable;
+// if Neon is unavailable, the old store preserves the reference without blocking a contact.
+export async function saveWhatsAppSource(record: SavedWhatsAppSource) {
+  if (crmConfigured()) {
+    try {
+      await crmSql("WITH added AS (INSERT INTO contact_events(ref,channel,event_type,visitor_id,parent_ref,captured_at,conversion_page,cta_location,first_source,last_source,record) VALUES($1,$2,$3,$4::uuid,$5,$6::timestamptz,$7,$8,$9,$10,$11::jsonb) ON CONFLICT(ref) DO NOTHING RETURNING ref,record) UPDATE lead_refs r SET attribution=added.record FROM added WHERE r.ref=added.ref AND (r.attribution IS NULL OR r.attribution=\x27null\x27::jsonb)", [
+        record.ref, record.channel || "whatsapp", record.status, record.visitor_id || null, record.parent_ref || null,
+        record.captured_at, record.conversion_page, record.whatsapp_location, record.first.source, record.last.source, JSON.stringify(record),
+      ]);
+      return;
+    } catch { console.error("[contact] Neon event persistence failed"); }
+  }
+  await saveBlobSource(record);
+}
+export async function findWhatsAppSource(ref: string): Promise<SavedWhatsAppSource | null> {
+  if (!WHATSAPP_REF_PATTERN.test(ref)) return null;
+  if (crmConfigured()) {
+    try {
+      const rows = await crmSql("SELECT record::text AS record FROM contact_events WHERE ref=$1", [ref]);
+      if (typeof rows[0]?.record === "string") return JSON.parse(rows[0].record) as SavedWhatsAppSource;
+    } catch { console.error("[contact] Neon lookup unavailable"); }
+  }
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  return findBlobSource(ref);
 }

@@ -1,6 +1,6 @@
 import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
 import { createServerScanRecord } from "@/lib/lead-ref";
-import { findWhatsAppSource, saveWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
+import { findWhatsAppSource, saveWhatsAppSource, WHATSAPP_REF_PATTERN, contactEventAllowed } from "@/lib/whatsapp-ref-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   }
   let parent = null;
   try {
-    parent = await findWhatsAppSource(ref);
+    if (await contactEventAllowed(request)) parent = await findWhatsAppSource(ref);
   } catch (error) {
     console.error("QR source lookup failed", error instanceof Error ? error.message : "unknown");
   }
