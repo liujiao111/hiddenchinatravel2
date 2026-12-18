@@ -9,6 +9,24 @@ import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
 import { crmHtml } from "./ui";
 import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
+
+// Amounts are cumulative, in the order currency. Unknown is not zero.
+function preparePaymentPatch(old:Record<string,unknown>,patch:Record<string,unknown>){
+  const has=(key:string)=>Object.hasOwn(patch,key);
+  const amount=(v:unknown)=>{if(v==null||v==="")return null;if((typeof v!=="string"&&typeof v!=="number")||!/^\d{1,10}(\.\d{1,2})?$/.test(String(v)))throw Error("金额必须为非负数字，最多两位小数");return Number(v);};
+  const quote=amount(has("quote_amount")?patch.quote_amount:old.quote_amount);
+  let received=amount(old.received_amount);
+  if(has("currency")&&patch.currency!==old.currency&&received!==null&&received>0&&!has("received_amount"))throw Error("更改币种时，请同时核实并重新填写累计已收款");
+  if(has("received_amount")){received=amount(patch.received_amount);patch.received_amount=received===null?null:String(received);}
+  else if(has("payment_status")&&received===null){
+    if(patch.payment_status==="paid_confirmed"&&quote!==null){received=quote;patch.received_amount=String(quote);}
+    else if(patch.payment_status==="unpaid"){received=0;patch.received_amount="0";}
+  }
+  if(has("received_amount")||received!==null&&(has("quote_amount")||has("payment_status"))){
+    patch.payment_status=received===null?"unknown":quote!==null&&received>=quote?"paid_confirmed":received===0?"unpaid":"deposit_confirmed";
+  }
+}
+
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
@@ -189,6 +207,14 @@ export async function POST(request:Request){
         if(!finance&&Object.keys(patch).some(financialKey))return forbidden();
         if(Object.hasOwn(patch,"internal_notes")&&(typeof patch.internal_notes!=="string"||patch.internal_notes.length>4000))return json({error:"备注最多4000字，请检查内容"},400);
         const old=await allowedLead(data.id);if(!old)return json({error:"未找到客户"},404);
+        const changingPayment=["quote_amount","received_amount","currency","payment_status"].some(k=>Object.hasOwn(patch,k));
+        if(Object.hasOwn(patch,"balance_due"))return json({error:"待收款余额由系统计算"},400);
+        if(Object.hasOwn(patch,"followup_channel")&&!["","whatsapp","email","wechat"].includes(String(patch.followup_channel)))return json({error:"跟进渠道无效"},400);
+        if(Object.hasOwn(patch,"extra_cost")){if(patch.extra_cost!==null&&patch.extra_cost!==""&&Number(patch.extra_cost)!==0)return json({error:"额外成本已停用"},400);delete patch.extra_cost;}
+        if(changingPayment){
+          if(data.updated_at!=null&&data.updated_at!==String(old.updated_at))return json({error:"金额记录已变化，请刷新后再登记"},409);
+          try{preparePaymentPatch(old,patch);}catch(e){return json({error:e instanceof Error?e.message:"金额无效"},400);}
+        }
         // Cached legacy admin clients may submit the historical free-text
         // owner field. Preserve an unchanged legacy value; otherwise resolve
         // an exact active username or ID to the canonical assignment key.
@@ -242,7 +268,7 @@ export async function POST(request:Request){
           }
         }
         if(!assignment&&!Object.keys(patch).length)return json({ok:true});
-        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")&&!changingTravelDates?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")&&!changingTravelDates&&!changingPayment?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||""),old))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "resolve_import_review": {
         if(!finance)return forbidden();
