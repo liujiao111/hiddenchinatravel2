@@ -30,7 +30,7 @@ async function mockSql(q,p=[]){
  throw Error("Unexpected SQL: "+q);
 }
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},assignmentUsers:async()=>[{id:"admin",username:"admin",is_active:true},...users.values()],assignLeads:async(ids,target)=>{if(!ids.includes(id))return false;saved.assigned_to=target;return true;},createLead:async v=>{saved={...v,assigned_to:v.assignedTo,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p,actor,guard,assignment)=>{if(v!==id)return false;Object.assign(saved,p);if(assignment)saved.assigned_to=assignment.target;return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),overviewDashboard:async(scope,key,from,to)=>({stats:{travel:3},rows:[{currency:"CNY",booked_amount:200,ground_cost:100,estimated_profit:100}],range:{from,to},testScope:scope,testOverview:key}),listLeads:async(...args)=>{listArgs=args;return {items:saved&&(!args[12]?.ownerKey||saved.assigned_to===args[12].ownerKey)&&(!args[13]||saved.assigned_to===args[13])?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
+ if(request==="@/lib/crm-store")return {CrmTripDateError:class CrmTripDateError extends Error{},channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},assignmentUsers:async()=>[{id:"admin",username:"admin",is_active:true},...users.values()],assignLeads:async(ids,target)=>{if(!ids.includes(id))return false;saved.assigned_to=target;return true;},createLead:async v=>{saved={...v,assigned_to:v.assignedTo,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p,actor,guard,assignment)=>{if(v!==id)return false;Object.assign(saved,p);if(assignment)saved.assigned_to=assignment.target;return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),overviewDashboard:async(scope,key,from,to)=>({stats:{travel:3},rows:[{currency:"CNY",booked_amount:200,ground_cost:100,estimated_profit:100}],range:{from,to},testScope:scope,testOverview:key}),listLeads:async(...args)=>{listArgs=args;return {items:saved&&(!args[12]?.ownerKey||saved.assigned_to===args[12].ownerKey)&&(!args[13]||saved.assigned_to===args[13])?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
  if(request==="@/lib/crm-accounts")return native.call(this,path.join(root,"src/lib/crm-accounts.ts"),parent,isMain);
  if(request==="@/lib/whatsapp-ref-store")return {WHATSAPP_REF_PATTERN:/^HCT-\d{8}-[A-F0-9]{16}$/,findWhatsAppSource:async()=>({status:"form_submitted"})};
  if(request==="@/lib/crm-ai")return {};
@@ -193,4 +193,37 @@ test("admin owner editor receives fresh candidates and legacy owner payloads can
  const staff=await (await post({action:"detail",id},sc)).json();assert.equal(staff.editor.can_assign,false);assert.deepEqual(staff.editor.assignment_users,[]);
  for(const patch of [{owner:"admin"},{assigned_to:"admin"}])assert.equal((await post({action:"edit",id,patch},sc)).status,403);
  assert.equal((await post({action:"edit",id,patch:{assigned_to:"admin"}},ac)).status,200);assert.equal(saved.assigned_to,"admin");
+});
+
+test("order date edits reject conflicts with unchanged date, allow valid paired corrections and clearing",async()=>{
+ attempts=0;
+ const login=await post({action:"login",password});const cookie=login.headers.get("set-cookie").split(";")[0];
+ saved={id,name:"Synthetic completed order",category:"travel",status:"completed",service:"private_driver",departure_date:"2026-11-30",return_date:"2026-12-01",trip_days:2,updated_at:"2026-12-11T01:00:00Z"};
+ for(const patch of [{departure_date:"2026-12-02"},{return_date:"2026-11-29"},{return_date:"2027-12-01"}]){
+  const response=await post({action:"edit",id,patch},cookie);
+  assert.equal(response.status,400);assert.equal((await response.json()).code,"INVALID_TRIP_DATE_RANGE");
+  assert.equal(saved.departure_date,"2026-11-30");assert.equal(saved.return_date,"2026-12-01");
+ }
+ const invalid=await post({action:"edit",id,patch:{return_date:"2026-02-30"}},cookie);assert.equal(invalid.status,400);assert.equal((await invalid.json()).code,"INVALID_TRIP_DATE");
+ assert.equal((await post({action:"edit",id,patch:{departure_date:"2026-12-03",return_date:"2026-12-04"}},cookie)).status,200);
+ assert.equal(saved.departure_date,"2026-12-03");assert.equal(saved.return_date,"2026-12-04");
+ assert.equal((await post({action:"edit",id,patch:{return_date:""}},cookie)).status,200);
+ assert.equal(saved.return_date,"");
+ assert.equal((await post({action:"edit",id,patch:{internal_notes:"Confirmed change"}},cookie)).status,200);
+});
+
+test("database date constraint yields a safe actionable error without leaking row details",async()=>{
+ const {crmSql,CrmTripDateError}=require("../src/lib/crm-store.ts");
+ const originalFetch=global.fetch,originalUrl=process.env.CRM_DATABASE_URL,originalLog=console.error;
+ const logs=[];
+ try{
+  process.env.CRM_DATABASE_URL="postgresql://synthetic:synthetic@test.neon.tech/hct_crm";
+  console.error=(...args)=>logs.push(args.join(" "));
+  global.fetch=async()=>({ok:false,status:400,json:async()=>({code:"23514",constraint:"leads_trip_dates_check",detail:"private synthetic row"})});
+  await assert.rejects(()=>crmSql("SELECT 1"),error=>error instanceof CrmTripDateError&&error.message.includes("结束日期"));
+  assert.match(logs.join(" "),/leads_trip_dates_check/);assert.doesNotMatch(logs.join(" "),/private synthetic row/);
+ }finally{
+  global.fetch=originalFetch;console.error=originalLog;
+  if(originalUrl===undefined)delete process.env.CRM_DATABASE_URL;else process.env.CRM_DATABASE_URL=originalUrl;
+ }
 });

@@ -10,6 +10,7 @@ export const statuses = ["new","following","quote_pending","quoted","payment_pen
 export const channels = ["form","email","whatsapp","wechat","manual"] as const;
 export const paymentStatuses = ["unknown","unpaid","deposit_confirmed","paid_confirmed"] as const;
 export const currencies = ["CNY","USD","EUR","GBP","JPY","MYR","SGD","AUD","THB"] as const;
+export class CrmTripDateError extends Error {}
 export const crmConfigured = () => !!process.env.CRM_DATABASE_URL && !process.env.NODE_TEST_CONTEXT;
 export const clean = (v: unknown, max = 4000) => typeof v === "string" ? v.replace(/\u0000/g,"").trim().slice(0,max) : "";
 export const isUuid = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
@@ -26,7 +27,18 @@ export async function crmSql(query: string, params: Params = []): Promise<Row[]>
     body:JSON.stringify({query,params:params.map(v=>v === null ? null : String(v))}),
     signal:AbortSignal.timeout(9000)
   });
-  if (!response.ok) {let code="unknown";try{const error=await response.json() as {code?:unknown};if(typeof error.code==="string"&&/^[0-9A-Z]{5}$/.test(error.code))code=error.code;}catch{}console.error("[crm] database SQLSTATE",code,"HTTP",response.status);throw Error("CRM database request failed: "+response.status); }
+  if (!response.ok) {
+    let code="unknown",constraint="";
+    try{
+      const error=await response.json() as {code?:unknown;constraint?:unknown};
+      if(typeof error.code==="string"&&/^[0-9A-Z]{5}$/.test(error.code))code=error.code;
+      if(typeof error.constraint==="string"&&/^[a-z][a-z0-9_]{0,62}$/.test(error.constraint))constraint=error.constraint;
+    }catch{}
+    // Never log the database error message or row detail: these can contain customer information.
+    console.error("[crm] database SQLSTATE",code,"HTTP",response.status,"constraint",constraint||"unknown");
+    if(code==="23514"&&constraint==="leads_trip_dates_check")throw new CrmTripDateError("结束日期不能早于出发日期，且旅行跨度不能超过366天。请同时核对两个日期。");
+    throw Error("CRM database request failed: "+response.status);
+  }
   const data = await response.json() as {rows?: Row[]};
   if (!Array.isArray(data.rows)) throw Error("CRM database response invalid");
   return data.rows;

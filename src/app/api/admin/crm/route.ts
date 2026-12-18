@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, createUser, updateUser, actorKey } from "@/lib/crm-accounts";
 
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
-import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, CrmTripDateError, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
 import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
@@ -210,6 +210,20 @@ export async function POST(request:Request){
         }
         if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
+        const changingTravelDates=Object.hasOwn(patch,"departure_date")||Object.hasOwn(patch,"return_date");
+        if(changingTravelDates){
+          let departure:string|null,returnDate:string|null;
+          try{
+            for(const key of ["departure_date","return_date"]){if(Object.hasOwn(patch,key)&&patch[key]!=null&&typeof patch[key]!=="string")throw Error("Invalid date");}
+            departure=optionalDate(Object.hasOwn(patch,"departure_date")?patch.departure_date:old.departure_date);
+            returnDate=optionalDate(Object.hasOwn(patch,"return_date")?patch.return_date:old.return_date);
+          }catch{return json({error:"出发日期或结束日期无效，请填写正确日期",code:"INVALID_TRIP_DATE"},400);}
+          if(departure&&returnDate){
+            if(returnDate<departure)return json({error:"结束日期（"+returnDate+"）不能早于出发日期（"+departure+"）。请同时核对两个日期。",code:"INVALID_TRIP_DATE_RANGE"},400);
+            const span=(Date.parse(returnDate)-Date.parse(departure))/86400000+1;
+            if(span>366)return json({error:"旅行日期跨度不能超过366天，请核对出发日期和结束日期",code:"INVALID_TRIP_DATE_RANGE"},400);
+          }
+        }
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
         let assignment:Parameters<typeof updateLead>[4];
         if(Object.hasOwn(patch,"assigned_to")){
@@ -227,7 +241,7 @@ export async function POST(request:Request){
           }
         }
         if(!assignment&&!Object.keys(patch).length)return json({ok:true});
-        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")&&!changingTravelDates?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
@@ -252,5 +266,5 @@ export async function POST(request:Request){
       }
       default:return json({error:"Unknown action"},400);
     }
-  }catch{console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
+  }catch(error){if(error instanceof CrmTripDateError)return json({error:error.message,code:"INVALID_TRIP_DATE_RANGE"},400);console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
 }
