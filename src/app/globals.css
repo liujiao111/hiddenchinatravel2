@@ -2940,6 +2940,8 @@ body:has([role="dialog"][aria-modal="true"]) .wa-float {display:none!important}
 
 /* Shared traveler story cards: editorial photos remain free of text overlays. */
 .traveler-story-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-6); margin-top:var(--space-6); }
+.traveler-story-grid.traveler-story-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:980px) { .traveler-story-grid.traveler-story-three { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .traveler-story-grid.traveler-story-single { grid-template-columns:minmax(0,1fr); max-width:900px; margin-inline:auto; }
 .traveler-story-card { display:flex; min-width:0; flex-direction:column; overflow:hidden; border:1px solid var(--color-border); border-radius:var(--radius-card); background:var(--color-surface-soft); box-shadow:var(--shadow-card); color:var(--color-ink); }
 .traveler-story-card:hover { box-shadow:var(--shadow-card-hover); }
@@ -2958,7 +2960,7 @@ body:has([role="dialog"][aria-modal="true"]) .wa-float {display:none!important}
 .traveler-story-inline .traveler-story-copy h3 { margin:0; font-size:1.35rem; }
 .traveler-story-inline .traveler-story-copy p { margin:0; }
 @media(max-width:700px) {
-  .traveler-story-grid,.traveler-story-single .traveler-story-card { grid-template-columns:minmax(0,1fr); }
+  .traveler-story-grid,.traveler-story-grid.traveler-story-three,.traveler-story-single .traveler-story-card { grid-template-columns:minmax(0,1fr); }
   .traveler-story-copy { padding:var(--space-4); }
 }
 

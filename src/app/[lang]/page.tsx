@@ -245,7 +245,7 @@ export default async function Home({ params }: Props) {
     </section>
 
     <Testimonials />
-    <RelatedTravelerStories locale={lang} context={{ featured: true }} />
+    <RelatedTravelerStories locale={lang} context={{ featured: true }} limit={3} />
 
     <section className="about-feature reverse home-founder" id="joy">
       <div className="about-feature-image">
@@ -293,17 +293,11 @@ export default async function Home({ params }: Props) {
       </div>
     </section>
 
-    <section className="cta-band final-cta" id="plan">
-      <Image src="/home/plan-journey.webp" alt={t("finalAlt")} fill sizes="100vw" />
-      <div className="hero-shade" />
+    <section className="journey-final-cta" id="plan">
       <div>
-        <h2>{t("finalHeading")}</h2>
-        <p>{t("finalText")}</p>
-        <div className="hero-actions">
-          <EnquireLink data-cta-location="home_final_custom" className="button button-primary">{t("cta")}</EnquireLink>
-          <Link href={whatsapp} data-cta-location="home_final_whatsapp" className="button button-light">{t("finalWhatsapp")}</Link>
-        </div>
-        <p className="final-cta-trust">{t("finalTrust")}</p>
+        <h2>{T("Your Yunnan journey starts with a conversation.", "一段云南旅程，从一次沟通开始。")}</h2>
+        <span>{T("Tell us about your party and interests. Get a suggested route and initial price range, with no commitment to book.", "告诉我们同行人数和旅行兴趣，即可获取参考路线与初步报价，无需立即预订。")}</span>
+        <EnquireLink data-cta-location="home_final_custom" className="button button-light">{T("Get a Suggested Route & Price", "获取定制路线与报价")}</EnquireLink>
       </div>
     </section>
     <ContentFooter reviewsInPage />

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LocaleLink as Link } from "@/components/locale-link";
+import { saraStory } from "@/lib/sara-traveler-story";
 import { guestReviews } from "@/lib/guest-reviews";
 import type { TravelJournal } from "@/lib/travel-journals";
 import { selectTravelerStories, type StoryContext } from "@/lib/traveler-story-recommendations";
@@ -28,9 +29,28 @@ export function TravelerStoryCard({ journal, locale, focus }: { journal: TravelJ
   );
 }
 
+export function SaraTravelerStoryCard({ locale }: { locale: Locale }) {
+  return (
+    <Link className="traveler-story-card" href="/traveler-stories/dali-shaxi-lijiang-family-private-driver">
+      <figure className="traveler-story-media">
+        <Image src="/assets/traveler-stories/sara-dali-lijiang/hero-family-valley.webp" alt={locale === "zh" ? "一个西班牙家庭从山景处望向云南山谷" : "A Spanish family looking across a Yunnan mountain valley"} fill sizes="(max-width: 700px) 90vw, 560px" />
+      </figure>
+      <div className="traveler-story-copy">
+        <p className="kicker">{saraStory[locale].traveler} · {locale === "zh" ? "云南家庭旅行" : "Yunnan family travel"}</p>
+        <h3>{saraStory[locale].title}</h3>
+        <p>{saraStory[locale].subtitle}</p>
+        <span className="traveler-story-action">{locale === "zh" ? "阅读完整旅行故事 →" : "Read their full story →"}</span>
+      </div>
+    </Link>
+  );
+}
+
 export function RelatedTravelerStories({ locale, context, focus, limit = 2, compact = false, similarRoute = false, showArchive = true }: { locale: Locale; context: StoryContext; focus?: Focus; limit?: number; compact?: boolean; similarRoute?: boolean; showArchive?: boolean }) {
   const stories = selectTravelerStories(locale, context, limit);
-  if (!stories.length) return null;
+  // Sara has a dedicated published story page outside the journal data.
+  const showSara = context.featured === true && stories.length < limit;
+  const count = stories.length + Number(showSara);
+  if (!count) return null;
   const zh = locale === "zh";
   const title = similarRoute ? (zh ? "相似路线的真实旅行故事" : "Real journeys on similar routes")
     : focus === "driver" ? (zh ? "与当地司机同行的真实经历" : "Real experiences with local drivers")
@@ -44,8 +64,9 @@ export function RelatedTravelerStories({ locale, context, focus, limit = 2, comp
         <h2>{title}</h2>
         {similarRoute && <p>{zh ? "这些为独立定制案例，并非本页固定套餐的购买记录。" : "These are individually planned journeys, not reviews of this exact package."}</p>}
       </header>
-      <div className={stories.length === 1 ? "traveler-story-grid traveler-story-single" : "traveler-story-grid"}>
+      <div className={count === 1 ? "traveler-story-grid traveler-story-single" : count === 3 ? "traveler-story-grid traveler-story-three" : "traveler-story-grid"}>
         {stories.map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={locale} focus={focus} />)}
+        {showSara && <SaraTravelerStoryCard locale={locale} />}
       </div>
       {showArchive && <p className="traveler-story-archive"><Link className="section-heading-link" href="/traveler-stories">{zh ? "查看全部游客故事 →" : "Explore all traveler stories →"}</Link></p>}
     </div>
