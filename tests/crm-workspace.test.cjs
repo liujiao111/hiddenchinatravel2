@@ -141,3 +141,24 @@ test("fresh detail capabilities render all active owner options independent of c
 
  test("overview puts cohort conversion and separate currency money cards before workbench; no unauthorized profit",async()=>{const period=d=>({...d,stats:{travel:32,booked:11,cohort_booked:9,conversion_rate:28.13},rows:[{currency:"CNY",booked_count:10,booked_amount:1234,booked_amount_count:9,estimated_profit:120,profit_count:8,actual_profit:0},{currency:"USD",booked_count:1,booked_amount:200,booked_amount_count:1,estimated_profit:null,profit_count:0,actual_profit:null}]});for(const user of [{role:"admin",finance_access:true,export_access:true},{role:"staff",menu_permissions:["overview","tourCustomers"],finance_access:false,export_access:false}]){const f=fixture(guests,user,period);try{await until(()=>f.$("overviewMoney").children.length>0);const card=f.d.querySelector('[data-overview-metric="conversion_rate"]');assert.match(card.textContent,/28\.13%/);assert.match(card.textContent,/9 \/ 32/);assert.ok(f.$("stats").compareDocumentPosition(f.$("workCards"))&f.dom.window.Node.DOCUMENT_POSITION_FOLLOWING);assert.ok(f.$("workCards").compareDocumentPosition(f.$("cumulative"))&f.dom.window.Node.DOCUMENT_POSITION_FOLLOWING);const money=f.d.querySelector('[data-overview-money="booked_amount"]');assert.equal(money.querySelector('[data-overview-currency="CNY"]').textContent,"CNY 1,234.00");assert.equal(money.querySelector('[data-overview-currency="USD"]').textContent,"USD 200.00");assert.equal(!!f.d.querySelector('[data-overview-money="estimated_profit"]'),user.role==="admin");assert.deepEqual(f.errors,[]);}finally{f.dom.window.close();}}});
  test("business metric SQL excludes tagged QA without changing ordinary lead lists",()=>{const s=fs.readFileSync(path.join(__dirname,"../src/lib/crm-store.ts"),"utf8");assert.match(s,/const realBusinessLeadSql=.*HCT QA TEST%.*@example\.test/);const overview=s.slice(s.indexOf("export async function overviewDashboard"));assert.match(overview,/realBusinessLeadSql/);const list=s.slice(s.indexOf("export async function listLeads"),s.indexOf("export async function leadDetail"));assert.doesNotMatch(list,/realBusinessLeadSql/);});
+
+test("all order lists show customer country, including staff and missing countries",async()=>{
+ const orders=[{...guests[0],status:"booked",service:"private_driver",country:"Italy"},{...guests[1],service:"private_tour",country:"USA"},{...guests[1],id:"missing-country",service:"private_driver",country:""}];
+ for(const user of [{role:"admin",finance_access:true,export_access:true},{role:"staff",menu_permissions:["orders","tourOrders","driverOrders"],finance_access:false,export_access:false}]){
+  const f=fixture(orders,user);
+  try{
+   await until(()=>!f.$("app").hidden);
+   f.change("columnView","compact");
+   for(const [tab,expected] of [["orders",["Italy","USA","—"]],["tourOrders",["USA"]],["driverOrders",["Italy","—"]]]){
+    f.d.querySelector('[data-tab="'+tab+'"]').click();
+    await until(()=>f.$("rows").children.length===expected.length);
+    assert.equal(f.$("tableHead").children[1].textContent,"国家 / 地区");
+    assert.deepEqual([...f.$("rows").querySelectorAll('td[data-label="国家 / 地区"]')].map(td=>td.textContent),expected);
+    if(user.role==="staff")assert.doesNotMatch(f.$("tableHead").textContent,/地接价|总利润/);
+   }
+   f.change("columnView","full");
+   assert.deepEqual([...f.$("rows").querySelectorAll('td[data-label="国家 / 地区"]')].map(td=>td.textContent),["Italy","—"]);
+   assert.deepEqual(f.errors,[]);
+  }finally{f.dom.window.close();}
+ }
+});
