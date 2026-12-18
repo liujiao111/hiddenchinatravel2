@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, createUser, updateUser, actorKey } from "@/lib/crm-accounts";
 
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
-import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, CrmTripDateError, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, CrmTripDateError, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads, resolveImportReview } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
 import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
@@ -162,7 +162,8 @@ export async function POST(request:Request){
         const lead=await allowedLead(data.id);if(!lead)return json({error:"未找到客户"},404);
         // Derive editor capabilities from the authenticated session on every
         // detail request, rather than relying on a cached browser identity.
-        const editor={can_assign:user.role==="admin",assignment_users:user.role==="admin"?await assignmentUsers():[]};
+        const details=lead.details as Record<string,unknown>|null;
+        const editor={can_assign:user.role==="admin",assignment_users:user.role==="admin"?await assignmentUsers():[],can_resolve_import_review:finance&&lead.category==="travel"&&typeof details?.review==="string"};
         return json({...safeData(lead),editor});
       }
       case "create":{
@@ -242,6 +243,15 @@ export async function POST(request:Request){
         }
         if(!assignment&&!Object.keys(patch).length)return json({ok:true});
         return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")&&!changingTravelDates?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+      }
+      case "resolve_import_review": {
+        if(!finance)return forbidden();
+        if(!isUuid(data.id)||typeof data.updated_at!=="string")return json({error:"核对请求无效，请刷新后重试"},400);
+        const lead=await allowedLead(data.id);if(!lead)return json({error:"未找到客户"},404);
+        const details=lead.details as Record<string,unknown>|null;
+        if(lead.category!=="travel"||typeof details?.review!=="string")return json({error:"没有可清除的历史待核对标记"},409);
+        if(data.updated_at!==String(lead.updated_at))return json({error:"记录已变化，请刷新详情并重新核对"},409);
+        return await resolveImportReview(data.id,data.updated_at,actorKey(user),scope)?json({ok:true}):json({error:"记录已变化，请刷新详情并重新核对"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);

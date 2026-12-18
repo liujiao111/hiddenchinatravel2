@@ -218,6 +218,11 @@ export async function updateLead(id:string, patch:Row, actor?:string, guard?:{sc
   const rows=await crmSql("WITH changed AS (UPDATE leads l SET "+sets.join(",")+",updated_at=now() WHERE id=$1::uuid"+where+" RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'update',$"+bodyParam+(actor?",$"+actorParam:"")+" FROM changed) SELECT id FROM changed",params);
   return rows.length>0;
 }
+// Only clear a historical import-review flag after an authorized explicit confirmation.
+export async function resolveImportReview(id:string,updatedAt:string,actor:string,scope?:Scope) {
+  const rows=await crmSql("WITH changed AS (UPDATE leads l SET details=jsonb_set(l.details-'review','{import_review_resolutions}',COALESCE(l.details->'import_review_resolutions','[]'::jsonb)||jsonb_build_array(jsonb_build_object('reason',l.details->>'review','resolved_at',now(),'resolved_by',$3::text)),true),updated_at=now() WHERE l.id=$1::uuid AND l.category='travel' AND l.details->>'review' IS NOT NULL AND l.updated_at=$2::timestamptz AND "+scopeSql(scope)+" RETURNING id), audit AS (INSERT INTO lead_activities(lead_id,kind,body,actor) SELECT id,'update','历史数据核对完成：已人工确认并清除待核对标记',$3 FROM changed) SELECT id FROM changed",[id,updatedAt,actor]);
+  return rows.length>0;
+}
 export async function addNote(id:string,note:string,actor?:string,scope?:Scope) {
   const body=clean(note,12000); if(!body) throw Error("Note required");
   const rows=await crmSql("WITH changed AS (UPDATE leads l SET updated_at=now() WHERE id=$1::uuid AND "+scopeSql(scope)+" RETURNING id) INSERT INTO lead_activities(lead_id,kind,body"+(actor?",actor":"")+") SELECT id,'note',$2"+(actor?",$3":"")+" FROM changed RETURNING id",[id,body,...(actor?[actor]:[])]);

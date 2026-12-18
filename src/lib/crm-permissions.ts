@@ -54,7 +54,7 @@ export function scopeSql(scope:Scope,view=""){
 export const financialKey=(key:string)=>/(?:profit|cost|settled_on)/i.test(key);
 export function redactFinance<T>(value:T):T{
   if(Array.isArray(value))return value.map(v=>redactFinance(v)) as T;
-  if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).filter(([key])=>!financialKey(key)).map(([key,v])=>[key,redactFinance(v)])) as T;
+  if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).filter(([key])=>!financialKey(key)&&key!=="import_review_resolutions").map(([key,v])=>[key,redactFinance(v)])) as T;
   return value;
 }
 export function nextRecord(row:Record<string,unknown>,patch:Record<string,unknown>){
