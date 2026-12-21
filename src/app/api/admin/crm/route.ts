@@ -7,6 +7,8 @@ import { processLeadAI } from "@/lib/crm-ai";
 import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
 import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
 import { crmHtml } from "./ui";
+import { handleCrmFiles } from "../../../../lib/crm-files";
+import { CrmFileError, MAX_FILE_JSON } from "../../../../lib/crm-files-policy";
 import { contactFilters, listContactEvents, contactEventDetail, contactCustomerSearch } from "@/lib/contact-events";
 import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
 
@@ -75,7 +77,7 @@ export async function GET(request:Request){
       return json({ready:true});
     }catch(error){console.error("[crm] readiness failed",error instanceof Error?error.message:"unknown");return json({ready:false},503);}
   }
-  return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+  return new Response(crmHtml,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; img-src 'self' https://img.hiddenchinatravel.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
 }
 export async function POST(request:Request){
   const origin=request.headers.get("origin"), site=request.headers.get("sec-fetch-site");
@@ -83,7 +85,7 @@ export async function POST(request:Request){
   if(!request.headers.get("content-type")?.startsWith("application/json"))return json({error:"Invalid content type"},415);
   if(!crmConfigured()||secret().length<6)return json({error:"CRM 暂未配置"},503);
   let data:Record<string,unknown>;
-  try{const raw=await request.text();if(raw.length>30000)return json({error:"请求过长"},413);data=JSON.parse(raw);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();}catch{return json({error:"Invalid JSON"},400);}
+  try{const length=Number(request.headers.get("content-length")||0);if(length>MAX_FILE_JSON)return json({error:"请求过长"},413);const raw=await request.text();if(raw.length>MAX_FILE_JSON)return json({error:"请求过长"},413);data=JSON.parse(raw);if(!data||typeof data!=="object"||Array.isArray(data))throw Error();if(raw.length>30000&&data.action!=="files_chunk")return json({error:"请求过长"},413);}catch{return json({error:"Invalid JSON"},400);}
   if(data.action==="login"){
     try{const limit=await loginLimit(request);if(!limit.allowed)return json({error:"尝试次数过多，请稍后再试"},429,{"Retry-After":String(limit.retryAfter)});}catch(error){console.error("[crm] login limit unavailable",error instanceof Error?error.message:"unknown");return json({error:"登录服务数据库连接异常"},503);}
     try {
@@ -109,6 +111,7 @@ export async function POST(request:Request){
   const forbidden=()=>json({error:"没有此项操作权限"},403);
   const allowedLead=async(id:string)=>{const lead=await leadDetail(id);return lead&&mayRecord(scope,lead)?lead:null;};
   try{
+    if(typeof data.action==="string"&&data.action.startsWith("files_"))return json(await handleCrmFiles(data,{actor:actorKey(user),admin:user.role==="admin",finance,secret:secret(),allowedLead}));
     if(data.action==="users_list"||data.action==="user_create"||data.action==="user_update"){
       if(user.role!=="admin")return json({error:"仅管理员可操作"},403);
       if(data.action==="users_list")return json({items:await listUsers()});
@@ -327,5 +330,5 @@ export async function POST(request:Request){
       }
       default:return json({error:"Unknown action"},400);
     }
-  }catch(error){if(error instanceof CrmTripDateError)return json({error:error.message,code:"INVALID_TRIP_DATE_RANGE"},400);console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
+  }catch(error){if(error instanceof CrmFileError)return json({error:error.message},400);if(error instanceof CrmTripDateError)return json({error:error.message,code:"INVALID_TRIP_DATE_RANGE"},400);console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
 }
