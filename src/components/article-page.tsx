@@ -18,7 +18,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { SiteHeader } from "@/components/site-header";
 import { TopicNavigation } from "@/components/topic-navigation";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppMessageUrl, buildWhatsAppUrl } from "@/lib/whatsapp";
 import { breadcrumbList } from "@/components/json-ld";
 
 function formatDate(value: string, locale: AppLocale) {
@@ -38,6 +38,12 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
   const t = await getTranslations({ locale: lang, namespace: "article" });
   const tMobile = await getTranslations({ locale: lang, namespace: "mobileCta" });
   const whatsapp = buildWhatsAppUrl(undefined, lang === "zh" ? "zh" : "en");
+  const transferBannerMarker = "<!-- transfer-quote-banner -->";
+  const transferParts = item.slug === "tiger-leaping-gorge-to-shangri-la" ? item.body.split(transferBannerMarker) : [];
+  const hasTransferBanner = transferParts.length === 2;
+  const transferMessage = lang === "zh"
+    ? "您好，我想咨询虎跳峡到香格里拉的私人接送。\n\n出行日期：\n上车地点 / 酒店：\n下车酒店：\n同行人数：\n行李箱数量：\n是否需要游览上虎跳："
+    : "Hi Hidden China Travel team, I’d like a private transfer from Tiger Leaping Gorge to Shangri-La.\n\nTravel date:\nPickup point / hotel:\nDrop-off hotel:\nNumber of travelers:\nNumber of suitcases:\nWould you like to visit Upper Tiger Leaping Gorge?";
   const related = getRelatedArticles(item, 6, lang);
   const isTransport = isTransportArticle(item);
   const relatedExperiences = recommendExperiences(item, experiences, isTransport);
@@ -99,7 +105,20 @@ export async function ArticlePage({ item, alternate, lang }: { item: ContentItem
       </header>
       {frontmatter.excerpt && <div className="article-intro shell"><p>{frontmatter.excerpt}</p></div>}
       <div className="article-layout shell">
-        <div className="article-body"><MarkdownContent>{item.body}</MarkdownContent><TravelerStoryInline locale={lang} context={articleStoryContext(item.slug)} /></div>
+        <div className="article-body">
+          {hasTransferBanner ? <>
+            <MarkdownContent>{transferParts[0]}</MarkdownContent>
+            <section className="journey-final-cta journey-final-cta-ask">
+              <div>
+                <h2>{lang === "zh" ? "需要从虎跳峡前往香格里拉的接送？" : "Need a transfer from Tiger Leaping Gorge to Shangri-La?"}</h2>
+                <span>{lang === "zh" ? "告诉我们出行日期、上车地点、人数和行李情况，我们会向当地司机确认车辆并提供报价。" : "Share your travel date, pickup point, group size and luggage. We’ll check availability with a local driver and provide a per-vehicle quote."}</span>
+                <a className="button button-light" href={buildWhatsAppMessageUrl(transferMessage)} target="_blank" rel="noopener noreferrer" data-cta-location="article_gorge_transfer_compare">{lang === "zh" ? "通过 WhatsApp 获取接送报价" : "Get a Transfer Quote on WhatsApp"}</a>
+              </div>
+            </section>
+            <MarkdownContent>{transferParts[1]}</MarkdownContent>
+          </> : <MarkdownContent>{item.body}</MarkdownContent>}
+          <TravelerStoryInline locale={lang} context={articleStoryContext(item.slug)} />
+        </div>
         <ArticleGuideAside section={frontmatter.section} isTransport={isTransport} lang={lang} experience={asideExperience} editorialOnly={compactConversion} destination={destination && {
           name: destination.name,
           links: destination.links.filter(({ href }) => href !== `/${item.slug}`),
