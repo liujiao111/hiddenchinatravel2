@@ -52,6 +52,7 @@ function createClient(label) {
     region: "auto",
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     forcePathStyle: true,
+    requestChecksumCalculation: "WHEN_REQUIRED",
     credentials: { accessKeyId, secretAccessKey },
   });
 }
@@ -75,6 +76,34 @@ async function verifyBucket(client, bucket, label) {
     }));
     created = true;
 
+    const signedPut = await getSignedUrl(client, new PutObjectCommand({
+      Bucket: bucket, Key: key, ContentType: "text/plain", CacheControl: "private, no-store",
+    }), { expiresIn: 60, signableHeaders: new Set(["content-type", "cache-control"]) });
+    for (const origin of ["https://hiddenchinatravel.com", "https://hiddenchinatravel2-git-feat-r2-storage-p0-liujiao111s-projects.vercel.app"]) {
+      const preflight = await fetch(signedPut, { method: "OPTIONS", headers: {
+        Origin: origin, "Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "content-type,cache-control",
+      }, signal: AbortSignal.timeout(15000), redirect: "error" });
+      if (!preflight.ok || preflight.headers.get("access-control-allow-origin") !== origin ||
+        !preflight.headers.get("access-control-allow-methods")?.includes("PUT")) {
+        console.error(`[r2-canary] ${label} CORS preflight FAIL (HTTP ${preflight.status})`);
+        throw new Error("CORS preflight failed");
+      }
+    }
+    const deniedPreflight = await fetch(signedPut, { method: "OPTIONS", headers: {
+      Origin: "https://untrusted.example", "Access-Control-Request-Method": "PUT",
+    }, signal: AbortSignal.timeout(15000), redirect: "error" });
+    if (deniedPreflight.headers.get("access-control-allow-origin")) throw new Error("Unexpected untrusted CORS origin");
+    console.log(`[r2-canary] ${label} CORS PASS (allowed origins + untrusted origin denied)`);
+
+    const uploaded = await fetch(signedPut, { method: "PUT", body: expected, headers: {
+      "Content-Type": "text/plain", "Cache-Control": "private, no-store", Origin: "https://hiddenchinatravel.com",
+    }, signal: AbortSignal.timeout(15000), redirect: "error" });
+    if (!uploaded.ok) {
+      console.error(`[r2-canary] ${label} signed PUT FAIL (HTTP ${uploaded.status})`);
+      throw new Error("Signed PUT failed");
+    }
+    console.log(`[r2-canary] ${label} signed PUT PASS`);
+
     const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     const actual = await response.Body?.transformToString();
     if (actual !== expected) throw new Error("Canary content mismatch");
@@ -82,6 +111,7 @@ async function verifyBucket(client, bucket, label) {
     const signedGet = await getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 60 });
     const signedResponse = await fetch(signedGet, { signal: AbortSignal.timeout(15000), redirect: "error" });
     if (!signedResponse.ok || await signedResponse.text() !== expected) {
+      console.error(`[r2-canary] ${label} signed GET FAIL (HTTP ${signedResponse.status})`);
       throw new Error("Signed GET verification failed");
     }
     if (label === "private") {

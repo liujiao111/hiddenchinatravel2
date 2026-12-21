@@ -138,6 +138,7 @@ export function getR2Client(visibility: R2Visibility): S3Client {
     region: "auto",
     endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
     forcePathStyle: true,
+    requestChecksumCalculation: "WHEN_REQUIRED",
     credentials,
   });
   clients.set(visibility, client);
@@ -168,6 +169,7 @@ export async function createR2UploadIntent(input: R2UploadInput): Promise<R2Uplo
   });
   const uploadUrl = await getSignedUrl(getR2Client(file.visibility), command, {
     expiresIn: R2_UPLOAD_TTL_SECONDS,
+    signableHeaders: new Set(["content-type", "cache-control"]),
   });
 
   return {
