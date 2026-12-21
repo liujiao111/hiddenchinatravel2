@@ -121,7 +121,18 @@ async function verifyBucket(client, bucket, label) {
       unsigned.search = "";
       const denied = await fetch(unsigned, { signal: AbortSignal.timeout(15000), redirect: "error" });
       console.log(`[r2-canary] private anonymous S3 HTTP ${denied.status}`);
-      if (![401, 403].includes(denied.status)) throw new Error(`Unexpected anonymous HTTP ${denied.status}`);
+      if (denied.status === 400) {
+        const body = await denied.text();
+        const code = body.match(/<Code>([A-Za-z0-9_]{1,80})<\/Code>/)?.[1] ?? "unknown";
+        const message = body.match(/<Message>([^<]{1,500})<\/Message>/)?.[1] ?? "";
+        const missingAuth = /(?:missing|requires?|required|not (?:provided|present)|must (?:be|provide)).{0,80}(?:authorization|authentication|signature)|(?:authorization|authentication|signature).{0,80}(?:missing|required|not (?:provided|present))/i.test(message);
+        console.log(`[r2-canary] private anonymous error code ${code}; missing authentication: ${missingAuth}`);
+        if (!missingAuth || !["InvalidArgument", "InvalidRequest", "AccessDenied", "MissingAuthenticationToken", "AuthorizationHeaderMalformed"].includes(code) || body.includes(expected)) {
+          throw new Error("Anonymous HTTP 400 was not a verified authentication rejection");
+        }
+      } else if (![401, 403].includes(denied.status)) {
+        throw new Error(`Unexpected anonymous HTTP ${denied.status}`);
+      }
     }
 
     if (label === "public") {
