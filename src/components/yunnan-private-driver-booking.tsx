@@ -7,6 +7,7 @@ import { EnquirySelect } from "@/components/enquiry-select";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { getAttribution } from "@/lib/attribution";
 import { generateLeadId } from "@/lib/whatsapp";
+import { AdsMeasurement } from "@/components/ads-measurement";
 import { createFormTracking } from "@/lib/lead-ref-client";
 import { driverGaClientId, trackEvent, trackEcommerceEvent, trackAcceptedEnquiry } from "@/lib/analytics";
 import { LocaleLink as Link } from "@/components/locale-link";
@@ -373,7 +374,7 @@ function DriverEnquiryForm({ locale, kind, serviceId }: { locale: Locale; kind: 
       notes: detail, website: String(values.get("website") || ""),
       consent: values.get("consent") === "yes",
       attribution: getAttribution(), conversionPage: window.location.pathname,
-      tracking: createFormTracking(leadRef.current, formName, service?.id || "custom-multi-day"),
+      tracking: createFormTracking(leadRef.current, formName, service?.id || "custom-multi-day", values.get("adsMeasurement")),
       requestId: idRef.current,
       driverOrder: {
         checkout: onlinePayable, productId: serviceId, checkoutTest: isFullOrderTest, analyticsClientId: driverGaClientId(), vehicleCode: vehicle, directionCode: String(values.get("direction") || ""), luggage,
@@ -545,6 +546,7 @@ function DriverEnquiryForm({ locale, kind, serviceId }: { locale: Locale; kind: 
     <label className="contact-honeypot" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
     <label className="driver-form-consent"><input type="checkbox" name="consent" value="yes" required /><span>{zh ? "我同意仅就本次包车咨询接收回复。" : "I agree to be contacted only about this driver enquiry."} <Link href="/privacy-policy">{zh ? "隐私政策" : "Privacy policy"}</Link></span></label>
     {status === "error" ? <p role="alert" className="contact-form-error site-notice site-notice-error">{error}</p> : null}
+    <AdsMeasurement />
     <button className="button button-blue" type="submit" disabled={status === "sending"}>{status === "sending" ? (onlinePayable ? (zh ? "正在前往 Stripe…" : "Opening Stripe…") : (zh ? "发送中…" : "Sending…")) : onlinePayable ? (zh ? isMulti ? `支付20%定金 USD ${multiDeposit}` : `前往 Stripe 支付 USD ${driverUsd(guidePrice!)}` : isMulti ? `Pay 20% deposit USD ${multiDeposit}` : `Pay USD ${driverUsd(guidePrice!)} with Stripe`) : (zh ? "提交定制需求" : "Request a Custom Quote")}</button>
   </form>;
 }

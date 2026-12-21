@@ -30,14 +30,24 @@ export function planQualifiedConversions(payload:Row):Planned[]{
   // secondary conversion actions are verified. No duplicate GA4 imports.
   const google:Planned={platform:"google_ads",status:"skipped",reason:adAllowed?"no_matching_click":"ad_consent_not_granted",attribution:{...base}};
   const microsoft:Planned={platform:"microsoft_ads",status:"skipped",reason:adAllowed?"no_matching_click":"ad_consent_not_granted",attribution:{...base}};
-  if(adAllowed){
+  // A per-enquiry opt-in is limited to Google offline measurement. It does
+  // not alter site-wide consent, GA4, Microsoft or advertising personalization.
+  const optedIn = context.google_measurement === "google-v1";
+  if (optedIn || (adAllowed && context.google_measurement === undefined)) {
+    google.reason = "no_matching_click";
     const id=click(params.gclid)||click(params.wbraid)||click(params.gbraid);
     if(id){
       const kind=click(params.gclid)?"gclid":click(params.wbraid)?"wbraid":"gbraid";
       google.attribution[kind]=id;google.status="awaiting_config";google.reason="choose_ga4_import_or_offline_upload";
-    }else if(click(params.msclkid)){
-      microsoft.attribution.msclkid=click(params.msclkid);microsoft.status="awaiting_config";microsoft.reason="offline_goal_and_credentials_required";
+      if (optedIn) {
+        google.attribution.google_measurement = "google-v1";
+        google.attribution.click_at = touch?.time;
+        google.reason = "awaiting_crm_confirmation";
+      }
     }
+  } else if (context.google_measurement === "off") google.reason = "measurement_not_authorized";
+  if (adAllowed && !click(params.gclid) && !click(params.wbraid) && !click(params.gbraid) && click(params.msclkid)){
+      microsoft.attribution.msclkid=click(params.msclkid);microsoft.status="awaiting_config";microsoft.reason="offline_goal_and_credentials_required";
   }
   return [ga,google,microsoft];
 }

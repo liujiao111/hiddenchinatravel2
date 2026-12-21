@@ -61,3 +61,24 @@ test("no qualified conversion for business, support, rejected or awaiting review
  for(const [status,intent] of [["ready","travel_enquiry"],["review","uncertain"],["rejected","malicious_spam"],["delivered","customer_support"],["delivered","business_partnership"]]){source=[{...intake(),status,intent}];await conv.runQualifiedConversions();assert.equal(ledger.size,0);}
  process.env.QUALIFIED_LEAD_CONVERSIONS_ENABLED="false";const previous=calls.length;await conv.runQualifiedConversions();assert.equal(calls.length,previous);
 });
+
+test("Google-only permission cannot grant other platforms, override a refusal or revive an unchecked form",()=>{
+ const conversion={google_measurement:"google-v1"};
+ for(const kind of ["gclid","wbraid","gbraid"]){
+   const time="2026-12-21T01:00:00.000Z";
+   const rows=conv.planQualifiedConversions(payload({conversion,formRecord:{ref,session:{time,params:{[kind]:"synthetic_test"}}}}));
+   assert.equal(rows[1].attribution[kind],"synthetic_test");
+   assert.equal(rows[1].attribution.click_at,time);
+   assert.equal(rows[1].attribution.google_measurement,"google-v1");
+   assert.equal(rows[1].reason,"awaiting_crm_confirmation");
+   assert.equal(rows[0].status,"skipped");assert.equal(rows[2].status,"skipped");
+   assert.equal(rows[1].attribution.ad_user_data,"unknown");
+ }
+ for(const key of ["analytics_storage","ad_storage","ad_user_data"]){
+   const g=conv.planQualifiedConversions(payload({conversion:{...conversion,[key]:"denied"}}))[1];
+   assert.equal(g.status,"skipped");assert.equal(g.attribution.gclid,undefined);
+ }
+ for(const value of ["off",true,"yes"]){
+   assert.equal(conv.planQualifiedConversions(payload({conversion:{...context,google_measurement:value}}))[1].status,"skipped");
+ }
+});

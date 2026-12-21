@@ -1,3 +1,4 @@
+import { refreshGooglePilot } from "@/lib/google-ads-pilot";
 import { timingSafeEqual } from "node:crypto";
 import { runQualifiedConversions } from "@/lib/qualified-conversions";
 import { runEnquiryInternalNotifications } from "@/lib/enquiry-notifications";
@@ -17,6 +18,9 @@ export async function GET(request:Request) {
     try{internalNotifications=await runEnquiryInternalNotifications();}catch{console.error("[enquiry-internal] worker unavailable");}
     let qualifiedConversions={discovered:0,submitted:0,configured:false};
     try{qualifiedConversions=await runQualifiedConversions();}catch{console.error("[qualified-conversions] worker unavailable");}
+    if(process.env.QUALIFIED_LEAD_CONVERSIONS_ENABLED==="true"){
+      try{await refreshGooglePilot();}catch{console.error("[ads-pilot] candidate refresh failed");}
+    }
     return Response.json({...result,internalNotifications,qualifiedConversions},{headers:{"Cache-Control":"no-store"}});
   }
   catch{console.error("[enquiry-screening] scheduled worker unavailable");return Response.json({error:"Worker unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});}

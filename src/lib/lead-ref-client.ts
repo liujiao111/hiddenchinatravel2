@@ -2,7 +2,27 @@ import { analyticsDenied, getAttribution } from "./attribution";
 import { driverGaClientId } from "./analytics";
 import { parseGaSessionCookie, parseQualifiedTracking, type QualifiedTracking } from "./qualified-tracking";
 
-function qualificationContext():QualifiedTracking {
+export function measurementAllowed() {
+  try {
+    const win = window as Window & {dataLayer?: ArrayLike<unknown>[]; google_tag_data?: {ics?: {entries?: Record<string,{update?:boolean;default?:boolean}>}}};
+    if (analyticsDenied()) return false;
+    for (const key of ["ad_storage","ad_user_data","analytics_storage"]) {
+      const entry = win.google_tag_data?.ics?.entries?.[key];
+      if ((entry?.update ?? entry?.default) === false) return false;
+      let last;
+      for (const item of win.dataLayer || []) {
+        if (item?.[0] === "consent" && (item[1] === "default" || item[1] === "update")) {
+          const state = (item[2] as Record<string,unknown>)?.[key];
+          if (state === "denied" || state === "granted") last = state;
+        }
+      }
+      if (last === "denied") return false;
+    }
+    return true;
+  } catch { return false; }
+}
+
+function qualificationContext(measurement: unknown):QualifiedTracking {
   const raw:Record<string,unknown>={};
   try {
     const win=window as Window & {dataLayer?:ArrayLike<unknown>[];google_tag_data?:{ics?:{entries?:Record<string,{update?:boolean;default?:boolean}>}}};
@@ -27,6 +47,7 @@ function qualificationContext():QualifiedTracking {
       }
     }
   }catch{/* optional analytics context must never delay or fail a form */}
+  raw.google_measurement = measurement === "google-v1" && measurementAllowed() ? "google-v1" : "off";
   return parseQualifiedTracking(raw);
 }
 
@@ -47,11 +68,11 @@ export function contactVisitorId(): string | undefined {
 }
 
 // Browser helper: never send traveller details to the attribution store or GA.
-export function createFormTracking(ref: string, formName: string, productId = "") {
+export function createFormTracking(ref: string, formName: string, productId = "", measurement?: unknown) {
   const allowed = !analyticsDenied();
   return {
     ref, form_name: formName, product_id: productId,
-    conversion: qualificationContext(),
+    conversion: qualificationContext(measurement),
     conversion_url: allowed ? window.location.href : window.location.origin + window.location.pathname,
     ...(allowed ? { attribution: getAttribution(), visitor_id: contactVisitorId() } : {}),
   };
