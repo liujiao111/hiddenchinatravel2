@@ -1,5 +1,5 @@
 ---
-status: draft
+status: published
 translationKey: tiger-leaping-gorge-to-shangri-la
 title: "Tiger Leaping Gorge to Shangri-La: Bus, Private Transfer & Travel Tips"
 seoTitle: "Tiger Leaping Gorge to Shangri-La: Bus & Private Transfer"
