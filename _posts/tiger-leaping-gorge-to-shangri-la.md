@@ -41,11 +41,9 @@ Your options may include an intercity bus that stops in town, a vehicle arranged
 
 ## Choose your pickup point
 
-| Starting point | Where it is | Transport to check |
-|---|---|---|
-| Qiaotou / Hutiaoxia Town | The town near the gorge entrance | Ask whether an intercity bus accepts passengers here; taxis or private cars may also be available |
-| Upper Gorge, Shangri-La side | The developed scenic area and viewing walk | Agree on the car park or another permitted pickup point |
-| Tina's Guesthouse / Middle Gorge area | Guesthouses farther along the gorge road | Ask about vehicles, road access and the precise pickup point |
+- **Qiaotou / Hutiaoxia Town:** the town near the gorge entrance. Ask whether an intercity bus accepts passengers here; taxis or private cars may also be available.
+- **Upper Gorge, Shangri-La side:** the developed scenic area and viewing walk. Agree on the car park or another permitted pickup point.
+- **Tina's Guesthouse / Middle Gorge area:** guesthouses farther along the gorge road. Ask about vehicles, road access and the precise pickup point.
 
 The Shangri-La and Lijiang scenic areas lie on opposite sides of the Jinsha River. Send your driver the scenic area's full name, your accommodation address and a map pin rather than saying only “Tiger Leaping Gorge”.
 
@@ -53,14 +51,16 @@ Journey time depends on the actual pickup point, route, weather and road conditi
 
 ## Transport options
 
-| Option | Price and arrangements | Best for |
-|---|---|---|
-| Intercity bus via Hutiaoxia Town | Per seat; confirm whether the service enters town, accepts en-route passengers and can be booked | Light luggage and flexible schedules |
-| Vehicle arranged through a guesthouse | Ask about departure, price, luggage and pickup | Guests staying near the gorge who can fit the service |
-| Local taxi or private car | Confirm availability and agree on the fare | Travelers who need flexibility or miss a service |
-| Pre-arranged private transfer | Quoted for the route, vehicle, date and agreed waiting time | Families, groups, luggage and sightseeing stops |
+- **Intercity bus via Hutiaoxia Town:** charged per seat and potentially useful if you are travelling light with a flexible schedule. Confirm whether the bus enters town, accepts en-route passengers and can be booked.
+- **Vehicle arranged through a guesthouse:** a possibility for guests staying near the gorge. Ask about departure, price, luggage and pickup.
+- **Local taxi or private car:** an option when you need flexibility or miss a service. Confirm availability and agree on the fare first.
+- **Pre-arranged private transfer:** useful for families, groups, luggage and sightseeing stops. The quote depends on the route, vehicle, date and agreed waiting time.
 
 Public transport may cost less, but an old timetable is not a reservation. If several people are travelling, compare the whole-vehicle quote with all tickets and any local transfers.
+
+> **Need a private transfer to Shangri-La?** Send your date, pickup point, group size and luggage details. We'll check local driver availability and provide a per-vehicle quote.
+>
+> [Get a transfer quote on WhatsApp](/whatsapp?text=Hi%20Hidden%20China%20Travel%20team%2C%20I%E2%80%99d%20like%20a%20private%20transfer%20from%20Tiger%20Leaping%20Gorge%20to%20Shangri-La.%0A%0ATravel%20date%3A%0APickup%20point%20%2F%20hotel%3A%0ADrop-off%20hotel%3A%0ANumber%20of%20travelers%3A%0ANumber%20of%20suitcases%3A%0AWould%20you%20like%20to%20visit%20Upper%20Tiger%20Leaping%20Gorge%3F&cta=article_gorge_transfer_compare)
 
 ## Leaving from Qiaotou or a guesthouse
 
@@ -69,6 +69,10 @@ Some Lijiang–Shangri-La services may pass through Hutiaoxia Town. Do not assum
 If you are staying near Tina's or the Middle Gorge area, ask your guesthouse whether it can help arrange transport to Shangri-La. Confirm the date, departure time, pickup, destination, fare, payment and baggage allowance. Do not plan around a fixed time from an old travel blog. If no suitable vehicle is available, ask about a taxi or private pickup on a road where travel is permitted.
 
 ## Booking a private transfer
+
+![Example of a private MPV; vehicle type and availability depend on your booking](/assets/destinations/yunnan/lijiang-shangri-la/private-transfer-mpv-exterior.webp)
+
+*Example vehicle; the vehicle arranged depends on your group, luggage and availability.*
 
 A pre-arranged driver can meet you at an agreed location and take your luggage onwards. Before booking, confirm:
 
@@ -94,6 +98,8 @@ The developed Upper Gorge viewing area is different from the undeveloped and uno
 
 Before setting out, check the current permitted area with the scenic-area operator or local authorities and use only routes confirmed open. Booking a transfer does not grant access to a closed area.
 
+The [Shangri-La city notice on undeveloped areas](https://www.diqing.gov.cn/artview/312/16687.html) and the [scenic-area operator](https://www.xgllhtx.cn/) are useful starting points for checking official guidance. The notice was reviewed for this guide on December 21, 2026; confirm current rules before travel.
+
 ## After arriving in Shangri-La
 
 Dukezong Ancient Town is a good place to settle in and walk at an easy pace. Give your driver the exact hotel address, as some lanes do not allow vehicles. Save Songzanlin Monastery for a later part of your stay if you prefer a relaxed arrival day. You can adjust onward plans to Pudacuo or Deqin according to how well you acclimatize.
@@ -107,9 +113,15 @@ Dukezong Ancient Town is a good place to settle in and walk at an easy pace. Giv
 
 ## Arrange a transfer
 
-Send us your date, number of travelers, pickup and drop-off points, luggage, sightseeing plans and desired waiting time. We will check the route and vehicle availability with local drivers before providing a per-vehicle quote: [contact Hidden China Travel](/contact#enquire).
+Send us your date, number of travelers, pickup and drop-off points, luggage, sightseeing plans and desired waiting time. We will check the route and vehicle availability with local drivers before providing a per-vehicle quote.
+
+[Request a private transfer quote on WhatsApp](/whatsapp?text=Hi%20Hidden%20China%20Travel%20team%2C%20I%E2%80%99d%20like%20a%20private%20transfer%20from%20Tiger%20Leaping%20Gorge%20to%20Shangri-La.%0A%0ATravel%20date%3A%0APickup%20point%20%2F%20hotel%3A%0ADrop-off%20hotel%3A%0ANumber%20of%20travelers%3A%0ANumber%20of%20suitcases%3A%0AWould%20you%20like%20to%20visit%20Upper%20Tiger%20Leaping%20Gorge%3F&cta=article_gorge_transfer_end) · [Use our private driver enquiry form](/yunnan-private-driver#driver-quote-form)
+
+The quote will confirm the vehicle, pickup and drop-off, agreed stops and waiting time. Any additional charges should be agreed before booking.
 
 ### Place names for your driver
+
+On a phone, swipe the table sideways to see both columns.
 
 | English | Chinese |
 |---|---|

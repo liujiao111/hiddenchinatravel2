@@ -7,6 +7,7 @@ import { buildWhatsAppUrl, generateLeadId, isConsultationWhatsApp, withWhatsAppR
 
 export function whatsappLocation(link: HTMLAnchorElement) {
   if (link.dataset.ctaLocation === "floating_whatsapp") return "floating_button";
+  if (link.dataset.ctaLocation === "article_gorge_transfer_compare" || link.dataset.ctaLocation === "article_gorge_transfer_end") return link.dataset.ctaLocation;
   if (link.closest(".site-header")) return "header";
   if (link.closest("footer")) return "footer";
   if (link.closest(".journey-mobile-cta, .article-mobile-ask")) return "mobile_button";

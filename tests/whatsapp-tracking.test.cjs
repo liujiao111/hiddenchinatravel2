@@ -645,3 +645,24 @@ test('contact passive status and channel validation, visitor ID and QR parent', 
   assert.equal(store.parsePassiveSource({...data,status:'qr_link_open',channel:'whatsapp'}),null);
   const parent=w.generateLeadId();assert.equal(store.parsePassiveSource({...data,status:'qr_download',channel:'whatsapp',parent_ref:parent}).parent_ref,parent);
 });
+
+
+test('Gorge transfer WhatsApp CTAs preserve route context and distinct locations in attribution', () => {
+  const { events, requests } = browser('https://hiddenchinatravel.com/tiger-leaping-gorge-to-shangri-la?utm_source=google&utm_medium=organic');
+  const cleanup = tracking.installWhatsAppTracking();
+  for (const location of ['article_gorge_transfer_compare', 'article_gorge_transfer_end']) {
+    const link = anchor(document.body, w.buildWhatsAppMessageUrl('Tiger Leaping Gorge to Shangri-La\\nTravel date:'));
+    link.dataset.ctaLocation = location;
+    click(link);
+    const payload = events.at(-1)[2];
+    const saved = JSON.parse(requests.at(-1)[1].body);
+    assert.equal(payload.whatsapp_location, location);
+    assert.equal(payload.cta_location, location);
+    assert.equal(payload.page_path, '/tiger-leaping-gorge-to-shangri-la');
+    assert.equal(saved.whatsapp_location, location);
+    assert.equal(saved.ref, payload.lead_id);
+    assert.match(new URL(link.href).searchParams.get('text'), /Tiger Leaping Gorge to Shangri-La/);
+    assert.ok(new URL(link.href).searchParams.get('text').includes(payload.lead_id));
+  }
+  cleanup();
+});
