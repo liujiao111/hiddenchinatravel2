@@ -143,6 +143,9 @@ form.addEventListener('submit',async function(e){
   note.textContent='本次访问来源不一定等于首次获客来源。以下历史触点按浏览器记录展示，不应将 UTM 标签直接视为平台引荐证明。';
   result.append(note);
   const statuses={
+   email_click:'邮件点击（未确认发送）',
+   email_address_copy:'邮箱地址复制',
+   whatsapp_id_copy:'WhatsApp 号码复制',
    whatsapp_click_unconfirmed:'WhatsApp 点击（未确认消息发送）',
    form_submitted:'表单提交成功（邮件服务已接受）',
    qr_view:'二维码展示（无法确认实际扫描）',

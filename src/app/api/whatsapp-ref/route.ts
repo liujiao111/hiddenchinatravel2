@@ -1,4 +1,4 @@
-import { findWhatsAppSource, parseWhatsAppSource, parsePassiveSource, saveWhatsAppSource } from "@/lib/whatsapp-ref-store";
+import { findWhatsAppSource, parseWhatsAppSource, parsePassiveSource, saveWhatsAppSource, contactStorageConfigured, contactEventAllowed } from "@/lib/whatsapp-ref-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       (!origin && fetchSite !== "same-origin")) {
     return json("Forbidden", 403);
   }
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return json("Recording unavailable", 503);
+  if (!contactStorageConfigured()) return json("Recording unavailable", 503);
   const size = Number(request.headers.get("content-length") || 0);
   if (size > 10_000) return json("Payload too large", 413);
   let data: unknown;
@@ -37,9 +37,9 @@ export async function POST(request: Request) {
     : parsePassiveSource(data);
   if (!record) return json("Invalid reference or attribution", 400);
   try {
+    if (!(await contactEventAllowed(request))) return json("Too many events", 429);
     await saveWhatsAppSource(record);
-    // A successful PUT is not enough: verify the encrypted record is
-    // immediately readable through the same private-store path used by lookup.
+    // Verify new events remain readable through the common lookup path.
     const saved = await findWhatsAppSource(record.ref);
     if (!saved || saved.ref !== record.ref) throw new Error("Ref not readable after save");
     return Response.json({ saved: true }, {

@@ -2,12 +2,31 @@ import { createHmac } from "node:crypto";
 import { loginUser, currentUser, logoutUser, readToken, listUsers, userInput, createUser, updateUser, actorKey } from "@/lib/crm-accounts";
 
 import { findWhatsAppSource, WHATSAPP_REF_PATTERN } from "@/lib/whatsapp-ref-store";
-import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads } from "@/lib/crm-store";
+import { categories, statuses, channels, clean, crmConfigured, createLead, listLeads, dashboard, leadDetail, updateLead, addNote, attachRef, isUuid, optionalDays, optionalDate, CrmTripDateError, crmSql, workTasks, workbench, overviewDashboard, assignmentUsers, assignLeads, resolveImportReview } from "@/lib/crm-store";
 import { processLeadAI } from "@/lib/crm-ai";
 import { listEnquiryScreening, reviewEnquiry, retryEnquiryDelivery, runDueEnquiryScreening } from "@/lib/enquiry-screening";
 import { enquiryIntents, type EnquiryIntent } from "@/lib/enquiry-spam";
 import { crmHtml } from "./ui";
+import { contactFilters, listContactEvents, contactEventDetail, contactCustomerSearch } from "@/lib/contact-events";
 import { can, mayList, mayRecord, nextRecord, redactFinance, financialKey, overviewKeys, overviewRange, ownedScope, parseMenus, type Scope, type OverviewKey } from "../../../../lib/crm-permissions";
+
+
+// Amounts are cumulative, in the order currency. Unknown is not zero.
+function preparePaymentPatch(old:Record<string,unknown>,patch:Record<string,unknown>){
+  const has=(key:string)=>Object.hasOwn(patch,key);
+  const amount=(v:unknown)=>{if(v==null||v==="")return null;if((typeof v!=="string"&&typeof v!=="number")||!/^\d{1,10}(\.\d{1,2})?$/.test(String(v)))throw Error("金额必须为非负数字，最多两位小数");return Number(v);};
+  const quote=amount(has("quote_amount")?patch.quote_amount:old.quote_amount);
+  let received=amount(old.received_amount);
+  if(has("currency")&&patch.currency!==old.currency&&received!==null&&received>0&&!has("received_amount"))throw Error("更改币种时，请同时核实并重新填写累计已收款");
+  if(has("received_amount")){received=amount(patch.received_amount);patch.received_amount=received===null?null:String(received);}
+  else if(has("payment_status")&&received===null){
+    if(patch.payment_status==="paid_confirmed"&&quote!==null){received=quote;patch.received_amount=String(quote);}
+    else if(patch.payment_status==="unpaid"){received=0;patch.received_amount="0";}
+  }
+  if(has("received_amount")||received!==null&&(has("quote_amount")||has("payment_status"))){
+    patch.payment_status=received===null?"unknown":quote!==null&&received>=quote?"paid_confirmed":received===0?"unpaid":"deposit_confirmed";
+  }
+}
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -101,6 +120,29 @@ export async function POST(request:Request){
     }
     switch(data.action){
       case "identity":return json({user});
+      case "contact_list": {
+        if(user.role!=="admin")return forbidden();
+        const filter=contactFilters(data);if(!filter)return json({error:"筛选无效"},400);
+        return json(await listContactEvents(filter));
+      }
+      case "contact_detail": {
+        if(user.role!=="admin")return forbidden();
+        const ref=clean(data.ref,60).toUpperCase();
+        const result=await contactEventDetail(ref);return result?json(result):json({error:"未找到记录"},404);
+      }
+      case "contact_customers": {
+        if(user.role!=="admin")return forbidden();
+        return json({items:await contactCustomerSearch(clean(data.search,120))});
+      }
+      case "contact_attach": {
+        if(user.role!=="admin")return forbidden();
+        if(!isUuid(data.id)||!(await allowedLead(data.id)))return json({error:"未找到客户"},404);
+        const ref=clean(data.ref,60).toUpperCase();
+        if(!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
+        const record=await findWhatsAppSource(ref);
+        if(!record)return json({error:"来源记录不存在"},404);
+        return await attachRef(data.id,ref,{...record,match_method:"manual"},actorKey(user),scope)?json({ok:true}):json({error:"该 REF 已关联其他客户"},409);
+      }
       case "screening_list":{
         if(user.role!=="admin")return forbidden();
         const filter=data.filter??"",page=Number(data.page??0);
@@ -162,7 +204,8 @@ export async function POST(request:Request){
         const lead=await allowedLead(data.id);if(!lead)return json({error:"未找到客户"},404);
         // Derive editor capabilities from the authenticated session on every
         // detail request, rather than relying on a cached browser identity.
-        const editor={can_assign:user.role==="admin",assignment_users:user.role==="admin"?await assignmentUsers():[]};
+        const details=lead.details as Record<string,unknown>|null;
+        const editor={can_assign:user.role==="admin",assignment_users:user.role==="admin"?await assignmentUsers():[],can_resolve_import_review:finance&&lead.category==="travel"&&typeof details?.review==="string"};
         return json({...safeData(lead),editor});
       }
       case "create":{
@@ -174,7 +217,8 @@ export async function POST(request:Request){
         const requirements=clean(data.requirements,12000),name=clean(data.name,120),email=clean(data.email,254),whatsapp=clean(data.whatsapp,40);
         if(!requirements&&!name&&!email&&!whatsapp)return json({error:"请填写客户信息或原始咨询"},400);
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"邮箱格式无效"},400);
-        const ref=clean(data.ref,60).toUpperCase();if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
+        const extracted=Array.from(new Set((requirements.match(/(?:Ref:\s*)HCT-\d{8}-[A-F0-9]{16}/gi)||[]).map(v=>v.match(/HCT-\d{8}-[A-F0-9]{16}/i)![0].toUpperCase())));
+        const ref=clean(data.ref,60).toUpperCase()||((can(scope,"ref")&&extracted.length===1)?extracted[0]:"");if(ref&&!WHATSAPP_REF_PATTERN.test(ref))return json({error:"REF 格式无效"},400);
         const attribution=ref?await findWhatsAppSource(ref).catch(()=>null):null;
         const id=await createLead({channel:channel as typeof channels[number],category:category as typeof categories[number],name,email,whatsapp,requirements,ref,attribution,details:{operator_created:true},actor:actorKey(user),assignedTo:user.role==="staff"?ownKey:undefined,travelTiming:clean(data.travel_timing,180),party:clean(data.party,100),service:clean(data.service,200),country:clean(data.country,100),tripDays:optionalDays(data.trip_days),departureDate:clean(data.departure_date,10),returnDate:clean(data.return_date,10),source:clean(data.source_override,200),notes:clean(data.internal_notes,4000)});
         if(id&&scope!==undefined&&!(await allowedLead(id)))return json({error:"客户保存结果待核实，请先搜索再重试"},409);
@@ -188,6 +232,14 @@ export async function POST(request:Request){
         if(!finance&&Object.keys(patch).some(financialKey))return forbidden();
         if(Object.hasOwn(patch,"internal_notes")&&(typeof patch.internal_notes!=="string"||patch.internal_notes.length>4000))return json({error:"备注最多4000字，请检查内容"},400);
         const old=await allowedLead(data.id);if(!old)return json({error:"未找到客户"},404);
+        const changingPayment=["quote_amount","received_amount","currency","payment_status"].some(k=>Object.hasOwn(patch,k));
+        if(Object.hasOwn(patch,"balance_due"))return json({error:"待收款余额由系统计算"},400);
+        if(Object.hasOwn(patch,"followup_channel")&&!["","whatsapp","email","wechat"].includes(String(patch.followup_channel)))return json({error:"跟进渠道无效"},400);
+        if(Object.hasOwn(patch,"extra_cost")){if(patch.extra_cost!==null&&patch.extra_cost!==""&&Number(patch.extra_cost)!==0)return json({error:"额外成本已停用"},400);delete patch.extra_cost;}
+        if(changingPayment){
+          if(data.updated_at!=null&&data.updated_at!==String(old.updated_at))return json({error:"金额记录已变化，请刷新后再登记"},409);
+          try{preparePaymentPatch(old,patch);}catch(e){return json({error:e instanceof Error?e.message:"金额无效"},400);}
+        }
         // Cached legacy admin clients may submit the historical free-text
         // owner field. Preserve an unchanged legacy value; otherwise resolve
         // an exact active username or ID to the canonical assignment key.
@@ -210,6 +262,20 @@ export async function POST(request:Request){
         }
         if(!mayRecord(scope,nextRecord(old,patch)))return forbidden();
         if(Object.hasOwn(patch,"service")&&(typeof patch.service!=="string"||!["","private_tour","private_driver"].includes(patch.service)))return json({error:"旅行方式无效"},400);
+        const changingTravelDates=Object.hasOwn(patch,"departure_date")||Object.hasOwn(patch,"return_date");
+        if(changingTravelDates){
+          let departure:string|null,returnDate:string|null;
+          try{
+            for(const key of ["departure_date","return_date"]){if(Object.hasOwn(patch,key)&&patch[key]!=null&&typeof patch[key]!=="string")throw Error("Invalid date");}
+            departure=optionalDate(Object.hasOwn(patch,"departure_date")?patch.departure_date:old.departure_date);
+            returnDate=optionalDate(Object.hasOwn(patch,"return_date")?patch.return_date:old.return_date);
+          }catch{return json({error:"出发日期或结束日期无效，请填写正确日期",code:"INVALID_TRIP_DATE"},400);}
+          if(departure&&returnDate){
+            if(returnDate<departure)return json({error:"结束日期（"+returnDate+"）不能早于出发日期（"+departure+"）。请同时核对两个日期。",code:"INVALID_TRIP_DATE_RANGE"},400);
+            const span=(Date.parse(returnDate)-Date.parse(departure))/86400000+1;
+            if(span>366)return json({error:"旅行日期跨度不能超过366天，请核对出发日期和结束日期",code:"INVALID_TRIP_DATE_RANGE"},400);
+          }
+        }
         if(Object.hasOwn(patch,"booked_date")){try{const date=optionalDate(patch.booked_date);if(!date||date>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}))throw Error("Invalid booked date");}catch{return json({error:"成交日期必须为有效日期且不能晚于今天"},400);}}
         let assignment:Parameters<typeof updateLead>[4];
         if(Object.hasOwn(patch,"assigned_to")){
@@ -227,7 +293,16 @@ export async function POST(request:Request){
           }
         }
         if(!assignment&&!Object.keys(patch).length)return json({ok:true});
-        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||"")))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+        return (await updateLead(data.id,patch,actorKey(user),scope===undefined&&!assignment&&!Object.hasOwn(patch,"internal_notes")&&!changingTravelDates&&!changingPayment?undefined:{scope,updatedAt:String(old.updated_at)},assignment,String(old.internal_notes||""),old))?json({ok:true}):json({error:"记录已变化、没有更新字段或无权操作，请刷新"},409);
+      }
+      case "resolve_import_review": {
+        if(!finance)return forbidden();
+        if(!isUuid(data.id)||typeof data.updated_at!=="string")return json({error:"核对请求无效，请刷新后重试"},400);
+        const lead=await allowedLead(data.id);if(!lead)return json({error:"未找到客户"},404);
+        const details=lead.details as Record<string,unknown>|null;
+        if(lead.category!=="travel"||typeof details?.review!=="string")return json({error:"没有可清除的历史待核对标记"},409);
+        if(data.updated_at!==String(lead.updated_at))return json({error:"记录已变化，请刷新详情并重新核对"},409);
+        return await resolveImportReview(data.id,data.updated_at,actorKey(user),scope)?json({ok:true}):json({error:"记录已变化，请刷新详情并重新核对"},409);
       }
       case "note": {
         if(!isUuid(data.id)||!clean(data.note,12000))return json({error:"请填写跟进记录"},400);
@@ -252,5 +327,5 @@ export async function POST(request:Request){
       }
       default:return json({error:"Unknown action"},400);
     }
-  }catch{console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
+  }catch(error){if(error instanceof CrmTripDateError)return json({error:error.message,code:"INVALID_TRIP_DATE_RANGE"},400);console.error("[crm] admin request failed");return json({error:"操作失败，请核对输入或稍后重试"},500);}
 }

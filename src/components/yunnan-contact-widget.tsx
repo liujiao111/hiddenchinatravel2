@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { WECHAT_ID, WECHAT_QR_IMAGE } from "@/lib/wechat-contact";
 import { trackEvent } from "@/lib/analytics";
 import { analyticsDenied, getAttribution } from "@/lib/attribution";
-import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, generateLeadId, WHATSAPP_MESSAGE, WHATSAPP_MESSAGE_ZH } from "@/lib/whatsapp";
+import { siteConfig } from "@/lib/site-config";
 import { createPassiveRecord, savePassiveRecord } from "@/lib/lead-ref-client";
 import { QRCode } from "@synapxlab/qrcode";
 import styles from "./yunnan-contact-widget.module.css";
 
-type Channel = "whatsapp" | "wechat";
+const contactChannels = ["whatsapp", "wechat", "email"] as const;
+type Channel = (typeof contactChannels)[number];
 
 function record(event: string, channel?: Channel, ref?: string) {
   if (analyticsDenied()) return;
@@ -21,7 +23,12 @@ function record(event: string, channel?: Channel, ref?: string) {
     cta_location: "floating_contact", first_source: attribution.first.source,
     first_medium: attribution.first.medium, last_source: attribution.last.source,
     last_medium: attribution.last.medium,
+    ...(channel === "email" ? { transport_type: "beacon" } : {}),
   });
+}
+
+function EmailIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg>;
 }
 
 function ChatIcon() {
@@ -86,7 +93,7 @@ export function YunnanContactWidget() {
   }, []);
 
   useEffect(() => {
-    if (!open || !qrRef) return;
+    if (!open || !qrRef || channel === "email") return;
     if (!viewedChannels.current.has(channel)) {
       viewedChannels.current.add(channel);
       const ref = channel === "whatsapp" ? qrRef : generateLeadId();
@@ -128,10 +135,31 @@ export function YunnanContactWidget() {
     if (copyTimer.current) clearTimeout(copyTimer.current);
     copyTimer.current = setTimeout(() => setCopyStatus(""), 4000);
   }
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(siteConfig.enquiryEmail);
+      setCopyStatus(zh ? "已复制邮箱地址" : "Email address copied");
+      const ref = generateLeadId(); record("email_address_copy", "email", ref); savePassiveRecord(createPassiveRecord(ref, "email_address_copy", "email"));
+    } catch { setCopyStatus(zh ? "无法自动复制，请手动复制邮箱地址。" : "Please select and copy the email address manually."); }
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyStatus(""), 4000);
+  }
+  async function copyWhatsApp() {
+    try {
+      await navigator.clipboard.writeText("+" + new URL(siteConfig.whatsappUrl).pathname.slice(1));
+      setCopyStatus(zh ? "已复制 WhatsApp 号码" : "WhatsApp number copied");
+      const ref=generateLeadId(); record("whatsapp_id_copy","whatsapp",ref); savePassiveRecord(createPassiveRecord(ref,"whatsapp_id_copy","whatsapp"));
+    } catch { setCopyStatus(zh ? "无法自动复制，请手动复制号码。" : "Please select and copy the number manually."); }
+    if(copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current=setTimeout(()=>setCopyStatus(""),4000);
+  }
   function changeChannel(next: Channel, focus = false) {
+    if (copyTimer.current) clearTimeout(copyTimer.current);
     setChannel(next); setCopyStatus("");
     if (focus) panelRef.current?.querySelector<HTMLButtonElement>(`#contact-tab-${next}`)?.focus();
   }
+
+  const emailHref = `mailto:${siteConfig.enquiryEmail}?subject=${encodeURIComponent(zh ? "云南旅行咨询" : "Yunnan Travel Enquiry")}&body=${encodeURIComponent(zh ? WHATSAPP_MESSAGE_ZH : WHATSAPP_MESSAGE)}`;
 
   // The QR is rendered locally, so no visitor/campaign URL is sent to a QR provider.
   // Scanning enters our same-origin redirect to bridge PC attribution to phone.
@@ -146,7 +174,7 @@ export function YunnanContactWidget() {
         <span className={styles.kicker}>HIDDEN CHINA TRAVEL</span>
         <button type="button" className={styles.close} onClick={close} aria-label={zh ? "关闭咨询面板" : "Close contact panel"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         <h2>{zh ? "规划你的云南之旅" : "Plan your Yunnan trip"}</h2>
-        <p className="site-notice">{zh ? "联系旅行顾问，获取私人行程建议与报价。" : "Contact our travel team for a private itinerary and quote."}</p>
+        <p className={`site-notice ${styles.intro}`}>{zh ? "联系旅行顾问，获取私人行程建议与报价。" : "Contact our travel team for a private itinerary and quote."}</p>
       </header>
       <div className={styles.advisor}>
         <span className={styles.advisorPortrait}><Image src="/brand/founder/avatar-joy.webp" alt="Joy Liu" width={56} height={64} unoptimized /></span>
@@ -154,9 +182,9 @@ export function YunnanContactWidget() {
         <span className={styles.advisorLanguages}>中文 / English</span>
       </div>
       <div className={styles.tabs} role="tablist" aria-label={zh ? "选择联系方式" : "Choose a contact method"}>
-        {(["whatsapp", "wechat"] as const).map(item => <button type="button" key={item} id={`contact-tab-${item}`} role="tab" aria-selected={channel === item} aria-controls={`contact-qr-${item}`} tabIndex={channel === item ? 0 : -1} onClick={() => changeChannel(item)} onKeyDown={e => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); changeChannel(e.key === "Home" ? "whatsapp" : e.key === "End" ? "wechat" : item === "whatsapp" ? "wechat" : "whatsapp", true); } }}>
-          {item === "whatsapp" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.5-4.8A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M8 7.5c0 4 4 8 8 8l1-2.2-3-1-1 1c-1.5-.5-3-2-3.5-3.5l1-1-1-2.5Z"/></svg> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M13.5 15a7.7 7.7 0 0 1-5 .1L5 17l.8-3A5.5 5.5 0 0 1 3 9.3C3 6.4 6 4 9.7 4s6.8 2.4 6.8 5.3"/><path d="M21 14c0 2.3-2.4 4.2-5.4 4.2-.7 0-1.4-.1-2-.3L11 19l.6-2.2a3.8 3.8 0 0 1-1.4-2.8c0-2.4 2.4-4.3 5.4-4.3S21 11.6 21 14Z"/></svg>}
-          {item === "whatsapp" ? "WhatsApp" : zh ? "微信" : "WeChat"}
+        {contactChannels.map((item, index) => <button type="button" key={item} id={`contact-tab-${item}`} role="tab" aria-selected={channel === item} aria-controls={`contact-qr-${item}`} tabIndex={channel === item ? 0 : -1} onClick={() => changeChannel(item)} onKeyDown={e => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); const next = e.key === "Home" ? 0 : e.key === "End" ? contactChannels.length - 1 : (index + (e.key === "ArrowRight" ? 1 : -1) + contactChannels.length) % contactChannels.length; changeChannel(contactChannels[next], true); } }}>
+          {item === "whatsapp" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.5-4.8A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M8 7.5c0 4 4 8 8 8l1-2.2-3-1-1 1c-1.5-.5-3-2-3.5-3.5l1-1-1-2.5Z"/></svg> : item === "email" ? <EmailIcon /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M13.5 15a7.7 7.7 0 0 1-5 .1L5 17l.8-3A5.5 5.5 0 0 1 3 9.3C3 6.4 6 4 9.7 4s6.8 2.4 6.8 5.3"/><path d="M21 14c0 2.3-2.4 4.2-5.4 4.2-.7 0-1.4-.1-2-.3L11 19l.6-2.2a3.8 3.8 0 0 1-1.4-2.8c0-2.4 2.4-4.3 5.4-4.3S21 11.6 21 14Z"/></svg>}
+          {item === "whatsapp" ? "WhatsApp" : item === "email" ? (zh ? "邮件" : "Email") : zh ? "微信" : "WeChat"}
         </button>)}
       </div>
       {(["whatsapp", "wechat"] as const).map(item => <div key={item} id={`contact-qr-${item}`} role="tabpanel" aria-labelledby={`contact-tab-${item}`} className={styles.content} hidden={channel !== item}>
@@ -169,18 +197,28 @@ export function YunnanContactWidget() {
           <div className={styles.channelNotes}>
             <strong>{item === "whatsapp" ? (zh ? "扫码联系旅行顾问" : "Scan to contact our travel team") : (zh ? "添加 Joy 的微信" : "Add Joy on WeChat")}</strong>
             {item === "whatsapp" ? <><p className={styles.desktopHelp}>{zh ? <>用手机相机扫一扫，<br/>在 WhatsApp 上沟通。</> : "Scan with your phone camera to chat on WhatsApp."}</p><p className={styles.mobileHelp}>{zh ? <>用手机浏览？<br/>点击下方直接聊天。</> : "On your phone? Tap below to start chatting."}</p></> : <><p className={styles.desktopHelp}>{zh ? <>打开微信扫一扫，<br/>发送好友申请。</> : "Scan in WeChat and send a friend request."}</p><p className={styles.mobileHelp}>{zh ? <>保存二维码后，<br/>在微信相册中识别。</> : "Save the QR code, then open it in the WeChat scanner."}</p></>}
-            <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : WECHAT_QR_IMAGE} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
+            <a className={styles.save} href={item === "whatsapp" ? qrImage || "#" : WECHAT_QR_IMAGE} download={item === "whatsapp" ? `Joy-WhatsApp-${qrRef}.svg` : "Joy-WeChat-QR.jpeg"} onClick={(event) => { if (item === "whatsapp" && !qrImage) { event.preventDefault(); return; } const ref = generateLeadId(); record("contact_qr_download", item, ref); savePassiveRecord(createPassiveRecord(ref, "qr_download", item, "floating_contact", item === "whatsapp" ? qrRef : undefined)); }}>{zh ? "保存二维码" : "Save QR code"} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        {item === "whatsapp" ? <a className={`button button-primary ${styles.direct}`} href={buildWhatsAppUrl(undefined, locale)} target="_blank" rel="noopener noreferrer" data-cta-location="floating_whatsapp">{zh ? "打开 WhatsApp 聊天" : "Chat on WhatsApp"} <span aria-hidden="true">↗</span></a> : <>
+        {item === "whatsapp" ? <><a className={`button button-primary ${styles.direct}`} href={buildWhatsAppUrl(undefined, locale)} target="_blank" rel="noopener noreferrer" data-cta-location="floating_whatsapp">{zh ? "打开 WhatsApp 聊天" : "Chat on WhatsApp"} <span aria-hidden="true">↗</span></a><div className={styles.idRow}><div><small>WhatsApp</small><strong>{"+"+new URL(siteConfig.whatsappUrl).pathname.slice(1)}</strong></div><button type="button" className={`button button-text ${styles.copy}`} onClick={copyWhatsApp}>{zh ? "复制号码" : "Copy number"}</button></div><div className={styles.status} role="status">{copyStatus}</div></> : <>
           <div className={styles.idRow}><div><small>{zh ? "微信号" : "WeChat ID"}</small><strong>{WECHAT_ID}</strong></div><button type="button" className={`button button-text ${styles.copy}`} onClick={copyWechat}>{copyStatus === (zh ? "已复制微信号" : "WeChat ID copied") ? (zh ? "已复制 ✓" : "Copied ✓") : (zh ? "复制微信号" : "Copy WeChat ID")}</button></div>
           <div className={styles.status} role="status">{copyStatus}</div>
         </>}
       </div>)}
+      <div id="contact-qr-email" role="tabpanel" aria-labelledby="contact-tab-email" className={styles.content} hidden={channel !== "email"}>
+        <div className={styles.emailDetails}>
+          <EmailIcon />
+          <strong>{zh ? "给旅行顾问发邮件" : "Email our travel team"}</strong>
+          <span className={styles.emailAddress}>{siteConfig.enquiryEmail}</span>
+        </div>
+        <a className={`button button-primary ${styles.direct}`} href={emailHref} data-cta-location="floating_contact">{zh ? "发送邮件" : "Send an Email"} <span aria-hidden="true">↗</span></a>
+        <div className={styles.emailCopyRow}><button type="button" className={`button button-text ${styles.copy}`} onClick={copyEmail}>{copyStatus === (zh ? "已复制邮箱地址" : "Email address copied") ? (zh ? "已复制 ✓" : "Copied ✓") : (zh ? "复制邮箱地址" : "Copy email address")}</button></div>
+        <div className={styles.status} role="status">{copyStatus}</div>
+      </div>
       <footer className={styles.footer}><p>{zh ? "免费初步咨询，无需立即预订。" : "A free initial conversation, with no obligation to book."}</p><span>{zh ? "大理 · 沙溪 · 丽江 · 香格里拉 · 泸沽湖" : "Dali · Shaxi · Lijiang · Shangri-La · Lugu Lake"}</span></footer>
     </section>}
     <div ref={actionRef} className={styles.action} style={!open && suppressed ? { visibility: "hidden", pointerEvents: "none" } : undefined}>
-      <button type="button" className={styles.launch} title={open ? undefined : zh ? "联系旅行顾问" : "Contact our travel team"} aria-label={open ? (zh ? "收起联系方式" : "Close contact options") : (zh ? "联系旅行顾问：WhatsApp 或微信" : "Contact our travel team: WhatsApp or WeChat")} aria-expanded={open} onClick={() => open ? close() : show()}><ChatIcon /></button>
+      <button type="button" className={styles.launch} title={open ? undefined : zh ? "联系旅行顾问" : "Contact our travel team"} aria-label={open ? (zh ? "收起联系方式" : "Close contact options") : (zh ? "联系旅行顾问：WhatsApp、微信或邮件" : "Contact our travel team: WhatsApp, WeChat or email")} aria-expanded={open} onClick={() => open ? close() : show()}><ChatIcon /></button>
     </div>
     {backToTop && !open && <button className={`wa-back-to-top ${styles.backToTop}`} type="button" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })} aria-label={zh ? "返回顶部" : "Back to top"}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>}
   </div>;

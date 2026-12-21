@@ -113,7 +113,7 @@ export function getAttribution(): Attribution {
   const touch = createTouch(url, document.referrer, now);
   if (analyticsDenied()) {
     memory = null;
-    try { localStorage.removeItem(ATTRIBUTION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch { /* unavailable */ }
+    try { localStorage.removeItem(ATTRIBUTION_KEY); localStorage.removeItem("hct_contact_visitor_v1"); sessionStorage.removeItem(SESSION_KEY); } catch { /* unavailable */ }
     try { document.cookie = `${ATTRIBUTION_KEY}=; Max-Age=0; Path=/; SameSite=Lax`; } catch { /* blocked */ }
     return updateAttribution(null, { ...touch, source: "unknown", medium: "unknown", source_label: "Unknown", params: {}, referrer: "" }, now);
   }

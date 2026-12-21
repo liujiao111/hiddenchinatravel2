@@ -30,9 +30,10 @@ async function mockSql(q,p=[]){
  throw Error("Unexpected SQL: "+q);
 }
 Module._load=function(request,parent,isMain){
- if(request==="@/lib/crm-store")return {channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},assignmentUsers:async()=>[{id:"admin",username:"admin",is_active:true},...users.values()],assignLeads:async(ids,target)=>{if(!ids.includes(id))return false;saved.assigned_to=target;return true;},createLead:async v=>{saved={...v,assigned_to:v.assignedTo,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,updateLead:async(v,p,actor,guard,assignment)=>{if(v!==id)return false;Object.assign(saved,p);if(assignment)saved.assigned_to=assignment.target;return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),overviewDashboard:async(scope,key,from,to)=>({stats:{travel:3},rows:[{currency:"CNY",booked_amount:200,ground_cost:100,estimated_profit:100}],range:{from,to},testScope:scope,testOverview:key}),listLeads:async(...args)=>{listArgs=args;return {items:saved&&(!args[12]?.ownerKey||saved.assigned_to===args[12].ownerKey)&&(!args[13]||saved.assigned_to===args[13])?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
+ if(request==="@/lib/crm-store")return {CrmTripDateError:class CrmTripDateError extends Error{},channels:["form","email","whatsapp","wechat","manual"],isUuid:v=>v===id,optionalDays:v=>v?Number(v):null,optionalDate:v=>{if(!v)return null;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('invalid date');return v;},assignmentUsers:async()=>[{id:"admin",username:"admin",is_active:true},...users.values()],assignLeads:async(ids,target)=>{if(!ids.includes(id))return false;saved.assigned_to=target;return true;},createLead:async v=>{saved={...v,assigned_to:v.assignedTo,id,status:"new",updated_at:"2026-12-14T01:00:00Z"};return id;},leadDetail:async v=>v===id?saved:null,resolveImportReview:async(v,updatedAt,actor)=>{if(v!==id||saved.updated_at!==updatedAt||saved.category!=="travel"||typeof saved.details?.review!=="string")return false;const reason=saved.details.review;delete saved.details.review;saved.details.import_review_resolutions=[...(saved.details.import_review_resolutions||[]),{reason,resolved_by:actor,resolved_at:"2026-12-18T01:00:00Z"}];saved.updated_at="2026-12-18T01:00:00Z";return true;},updateLead:async(v,p,actor,guard,assignment)=>{if(v!==id)return false;Object.assign(saved,p);if(assignment)saved.assigned_to=assignment.target;return true;},addNote:async(v,n)=>{notes.push(n);return true;},attachRef:async(v,ref)=>{attached.push(ref);return true;},clean:v=>typeof v==="string"?v.trim():"",categories:["travel","business","spam","review","invalid"],statuses:["new","booked"],crmConfigured:()=>true,crmSql:mockSql,workTasks:["new","overdue","depart7"],workbench:async()=>({counts:{new:1}}),dashboard:async()=>({travel:1,finance:[]}),overviewDashboard:async(scope,key,from,to)=>({stats:{travel:3},rows:[{currency:"CNY",booked_amount:200,ground_cost:100,estimated_profit:100}],range:{from,to},testScope:scope,testOverview:key}),listLeads:async(...args)=>{listArgs=args;return {items:saved&&(!args[12]?.ownerKey||saved.assigned_to===args[12].ownerKey)&&(!args[13]||saved.assigned_to===args[13])?[{...saved,ground_cost:"100",total_profit:"50"}]:[],hasMore:false};}};
  if(request==="@/lib/crm-accounts")return native.call(this,path.join(root,"src/lib/crm-accounts.ts"),parent,isMain);
  if(request==="@/lib/whatsapp-ref-store")return {WHATSAPP_REF_PATTERN:/^HCT-\d{8}-[A-F0-9]{16}$/,findWhatsAppSource:async()=>({status:"form_submitted"})};
+ if(request==="@/lib/contact-events")return {contactFilters:v=>v.channel==="bad"?null:v,listContactEvents:async()=>({items:[],total:0,linked:0}),contactEventDetail:async()=>null,contactCustomerSearch:async()=>[]};
  if(request==="@/lib/crm-ai")return {};
  if(request==="@/lib/enquiry-screening")return {listEnquiryScreening:async()=>({items:[],counts:[],hasMore:false}),reviewEnquiry:async()=>true,retryEnquiryDelivery:async()=>true,runDueEnquiryScreening:async()=>({processed:0,workerErrors:0})};
  if(request==="@/lib/enquiry-spam")return native.call(this,path.join(root,"src/lib/enquiry-spam.ts"),parent,isMain);
@@ -193,4 +194,95 @@ test("admin owner editor receives fresh candidates and legacy owner payloads can
  const staff=await (await post({action:"detail",id},sc)).json();assert.equal(staff.editor.can_assign,false);assert.deepEqual(staff.editor.assignment_users,[]);
  for(const patch of [{owner:"admin"},{assigned_to:"admin"}])assert.equal((await post({action:"edit",id,patch},sc)).status,403);
  assert.equal((await post({action:"edit",id,patch:{assigned_to:"admin"}},ac)).status,200);assert.equal(saved.assigned_to,"admin");
+});
+
+test("order date edits reject conflicts with unchanged date, allow valid paired corrections and clearing",async()=>{
+ attempts=0;
+ const login=await post({action:"login",password});const cookie=login.headers.get("set-cookie").split(";")[0];
+ saved={id,name:"Synthetic completed order",category:"travel",status:"completed",service:"private_driver",departure_date:"2026-11-30",return_date:"2026-12-01",trip_days:2,updated_at:"2026-12-11T01:00:00Z"};
+ for(const patch of [{departure_date:"2026-12-02"},{return_date:"2026-11-29"},{return_date:"2027-12-01"}]){
+  const response=await post({action:"edit",id,patch},cookie);
+  assert.equal(response.status,400);assert.equal((await response.json()).code,"INVALID_TRIP_DATE_RANGE");
+  assert.equal(saved.departure_date,"2026-11-30");assert.equal(saved.return_date,"2026-12-01");
+ }
+ const invalid=await post({action:"edit",id,patch:{return_date:"2026-02-30"}},cookie);assert.equal(invalid.status,400);assert.equal((await invalid.json()).code,"INVALID_TRIP_DATE");
+ assert.equal((await post({action:"edit",id,patch:{departure_date:"2026-12-03",return_date:"2026-12-04"}},cookie)).status,200);
+ assert.equal(saved.departure_date,"2026-12-03");assert.equal(saved.return_date,"2026-12-04");
+ assert.equal((await post({action:"edit",id,patch:{return_date:""}},cookie)).status,200);
+ assert.equal(saved.return_date,"");
+ assert.equal((await post({action:"edit",id,patch:{internal_notes:"Confirmed change"}},cookie)).status,200);
+});
+
+test("database date constraint yields a safe actionable error without leaking row details",async()=>{
+ const {crmSql,CrmTripDateError}=require("../src/lib/crm-store.ts");
+ const originalFetch=global.fetch,originalUrl=process.env.CRM_DATABASE_URL,originalLog=console.error;
+ const logs=[];
+ try{
+  process.env.CRM_DATABASE_URL="postgresql://synthetic:synthetic@test.neon.tech/hct_crm";
+  console.error=(...args)=>logs.push(args.join(" "));
+  global.fetch=async()=>({ok:false,status:400,json:async()=>({code:"23514",constraint:"leads_trip_dates_check",detail:"private synthetic row"})});
+  await assert.rejects(()=>crmSql("SELECT 1"),error=>error instanceof CrmTripDateError&&error.message.includes("结束日期"));
+  assert.match(logs.join(" "),/leads_trip_dates_check/);assert.doesNotMatch(logs.join(" "),/private synthetic row/);
+ }finally{
+  global.fetch=originalFetch;console.error=originalLog;
+  if(originalUrl===undefined)delete process.env.CRM_DATABASE_URL;else process.env.CRM_DATABASE_URL=originalUrl;
+ }
+});
+
+test("manual historical review confirmation requires finance access and record scope, preserves original reason and financial values",async()=>{
+ attempts=0;users.clear();
+ const timestamp="2026-12-14T01:00:00Z";
+ saved={id,category:"travel",status:"booked",service:"private_driver",assigned_to:"admin",updated_at:timestamp,quote_amount:850,ground_cost:600,total_profit:250,legacy_reported_profit:600,details:{review:"Original import warning",original_trip_days:"1"}};
+ const admin=await post({action:"login",username:"admin",password});const ac=admin.headers.get("set-cookie").split(";")[0];
+ assert.equal((await (await post({action:"detail",id},ac)).json()).editor.can_resolve_import_review,true);
+ const input={username:"reviewer",display_name:"Reviewer",password:"abc123",is_active:true,menu_permissions:["driverOrders"],finance_access:false,export_access:false,own_records_only:false};
+ assert.equal((await post({action:"user_create",...input},ac)).status,201);
+ const staff=await post({action:"login",username:"reviewer",password:"abc123"});const sc=staff.headers.get("set-cookie").split(";")[0];
+ assert.equal((await (await post({action:"detail",id},sc)).json()).editor.can_resolve_import_review,false);
+ const payload={action:"resolve_import_review",id,updated_at:timestamp};
+ assert.equal((await post(payload,sc)).status,403);
+ assert.equal((await post({...payload,updated_at:"stale"},ac)).status,409);
+ assert.equal(saved.details.review,"Original import warning");
+ assert.equal((await post(payload,ac)).status,200);
+ assert.equal(saved.details.review,undefined);
+ assert.equal(saved.details.import_review_resolutions[0].reason,"Original import warning");
+ assert.equal(saved.details.original_trip_days,"1");
+ assert.deepEqual([saved.quote_amount,saved.ground_cost,saved.total_profit,saved.legacy_reported_profit],[850,600,250,600]);
+ assert.equal((await post(payload,ac)).status,409);
+ assert.equal((await (await post({action:"detail",id},ac)).json()).editor.can_resolve_import_review,false);
+ const detail=await (await post({action:"detail",id},sc)).json();assert.equal(detail.details.import_review_resolutions,undefined);
+ saved.details.review="Separate classification review";saved.category="review";saved.updated_at=timestamp;
+ assert.equal((await post(payload,ac)).status,409);
+ assert.equal(saved.details.review,"Separate classification review");
+});
+test("review resolution SQL is atomic, versioned, scoped and preserves audit history",async()=>{
+ const {resolveImportReview}=require("../src/lib/crm-store.ts");
+ const originalFetch=global.fetch,originalUrl=process.env.CRM_DATABASE_URL;
+ let statement;
+ try{
+  process.env.CRM_DATABASE_URL="postgresql://synthetic:synthetic@test.neon.tech/hct_crm";
+  global.fetch=async(_url,opts)=>{statement=JSON.parse(opts.body);return {ok:true,json:async()=>({rows:[{id}]})};};
+  assert.equal(await resolveImportReview(id,"2026-12-14T01:00:00Z","admin",["driverOrders"]),true);
+  assert.match(statement.query,/details-'review'/);
+  assert.match(statement.query,/jsonb_build_object\('reason',l.details->>'review'/);
+  assert.match(statement.query,/l\.updated_at=\$2::timestamptz/);
+  assert.match(statement.query,/INSERT INTO lead_activities/);
+  assert.match(statement.query,/private_driver/);
+  assert.doesNotMatch(statement.query,/SET quote_amount|SET ground_cost|SET legacy_reported_profit|SET status/);
+ }finally{global.fetch=originalFetch;if(originalUrl===undefined)delete process.env.CRM_DATABASE_URL;else process.env.CRM_DATABASE_URL=originalUrl;}
+});
+
+test("receipts derive state from confirmed cumulative amount, validate stale edits and keep channel independent",async()=>{attempts=0;const login=await post({action:"login",password});const cookie=login.headers.get("set-cookie").split(";")[0];const version="2026-12-15T00:00:00Z";saved={id,category:"travel",status:"booked",service:"private_driver",quote_amount:1000,received_amount:null,payment_status:"deposit_confirmed",currency:"CNY",channel:"form",updated_at:version};const edit=async(patch,updated_at=version)=>post({action:"edit",id,patch,updated_at},cookie);assert.equal((await edit({followup_channel:"wechat"})).status,200);assert.equal(saved.channel,"form");assert.equal(saved.followup_channel,"wechat");assert.equal(saved.received_amount,null);assert.equal(saved.payment_status,"deposit_confirmed");assert.equal((await edit({received_amount:"200"})).status,200);assert.equal(saved.payment_status,"deposit_confirmed");assert.equal((await edit({received_amount:"1000"})).status,200);assert.equal(saved.payment_status,"paid_confirmed");assert.equal((await edit({quote_amount:"1200"})).status,200);assert.equal(saved.payment_status,"deposit_confirmed");assert.equal((await edit({received_amount:"-1"})).status,400);assert.equal((await edit({received_amount:"12.345"})).status,400);assert.equal((await edit({balance_due:0})).status,400);assert.equal((await edit({extra_cost:10})).status,400);assert.equal((await edit({followup_channel:"telegram"})).status,400);assert.equal((await edit({currency:"USD"})).status,400);assert.equal((await edit({received_amount:"1200"},"stale")).status,409);assert.equal((await edit({received_amount:""})).status,200);assert.equal(saved.received_amount,null);assert.equal(saved.payment_status,"unknown");});
+
+
+test("contact tracking requires administrator role even for staff with Ref permissions",async()=>{
+ attempts=0;users.clear();
+ const a=await post({action:"login",username:"admin",password});const ac=a.headers.get("set-cookie").split(";")[0];
+ assert.equal((await post({action:"contact_list"},ac)).status,200);
+ assert.equal((await post({action:"contact_list",channel:"bad"},ac)).status,400);
+ assert.equal((await post({action:"contact_customers",search:"test"},ac)).status,200);
+ assert.equal((await post({action:"contact_detail",ref:"HCT-20261211-0123456789ABCDEF"},ac)).status,404);
+ await post({action:"user_create",username:"trackingstaff",display_name:"Staff",password:"abc123",is_active:true,menu_permissions:["ref","tourCustomers"],finance_access:false,export_access:false},ac);
+ const staff=await post({action:"login",username:"trackingstaff",password:"abc123"});const sc=staff.headers.get("set-cookie").split(";")[0];
+ for(const action of ["contact_list","contact_detail","contact_customers","contact_attach"]){assert.equal((await post({action},sc)).status,403);assert.equal((await post({action})).status,401);}
 });

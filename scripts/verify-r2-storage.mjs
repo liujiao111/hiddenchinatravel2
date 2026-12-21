@@ -6,10 +6,11 @@ import { randomUUID } from "node:crypto";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
-  HeadBucketCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const accountId = process.env.R2_ACCOUNT_ID?.trim() ?? "";
 const publicBucket = process.env.R2_PUBLIC_BUCKET?.trim() || "hct-public-files";
@@ -65,7 +66,6 @@ async function verifyBucket(client, bucket, label) {
   const expected = `hct-r2-canary:${label}:${randomUUID()}`;
   let created = false;
   try {
-    await client.send(new HeadBucketCommand({ Bucket: bucket }));
     await client.send(new PutObjectCommand({
       Bucket: bucket,
       Key: key,
@@ -79,6 +79,18 @@ async function verifyBucket(client, bucket, label) {
     const actual = await response.Body?.transformToString();
     if (actual !== expected) throw new Error("Canary content mismatch");
 
+    const signedGet = await getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 60 });
+    const signedResponse = await fetch(signedGet, { signal: AbortSignal.timeout(15000), redirect: "error" });
+    if (!signedResponse.ok || await signedResponse.text() !== expected) {
+      throw new Error("Signed GET verification failed");
+    }
+    if (label === "private") {
+      const unsigned = new URL(signedGet);
+      unsigned.search = "";
+      const denied = await fetch(unsigned, { signal: AbortSignal.timeout(15000), redirect: "error" });
+      if (![401, 403].includes(denied.status)) throw new Error(`Unexpected anonymous HTTP ${denied.status}`);
+    }
+
     if (label === "public") {
       const encodedKey = key.split("/").map(encodeURIComponent).join("/");
       const publicResponse = await fetch(`${publicBaseUrl}/${encodedKey}`, {
@@ -91,18 +103,26 @@ async function verifyBucket(client, bucket, label) {
       if (publicContent !== expected) throw new Error("Public custom-domain content mismatch");
       console.log("[r2-canary] public bucket PASS (S3 read/write + img custom domain)");
     } else {
-      console.log("[r2-canary] private bucket PASS (S3 read/write; no public URL)");
+      console.log("[r2-canary] private bucket PASS (S3 read/write, signed GET, unsigned S3 request denied)");
     }
   } catch (error) {
     const status = error?.$metadata?.httpStatusCode ?? "unknown";
-    console.error(`[r2-canary] ${label} bucket FAIL (HTTP ${status})`);
+    console.error(`[r2-canary] ${label} bucket FAIL (HTTP ${status}; ${error?.name ?? "Error"})`);
     throw error;
   } finally {
     if (created) {
       try {
         await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+        try {
+          await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+          throw new Error("Object still exists after deletion");
+        } catch (error) {
+          if (error?.$metadata?.httpStatusCode !== 404) throw error;
+        }
+        console.log(`[r2-canary] ${label} cleanup PASS`);
       } catch {
-        console.error(`[r2-canary] ${label} cleanup FAILED; remove diagnostics object manually`);
+        console.error(`[r2-canary] ${label} cleanup FAILED; inspect ${bucket}/${key}`);
+        throw new Error("Canary cleanup verification failed");
       }
     }
   }

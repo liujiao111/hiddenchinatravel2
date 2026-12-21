@@ -1,4 +1,7 @@
 import { trackEvent } from "./analytics";
+import { contactVisitorId, createPassiveRecord, savePassiveRecord } from "./lead-ref-client";
+import { siteConfig } from "./site-config";
+import { WECHAT_ID } from "./wechat-contact";
 import { analyticsDenied, getAttribution } from "./attribution";
 import { buildWhatsAppUrl, generateLeadId, isConsultationWhatsApp, withWhatsAppRef } from "./whatsapp";
 
@@ -12,6 +15,20 @@ export function whatsappLocation(link: HTMLAnchorElement) {
   if (path === "/contact") return "contact_page";
   if (path.startsWith("/journeys/")) return "tour_page";
   return "page_content";
+}
+
+export function isConsultationEmail(raw: string) {
+  try { const u = new URL(raw); return u.protocol === "mailto:" && decodeURIComponent(u.pathname).toLowerCase() === siteConfig.enquiryEmail.toLowerCase(); } catch { return false; }
+}
+export function withEmailRef(raw: string, ref: string, zh = false) {
+  const u = new URL(raw);
+  const oldRef = /\s*(?:\[Ref:\s*HCT-\d{8}-[A-F0-9]{16}\]|Ref:\s*HCT-\d{8}-[A-F0-9]{16})\s*$/i;
+  const subject = (u.searchParams.get("subject") || (zh ? "云南旅行咨询" : "Yunnan Travel Enquiry")).replace(oldRef,"").trim();
+  const body = (u.searchParams.get("body") || "").replace(oldRef,"").trimEnd();
+  // RFC 6068 uses percent encoding, not the plus encoding of URLSearchParams.
+  const params = [...u.searchParams.entries()].filter(([key]) => !["subject","body"].includes(key.toLowerCase()));
+  params.push(["subject",subject+" [Ref: "+ref+"]"],["body",body+"\r\n\r\nRef: "+ref]);
+  return "mailto:"+u.pathname+"?"+params.map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&");
 }
 
 export function installWhatsAppTracking() {
@@ -34,7 +51,7 @@ export function installWhatsAppTracking() {
     if (event.type === "auxclick" && event.button !== 1) return;
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link || !isConsultationWhatsApp(link.href)) return;
+    if (!link || (!isConsultationWhatsApp(link.href) && !isConsultationEmail(link.href))) return;
     const now = Date.now();
     if (now - (recent.get(link) || 0) < 1500) {
       event.preventDefault();
@@ -43,6 +60,15 @@ export function installWhatsAppTracking() {
     }
     recent.set(link, now);
     const leadId = generateLeadId();
+    if (isConsultationEmail(link.href)) {
+      link.href = withEmailRef(link.href, leadId, window.location.pathname.startsWith("/zh"));
+      if (analyticsDenied()) return;
+      const location = link.dataset.ctaLocation || whatsappLocation(link);
+      const attr = getAttribution();
+      trackEvent("email_click", { channel:"email", lead_id:leadId, event_id:leadId, page_path:window.location.pathname, conversion_page:window.location.pathname, cta_location:location, first_source:attr.first.source, first_medium:attr.first.medium, last_source:attr.last.source, last_medium:attr.last.medium, transport_type:"beacon" });
+      savePassiveRecord(createPassiveRecord(leadId,"email_click","email",location));
+      return;
+    }
     // Update synchronously and let the native anchor open with its original target.
     // No window.open, awaited request, extra screen or popup-blocker dependency.
     link.href = withWhatsAppRef(link.href, leadId, window.location.pathname.startsWith("/zh") ? "zh" : "en");
@@ -63,7 +89,7 @@ export function installWhatsAppTracking() {
     // into the customer's WhatsApp message. A beacon cannot hold up navigation.
     // Clicks are not confirmed WhatsApp messages, and never trigger emails.
     const record = JSON.stringify({
-      ref: leadId,
+      ref: leadId, visitor_id: contactVisitorId(),
       captured_at: new Date(now).toISOString(),
       conversion_url: window.location.href,
       whatsapp_location: location,
@@ -85,10 +111,23 @@ export function installWhatsAppTracking() {
       // Browser storage/network restrictions must not block WhatsApp.
     }
   }
+  function copySelection() {
+    if (analyticsDenied()) return;
+    const value = window.getSelection()?.toString().trim() || "";
+    const phone = new URL(siteConfig.whatsappUrl).pathname.slice(1);
+    const channel = value.toLowerCase() === siteConfig.enquiryEmail.toLowerCase() ? "email" : value === WECHAT_ID ? "wechat" : /^[+\d ()-]+$/.test(value) && value.replace(/\D/g,"") === phone ? "whatsapp" : null;
+    if (!channel) return;
+    const ref = generateLeadId(), status = channel === "email" ? "email_address_copy" : channel === "wechat" ? "wechat_id_copy" : "whatsapp_id_copy";
+    const location = window.getSelection()?.anchorNode?.parentElement?.closest("[data-contact-widget]") ? "floating_contact" : "page_content";
+    trackEvent(status,{channel,lead_id:ref,event_id:ref,page_path:window.location.pathname,cta_location:location});
+    savePassiveRecord(createPassiveRecord(ref,status,channel,location));
+  }
+  document.addEventListener("copy", copySelection);
   document.addEventListener("click", click, true);
   document.addEventListener("auxclick", click, true);
   return () => {
     observer.disconnect();
+    document.removeEventListener("copy",copySelection);
     document.removeEventListener("click", click, true);
     document.removeEventListener("auxclick", click, true);
   };

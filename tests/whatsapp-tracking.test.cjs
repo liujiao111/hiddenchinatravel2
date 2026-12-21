@@ -620,3 +620,28 @@ test('contact and Quick Ask retain the same reference for unchanged retries and 
     assert.match(source,/finally \{\s*submitting\.current = false/);
   }
 });
+
+test('email ref preserves existing subject/body, replaces previous ref, and tracks only matched recipient', () => {
+  const {events,requests}=browser('https://hiddenchinatravel.com/?utm_source=chatgpt&utm_medium=referral');
+  const cleanup=tracking.installWhatsAppTracking();
+  const link=anchor(document.body,'mailto:joy.liu@hiddenchinatravel.com?subject=My%20trip&body=Hello');
+  click(link);const u=new URL(link.href),subject=u.searchParams.get('subject'),body=u.searchParams.get('body');
+  const ref=subject.match(/HCT-\d{8}-[A-F0-9]{16}/)[0];
+  assert.ok(subject.startsWith('My trip'));assert.ok(body.startsWith('Hello'));assert.ok(body.includes(ref));
+  assert.ok(!tracking.withEmailRef(link.href,w.generateLeadId()).includes(ref));
+  assert.equal(events.filter(x=>x[1]==='email_click').length,1);
+  assert.equal(requests.length,1);assert.equal(requests[0][0],'/api/whatsapp-ref');
+  const payload=JSON.parse(requests[0][1].body);assert.equal(payload.ref,ref);assert.equal(payload.channel,'email');assert.equal(payload.status,'email_click');assert.ok(payload.visitor_id);
+  click(anchor(document.body,'mailto:someone@example.com'));assert.equal(requests.length,1);
+  cleanup();
+});
+test('contact passive status and channel validation, visitor ID and QR parent', () => {
+  const store=require('../src/lib/whatsapp-ref-store.ts');
+  const data={ref:w.generateLeadId(),captured_at:new Date().toISOString(),conversion_url:ads,visitor_id:crypto.randomUUID()};
+  for(const [status,channel] of [['email_click','email'],['email_address_copy','email'],['whatsapp_id_copy','whatsapp'],['wechat_id_copy','wechat']]){
+    const parsed=store.parsePassiveSource({...data,status,channel});assert.equal(parsed.status,status);assert.equal(parsed.visitor_id,data.visitor_id);
+  }
+  assert.equal(store.parsePassiveSource({...data,status:'email_click',channel:'wechat'}),null);
+  assert.equal(store.parsePassiveSource({...data,status:'qr_link_open',channel:'whatsapp'}),null);
+  const parent=w.generateLeadId();assert.equal(store.parsePassiveSource({...data,status:'qr_download',channel:'whatsapp',parent_ref:parent}).parent_ref,parent);
+});

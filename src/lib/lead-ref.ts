@@ -1,6 +1,6 @@
 import { parseAttribution, type Attribution } from "./attribution";
 import { generateLeadId } from "./whatsapp";
-import { findWhatsAppSource, safeSiteUrl, saveWhatsAppSource, type SavedWhatsAppSource, type SafeTouch } from "./whatsapp-ref-store";
+import { findWhatsAppSource, safeSiteUrl, saveWhatsAppSource, type SavedWhatsAppSource, type SafeTouch, validVisitorId } from "./whatsapp-ref-store";
 
 const unknownTouch = (): SafeTouch => ({
   source: "unknown", medium: "unknown", source_label: "Unknown",
@@ -18,7 +18,7 @@ export function prepareFormRecord(
   const conversionUrl = safeSiteUrl(data.conversion_url) || safeSiteUrl(fallbackUrl) || "https://hiddenchinatravel.com/";
   const attr = parseAttribution(data.attribution) as Attribution | null;
   return {
-    ref, status: "form_submitted", channel: "form",
+    ref, status: "form_submitted", channel: "form", ...(validVisitorId(data.visitor_id) ? { visitor_id: validVisitorId(data.visitor_id) } : {}),
     captured_at: new Date().toISOString(),
     conversion_page: new URL(conversionUrl).pathname,
     conversion_url: conversionUrl,
