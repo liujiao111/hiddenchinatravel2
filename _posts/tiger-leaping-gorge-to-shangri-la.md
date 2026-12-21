@@ -58,9 +58,7 @@ Journey time depends on the actual pickup point, route, weather and road conditi
 
 Public transport may cost less, but an old timetable is not a reservation. If several people are travelling, compare the whole-vehicle quote with all tickets and any local transfers.
 
-> **Need a private transfer to Shangri-La?** Send your date, pickup point, group size and luggage details. We'll check local driver availability and provide a per-vehicle quote.
->
-> [Get a transfer quote on WhatsApp](/whatsapp?text=Hi%20Hidden%20China%20Travel%20team%2C%20I%E2%80%99d%20like%20a%20private%20transfer%20from%20Tiger%20Leaping%20Gorge%20to%20Shangri-La.%0A%0ATravel%20date%3A%0APickup%20point%20%2F%20hotel%3A%0ADrop-off%20hotel%3A%0ANumber%20of%20travelers%3A%0ANumber%20of%20suitcases%3A%0AWould%20you%20like%20to%20visit%20Upper%20Tiger%20Leaping%20Gorge%3F&cta=article_gorge_transfer_compare)
+<!-- transfer-quote-banner -->
 
 ## Leaving from Qiaotou or a guesthouse
 
