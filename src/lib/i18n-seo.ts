@@ -85,6 +85,7 @@ export const zhLivePaths = new Set<string>([
   "/order-food-china-without-chinese-number",
   "/shangri-la-travel-guide",
   "/shaxi-ancient-town-guide",
+  "/tiger-leaping-gorge-to-shangri-la",
   "/trip-com-esim-china-review",
   "/wechat-pay-for-foreigners-china",
   "/where-to-stay-in-dali",

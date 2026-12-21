@@ -62,6 +62,10 @@ Journey time depends on the actual pickup point, route, weather and road conditi
 
 Public transport may cost less, but an old timetable is not a reservation. If several people are travelling, compare the whole-vehicle quote with all tickets and any local transfers.
 
+**Need a private transfer to Shangri-La?** Send your date, pickup point, group size and luggage details. We'll check local driver availability and provide a per-vehicle quote.
+
+[Get a transfer quote on WhatsApp](/whatsapp?text=Hi%20Hidden%20China%20Travel%20team%2C%20I%E2%80%99d%20like%20a%20private%20transfer%20from%20Tiger%20Leaping%20Gorge%20to%20Shangri-La.%0A%0ATravel%20date%3A%0APickup%20point%20%2F%20hotel%3A%0ADrop-off%20hotel%3A%0ANumber%20of%20travelers%3A%0ANumber%20of%20suitcases%3A%0AWould%20you%20like%20to%20visit%20Upper%20Tiger%20Leaping%20Gorge%3F&cta=article_gorge_transfer_compare)
+
 ## Leaving from Qiaotou or a guesthouse
 
 Some Lijiang–Shangri-La services may pass through Hutiaoxia Town. Do not assume every bus enters town or allows passengers to board there. Ask the bus station or operator whether you can buy a ticket, where to board, whether seats are available and how much luggage you can bring.
@@ -94,6 +98,8 @@ The developed Upper Gorge viewing area is different from the undeveloped and uno
 
 Before setting out, check the current permitted area with the scenic-area operator or local authorities and use only routes confirmed open. Booking a transfer does not grant access to a closed area.
 
+The [Shangri-La city notice on undeveloped areas](https://www.diqing.gov.cn/artview/312/16687.html) and the [scenic-area operator](https://www.xgllhtx.cn/) are useful starting points for checking official guidance. The notice was reviewed for this guide on December 21, 2026; confirm current rules before travel.
+
 ## After arriving in Shangri-La
 
 Dukezong Ancient Town is a good place to settle in and walk at an easy pace. Give your driver the exact hotel address, as some lanes do not allow vehicles. Save Songzanlin Monastery for a later part of your stay if you prefer a relaxed arrival day. You can adjust onward plans to Pudacuo or Deqin according to how well you acclimatize.
@@ -107,7 +113,11 @@ Dukezong Ancient Town is a good place to settle in and walk at an easy pace. Giv
 
 ## Arrange a transfer
 
-Send us your date, number of travelers, pickup and drop-off points, luggage, sightseeing plans and desired waiting time. We will check the route and vehicle availability with local drivers before providing a per-vehicle quote: [contact Hidden China Travel](/contact#enquire).
+Send us your date, number of travelers, pickup and drop-off points, luggage, sightseeing plans and desired waiting time. We will check the route and vehicle availability with local drivers before providing a per-vehicle quote.
+
+[Request a private transfer quote on WhatsApp](/whatsapp?text=Hi%20Hidden%20China%20Travel%20team%2C%20I%E2%80%99d%20like%20a%20private%20transfer%20from%20Tiger%20Leaping%20Gorge%20to%20Shangri-La.%0A%0ATravel%20date%3A%0APickup%20point%20%2F%20hotel%3A%0ADrop-off%20hotel%3A%0ANumber%20of%20travelers%3A%0ANumber%20of%20suitcases%3A%0AWould%20you%20like%20to%20visit%20Upper%20Tiger%20Leaping%20Gorge%3F&cta=article_gorge_transfer_end) · [Use our private driver enquiry form](/yunnan-private-driver#driver-quote-form)
+
+The quote will confirm the vehicle, pickup and drop-off, agreed stops and waiting time. Any additional charges should be agreed before booking.
 
 ### Place names for your driver
 
