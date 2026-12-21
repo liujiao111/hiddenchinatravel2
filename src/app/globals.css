@@ -3042,3 +3042,24 @@ body:has([role="dialog"][aria-modal="true"]) .wa-float {display:none!important}
   }
 
 }
+
+.contact-form label.ads-measurement {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+.contact-form .ads-measurement input[type="checkbox"] {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--color-primary);
+}
+.contact-form label.ads-measurement > span {
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 400;
+  line-height: 1.55;
+  text-transform: none;
+  letter-spacing: normal;
+}

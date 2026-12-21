@@ -1,12 +1,13 @@
 "use client";
 
 import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
+import { AdsMeasurement } from "@/components/ads-measurement";
 import { createFormTracking } from "@/lib/lead-ref-client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { budgetBands, isQuoteReady, parseEnquiry, partySizes, travelWindows, type Enquiry } from "@/lib/enquiry";
 import { siteConfig } from "@/lib/site-config";
-import { newAnalyticsEventId, trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
+import { newAnalyticsEventId, trackAcceptedEnquiry } from "@/lib/analytics";
 
 type Intent = "trip" | "advice";
 
@@ -130,7 +131,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
       const response = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...parsed, tracking: createFormTracking(formRef, "quick_ask") }),
+        body: JSON.stringify({ ...parsed, tracking: createFormTracking(formRef, "quick_ask", "", data.adsMeasurement) }),
       });
       const result = await response.json().catch(() => ({ error: t("sendError") }));
       if (!response.ok || result.ok !== true) {
@@ -215,6 +216,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
             </label>
             <button className="button button-primary" type="submit" disabled={status === "sending"}>{status === "sending" ? t("sending") : t("submitTrip")}</button>
           </div>
+          <AdsMeasurement />
         </>
       ) : <div className="contact-field-row">
         <label>
@@ -266,6 +268,7 @@ export function QuickAsk({ source, sourceTitle, intent, id = "ask-joy", layout =
         <span>{intent === "trip" ? t("plansLabelTrip") : t("plansLabelAdvice")} <small>{intent === "trip" ? t("optional") : ""}</small></span>
         <textarea name="plans" rows={intent === "trip" ? 3 : 4} required={intent === "advice" && !quoteRequested} placeholder={intent === "trip" || quoteRequested ? t("plansPlaceholderTrip") : t("plansPlaceholderAdvice")} />
       </label>
+      <AdsMeasurement />
       <div className="quick-ask-actions">
         <button className="button button-primary" type="submit" disabled={status === "sending"}>{status === "sending" ? t("sending") : intent === "trip" || quoteRequested ? t("submitTrip") : t("submitAdvice")}</button>
         <a href={standbyWhatsapp}>{t("whatsappAlt")}</a>

@@ -1,6 +1,7 @@
 "use client";
 
 import { buildWhatsAppUrl, generateLeadId } from "@/lib/whatsapp";
+import { AdsMeasurement } from "@/components/ads-measurement";
 import { createFormTracking } from "@/lib/lead-ref-client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
@@ -72,7 +73,7 @@ export function ContactForm() {
       const response = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...parsed, allowEmptyPlans: true, tracking: createFormTracking(formRef, "trip_planning_contact") }),
+        body: JSON.stringify({ ...parsed, allowEmptyPlans: true, tracking: createFormTracking(formRef, "trip_planning_contact", "", data.adsMeasurement) }),
       });
       const result = await response.json().catch(() => ({ error: t("sendError") }));
 
@@ -160,6 +161,7 @@ export function ContactForm() {
         />
       </label>
 
+      <AdsMeasurement />
       <button className="button button-primary" type="submit" disabled={status === "sending"}>
         {status === "sending" ? t("sending") : t("submit")}
       </button>

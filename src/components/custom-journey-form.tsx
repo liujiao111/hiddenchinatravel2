@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { journeyBudgets, journeyComfort, journeyInterests } from "@/lib/custom-journey-enquiry";
 import { siteConfig } from "@/lib/site-config";
 import { generateLeadId } from "@/lib/whatsapp";
+import { AdsMeasurement } from "@/components/ads-measurement";
 import { createFormTracking } from "@/lib/lead-ref-client";
 import { JourneyPlaceSelection, useJourneyInspiration } from "@/components/journey-inspiration-context";
 import { trackEvent, trackAcceptedEnquiry } from "@/lib/analytics";
@@ -35,7 +36,7 @@ export function CustomJourneyForm() {
     setStatus("sending");
     setMessage("");
     try {
-      const response = await fetch("/api/custom-journey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, adults: Number(data.get("adults")), children: Number(data.get("children")), interests: data.getAll("interests"), consent: data.get("consent") === "on", requestId: requestId.current, tracking: createFormTracking(refId.current, "custom_journey_enquiry") }) });
+      const response = await fetch("/api/custom-journey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, adults: Number(data.get("adults")), children: Number(data.get("children")), interests: data.getAll("interests"), consent: data.get("consent") === "on", requestId: requestId.current, tracking: createFormTracking(refId.current, "custom_journey_enquiry", "", data.get("adsMeasurement")) }) });
       const result = await response.json();
       if (!response.ok || result.success !== true) throw new Error(result.error || t("sendError"));
       setStatus("success");
@@ -64,6 +65,7 @@ export function CustomJourneyForm() {
     <div className="custom-form-trap" aria-hidden="true"><label>{t("trapLabel")}<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label></div>
     <label className="custom-consent"><input name="consent" type="checkbox" required /><span>{t("consentText")} <Link href="/privacy-policy">{t("privacyLink")}</Link>.</span></label>
     {status === "error" ? <p className="custom-form-error site-notice site-notice-error" role="alert">{message}</p> : null}
+    <AdsMeasurement />
     <button className="button journey-primary-action" type="submit" disabled={status === "sending"}>{status === "sending" ? t("sending") : t("submit")}</button>
     <p className="contact-form-note site-notice">{t("noteNoPayment")}</p>
     <p className="contact-form-privacy site-notice">{t("notePrivacy")}</p>
