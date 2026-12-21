@@ -1,5 +1,5 @@
 ---
-status: draft
+status: published
 translationKey: tiger-leaping-gorge-to-shangri-la
 title: "虎跳峡到香格里拉怎么走：班车、包车与出行提醒"
 seoTitle: "虎跳峡到香格里拉怎么走？班车与包车指南"
