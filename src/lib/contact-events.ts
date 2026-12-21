@@ -12,10 +12,13 @@ export function contactFilters(input:Record<string,unknown>) {
   return {channel,event,linked,source:source.trim(),ref:ref.trim().toUpperCase(),from:from||null,to:to||null,page};
 }
 export async function listContactEvents(f:NonNullable<ReturnType<typeof contactFilters>>) {
-  const where="($1='' OR e.channel=$1) AND ($2='' OR e.event_type=$2) AND ($3='' OR ($3='linked' AND r.lead_id IS NOT NULL) OR ($3='unlinked' AND r.lead_id IS NULL)) AND ($4='' OR strpos(lower(e.first_source),lower($4))>0 OR strpos(lower(e.last_source),lower($4))>0) AND ($5='' OR e.ref=$5 OR e.parent_ref=$5) AND ($6::date IS NULL OR e.captured_at >= ($6::date::timestamp AT TIME ZONE 'Asia/Shanghai')) AND ($7::date IS NULL OR e.captured_at < (($7::date+1)::timestamp AT TIME ZONE 'Asia/Shanghai'))";
+  const firstLabel = "NULLIF(BTRIM(e.record->'first'->>'source_label'), '')";
+  const lastLabel = "NULLIF(BTRIM(e.record->'last'->>'source_label'), '')";
+  const sourceFilter = `($4='' OR strpos(lower(e.first_source),lower($4))>0 OR strpos(lower(e.last_source),lower($4))>0 OR strpos(lower(${firstLabel}),lower($4))>0 OR strpos(lower(${lastLabel}),lower($4))>0)`;
+  const where="($1='' OR e.channel=$1) AND ($2='' OR e.event_type=$2) AND ($3='' OR ($3='linked' AND r.lead_id IS NOT NULL) OR ($3='unlinked' AND r.lead_id IS NULL)) AND "+sourceFilter+" AND ($5='' OR e.ref=$5 OR e.parent_ref=$5) AND ($6::date IS NULL OR e.captured_at >= ($6::date::timestamp AT TIME ZONE 'Asia/Shanghai')) AND ($7::date IS NULL OR e.captured_at < (($7::date+1)::timestamp AT TIME ZONE 'Asia/Shanghai'))";
   const args=[f.channel,f.event,f.linked,f.source,f.ref,f.from,f.to];
   const joined=" FROM contact_events e LEFT JOIN lead_refs r ON r.ref=e.ref LEFT JOIN leads l ON l.id=r.lead_id WHERE "+where;
-  const rows=await crmSql("SELECT row_to_json(t)::text AS data FROM (SELECT e.ref,e.channel,e.event_type,e.visitor_id,e.parent_ref,e.captured_at,e.conversion_page,e.cta_location,e.first_source,e.last_source,r.lead_id,l.name AS lead_name,r.attribution->>'match_method' AS match_method"+joined+" ORDER BY e.captured_at DESC,e.ref LIMIT 50 OFFSET $8::int) t",[...args,f.page*50]);
+  const rows=await crmSql("SELECT row_to_json(t)::text AS data FROM (SELECT e.ref,e.channel,e.event_type,e.visitor_id,e.parent_ref,e.captured_at,e.conversion_page,e.cta_location,e.first_source,e.last_source,"+firstLabel+" AS first_source_label,"+lastLabel+" AS last_source_label,r.lead_id,l.name AS lead_name,r.attribution->>'match_method' AS match_method"+joined+" ORDER BY e.captured_at DESC,e.ref LIMIT 50 OFFSET $8::int) t",[...args,f.page*50]);
   const count=await crmSql("SELECT count(*)::int AS total,count(r.lead_id)::int AS linked"+joined,args);
   return {items:rows.map(r=>decode(r.data)),total:Number(count[0]?.total||0),linked:Number(count[0]?.linked||0)};
 }
