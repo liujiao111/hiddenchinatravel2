@@ -125,14 +125,32 @@ async function verifyBucket(client, bucket, label) {
         const body = await denied.text();
         const code = body.match(/<Code>([A-Za-z0-9_]{1,80})<\/Code>/)?.[1] ?? "unknown";
         const message = body.match(/<Message>([^<]{1,500})<\/Message>/)?.[1] ?? "";
-        const missingAuth = /(?:missing|requires?|required|not (?:provided|present)|must (?:be|provide)).{0,80}(?:authorization|authentication|signature)|(?:authorization|authentication|signature).{0,80}(?:missing|required|not (?:provided|present))/i.test(message);
+        const missingAuth = /(?:missing|requires?|required|not (?:provided|present)|must (?:be|provide)).{0,80}(?:authorization|authentication|signature)|(?:authorization|authentication|signature).{0,80}(?:missing|required|not (?:provided|present))/i.test(message) || (code === "InvalidArgument" && /^Invalid Argument:\s*Authorization$/i.test(message.trim()));
         console.log(`[r2-canary] private anonymous error code ${code}; missing authentication: ${missingAuth}`);
         if (!missingAuth || !["InvalidArgument", "InvalidRequest", "AccessDenied", "MissingAuthenticationToken", "AuthorizationHeaderMalformed"].includes(code) || body.includes(expected)) {
           throw new Error("Anonymous HTTP 400 was not a verified authentication rejection");
         }
       } else if (![401, 403].includes(denied.status)) {
         throw new Error(`Unexpected anonymous HTTP ${denied.status}`);
+      } else if ((await denied.text()).includes(expected)) {
+        throw new Error("Anonymous response exposed private contents");
       }
+      const tampered = new URL(signedGet);
+      const signature = tampered.searchParams.get("X-Amz-Signature");
+      if (!signature || !/^[0-9a-f]{64}$/i.test(signature)) throw new Error("Missing signature");
+      tampered.searchParams.set("X-Amz-Signature", (signature[0] === "0" ? "1" : "0") + signature.slice(1));
+      const tamperedResponse = await fetch(tampered, { signal: AbortSignal.timeout(15000), redirect: "error" });
+      if (![401, 403].includes(tamperedResponse.status) || (await tamperedResponse.text()).includes(expected)) {
+        throw new Error(`Tampered signature was not rejected (HTTP ${tamperedResponse.status})`);
+      }
+      console.log(`[r2-canary] private tampered signature rejected (HTTP ${tamperedResponse.status})`);
+      const privateOnPublicDomain = await fetch(`${publicBaseUrl}/${key.split("/").map(encodeURIComponent).join("/")}`, {
+        signal: AbortSignal.timeout(15000), redirect: "error",
+      });
+      if (![403, 404].includes(privateOnPublicDomain.status) || (await privateOnPublicDomain.text()).includes(expected)) {
+        throw new Error(`Private object not isolated from public domain (HTTP ${privateOnPublicDomain.status})`);
+      }
+      console.log(`[r2-canary] private object not served by public domain (HTTP ${privateOnPublicDomain.status})`);
     }
 
     if (label === "public") {
