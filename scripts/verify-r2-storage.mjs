@@ -107,6 +107,7 @@ async function verifyBucket(client, bucket, label) {
     const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     const actual = await response.Body?.transformToString();
     if (actual !== expected) throw new Error("Canary content mismatch");
+    console.log(`[r2-canary] ${label} S3 GET content PASS`);
 
     const signedGet = await getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 60 });
     const signedResponse = await fetch(signedGet, { signal: AbortSignal.timeout(15000), redirect: "error" });
@@ -114,10 +115,12 @@ async function verifyBucket(client, bucket, label) {
       console.error(`[r2-canary] ${label} signed GET FAIL (HTTP ${signedResponse.status})`);
       throw new Error("Signed GET verification failed");
     }
+    console.log(`[r2-canary] ${label} signed GET content PASS`);
     if (label === "private") {
       const unsigned = new URL(signedGet);
       unsigned.search = "";
       const denied = await fetch(unsigned, { signal: AbortSignal.timeout(15000), redirect: "error" });
+      console.log(`[r2-canary] private anonymous S3 HTTP ${denied.status}`);
       if (![401, 403].includes(denied.status)) throw new Error(`Unexpected anonymous HTTP ${denied.status}`);
     }
 
