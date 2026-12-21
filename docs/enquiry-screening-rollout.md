@@ -13,6 +13,13 @@ The screening inbox is separate from CRM leads. The existing Honeypot and distri
 - Approved CRM records retain attribution, original details and screening classification. Subsequent structured extraction cannot overwrite the qualified category. Existing CRM records and historical email/WhatsApp ingestion are unchanged.
 - P0 restores `generate_lead` on successful accepted travel-form receipts regardless of screening status; screening-pending receipts also emit `form_submit_success` as a diagnostic event. Business receipts do not have a travel Ref and do not trigger the travel goal. Hard-rule rejections and failed requests do not count. Browser-session Ref deduplication preserves the old GA4, UET and optional direct Ads mapping. This intentionally counts some subsequently rejected AI-stage submissions under the legacy raw-lead goal. P1 qualified-event ledger and optional GA4 sender are described in [qualified-lead-conversions.md](qualified-lead-conversions.md). Direct advertising uploads require verified accounts and separate configuration. Do not change the existing advertising goal configuration in P0.
 
+## Evidence validation and bounded recovery
+
+- A verified high-confidence first decision follows the existing path. Quotation wrappers, common apostrophe/dash variants and whitespace are normalized; fabricated or placeholder-only evidence is not accepted.
+- Evidence mismatch triggers exactly one independent AI retry with an instruction to quote a single contiguous original-language phrase. Conflicting high-confidence classifications go to manual review. An unavailable second request follows the existing durable retry policy.
+- Only if **both** decisions are high-confidence travel enquiries and both fail evidence validation, a conservative body-only fallback may use an actual source substring when a Yunnan location, travel service, request and concrete trip detail are all present. Links and risk signals disable this fallback; legitimate links can still pass normal verified classification. No fallback is available for rejection, partnership, support, low confidence, or disagreement.
+- The existing hard spam rules, leases, CRM routing, delivery idempotency, payment and conversion paths are unchanged. Persisted reasons distinguish retry verification, fallback and unresolved evidence; runtime diagnostics record only whitelisted outcome labels, not raw customer or model text.
+
 ## Required pre-release checks
 
 1. Confirm isolated Preview database and scoped credentials; apply the SQL migration only there first.
@@ -23,3 +30,4 @@ The screening inbox is separate from CRM leads. The existing Honeypot and distri
 6. Production rollout requires applying the migration to the confirmed production DB, scoped environment configuration, and a reviewed deployment. Rollback: disable new intake via the feature flag, retain pending data, and optionally set `ENQUIRY_SCREENING_DRAIN=true` to continue the existing queue. Do not drop the staging table or auto-delete unreviewed submissions.
 
 Quarantine retention and automated conversion feedback are separate follow-ups. The queue stores original submitted contact information for manual review; restrict access to administrators and establish a retention policy before prolonged production use. No live customer examples or secrets belong in this public repository.
+
