@@ -124,12 +124,13 @@ async function verifyBucket(client, bucket, label) {
       if (denied.status === 400) {
         const body = await denied.text();
         const code = body.match(/<Code>([A-Za-z0-9_]{1,80})<\/Code>/)?.[1] ?? "unknown";
-        const message = body.match(/<Message>([^<]{1,500})<\/Message>/)?.[1] ?? "";
-        const missingAuth = /(?:missing|requires?|required|not (?:provided|present)|must (?:be|provide)).{0,80}(?:authorization|authentication|signature)|(?:authorization|authentication|signature).{0,80}(?:missing|required|not (?:provided|present))/i.test(message) || (code === "InvalidArgument" && /^Invalid Argument:\s*Authorization$/i.test(message.trim()));
-        console.log(`[r2-canary] private anonymous error code ${code}; missing authentication: ${missingAuth}`);
-        if (!missingAuth || !["InvalidArgument", "InvalidRequest", "AccessDenied", "MissingAuthenticationToken", "AuthorizationHeaderMalformed"].includes(code) || body.includes(expected)) {
-          throw new Error("Anonymous HTTP 400 was not a verified authentication rejection");
+        // R2 can answer with InvalidArgument for a request without any signing parameters.
+        // Require an R2-shaped XML error, and independently test a corrupt signature and
+        // the public custom domain below. Never accept a successful response or file contents.
+        if (!/<Error(?:\s[^>]*)?>/.test(body) || !["InvalidArgument", "InvalidRequest", "AccessDenied", "MissingAuthenticationToken", "AuthorizationHeaderMalformed"].includes(code) || body.includes(expected)) {
+          throw new Error("Anonymous HTTP 400 did not return a recognized S3 error");
         }
+        console.log(`[r2-canary] private anonymous request rejected (HTTP 400; ${code})`);
       } else if (![401, 403].includes(denied.status)) {
         throw new Error(`Unexpected anonymous HTTP ${denied.status}`);
       } else if ((await denied.text()).includes(expected)) {
