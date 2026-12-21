@@ -104,7 +104,7 @@ Before booking a hiking transfer:
 
 ### C. Continue to Shangri-La
 
-If Shangri-La is your next stop, a Lijiang round trip is the wrong booking. What you want is a one-way private transfer that starts in Lijiang, includes an agreed stop at Tiger Leaping Gorge, and ends at your Shangri-La hotel. This needs its own route and timing confirmation, and any further stops, such as Baishuitai, should be treated as optional add-ons to discuss, not something that comes bundled in automatically. Our [guide to traveling from Lijiang to Shangri-La](/lijiang-to-shangri-la) covers this leg in more depth, including the altitude change you'll want to plan around.
+If Shangri-La is your next stop, a Lijiang round trip is the wrong booking. What you want is a one-way private transfer that starts in Lijiang, includes an agreed stop at Tiger Leaping Gorge, and ends at your Shangri-La hotel. This needs its own route and timing confirmation, and any further stops, such as Baishuitai, should be treated as optional add-ons to discuss, not something that comes bundled in automatically. Our [guide to traveling from Lijiang to Shangri-La](/lijiang-to-shangri-la) covers this leg in more depth, including the altitude change you'll want to plan around. For onward transport from the gorge itself, see [Tiger Leaping Gorge to Shangri-La: bus and private transfer](/tiger-leaping-gorge-to-shangri-la).
 
 ## Transport Comparison
 

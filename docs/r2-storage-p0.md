@@ -92,6 +92,7 @@ Recommended CORS policy:
     "AllowedOrigins": [
       "https://hiddenchinatravel.com",
       "https://www.hiddenchinatravel.com",
+      "https://hiddenchinatravel2-git-feat-r2-storage-p0-liujiao111s-projects.vercel.app",
       "http://localhost:3000"
     ],
     "AllowedMethods": ["GET", "HEAD", "PUT"],
@@ -137,7 +138,11 @@ After adding environment variables to a local shell or a Vercel environment, run
 node scripts/verify-r2-storage.mjs
 ```
 
-The script checks both buckets, writes a uniquely named small diagnostic object, reads it back, verifies its contents, and deletes it in a `finally` block. It prints only pass/fail statuses and never prints credentials.
+The script checks both buckets using unique diagnostic objects, S3 and signed PUT/GET, trusted/untrusted CORS, the public custom domain, anonymous private access rejection, tampered signature rejection, and private-object isolation from the public domain. It deletes the test objects in a `finally` block and verifies deletion. It prints only pass/fail statuses and never prints credentials or signed URLs. Run manually; it is not part of the normal build.
+
+Preview acceptance on 2026-12-21: deployment `dpl_5qVpRNJGNA8MpW1gTTfKZFCnesLD` was READY. Both buckets passed all canary checks; anonymous private request returned HTTP 400 with S3 InvalidArgument, tampered signature returned HTTP 403, and the private object was not found on the public domain (HTTP 404). Both test objects were deleted.
+
+P0 validates declared upload metadata, not the actual bytes or a storage-enforced upload size. Before enabling business uploads, P1 must implement authenticated authorization, server-side post-upload size and content validation, and attachment ownership checks.
 
 Do not run this script until the environment variables are configured. It writes temporary diagnostic objects to both buckets.
 

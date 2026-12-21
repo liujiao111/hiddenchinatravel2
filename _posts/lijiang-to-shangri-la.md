@@ -130,7 +130,9 @@ For a lot of travelers, this is the actual reason to book a private car rather t
 
 **Lijiang or Shuhe hotel → Upper Tiger Leaping Gorge → lunch or rest stop → Shangri-La hotel**
 
-Upper Tiger Leaping Gorge is the practical stop for a one-day transfer. It's reachable by road and gives you the dramatic gorge views without committing to a hike. That's a different experience from the Middle Gorge or the High Trail, both genuine hikes that need their own day, proper footwear, and sometimes an overnight stay. Don't try to fold those into a transfer day.
+Upper Tiger Leaping Gorge is the practical stop for a one-day transfer. It's reachable by road and gives you the dramatic gorge views without committing to a hike. This developed scenic area is separate from the High Trail and the undeveloped Middle and Lower Gorge areas, where local notices restrict unauthorized entry. Check the current permitted routes with the authorities before making hiking plans.
+
+If you are arranging the onward leg separately, compare options in our [Tiger Leaping Gorge to Shangri-La transport guide](/tiger-leaping-gorge-to-shangri-la).
 
 Check current entrance fees and whether reservations are required before you go. Our [guide to China attraction reservations](/why-china-attractions-require-reservations) covers how that system generally works for foreign visitors.
 
