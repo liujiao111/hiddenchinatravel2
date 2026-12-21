@@ -50,6 +50,11 @@ const nextConfig = {
         hostname: "hiddenchinatravel.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "img.hiddenchinatravel.com",
+        pathname: "/**",
+      },
     ],
   },
 };

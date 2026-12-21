@@ -7,13 +7,15 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/check-driver-prod-env.cjs && npm run check:images && npm run check:faq && npm run test:whatsapp && node --test tests/driver-checkout-flow.test.cjs tests/driver-form-checkout.test.cjs tests/driver-blob-orders.test.cjs tests/driver-order-ga4.test.cjs tests/driver-ga4-order.test.cjs tests/experience-live-test.test.cjs tests/shared-form-ui.test.cjs tests/experience-integrated-checkout.test.cjs tests/experience-catalog-prices.test.cjs tests/experience-recommendations.test.cjs tests/driver-rate-limit-collision.test.cjs tests/crm-auth.test.cjs tests/crm-workspace.test.cjs tests/crm-ai.test.cjs tests/enquiry-screening.test.cjs tests/enquiry-notifications.test.cjs tests/qualified-conversions.test.cjs && next build",
+    "build": "node scripts/check-driver-prod-env.cjs && npm run check:images && npm run check:faq && npm run test:whatsapp && node --test tests/driver-checkout-flow.test.cjs tests/driver-form-checkout.test.cjs tests/driver-blob-orders.test.cjs tests/driver-order-ga4.test.cjs tests/driver-ga4-order.test.cjs tests/experience-live-test.test.cjs tests/shared-form-ui.test.cjs tests/experience-integrated-checkout.test.cjs tests/experience-catalog-prices.test.cjs tests/experience-recommendations.test.cjs tests/driver-rate-limit-collision.test.cjs tests/crm-auth.test.cjs tests/crm-workspace.test.cjs tests/crm-ai.test.cjs tests/enquiry-screening.test.cjs tests/enquiry-notifications.test.cjs tests/qualified-conversions.test.cjs tests/r2-storage-policy.test.cjs && next build",
     "start": "next start",
     "lint": "eslint",
     "test:whatsapp": "node --test tests/whatsapp-tracking.test.cjs",
     "test": "node --test tests/*.test.cjs",
     "check:faq": "node scripts/check-article-faq.mjs",
-    "check:images": "node scripts/check-site-images.mjs"
+    "check:images": "node scripts/check-site-images.mjs",
+    "test:r2": "node --test tests/r2-storage-policy.test.cjs",
+    "test:r2:live": "node scripts/verify-r2-storage.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
@@ -26,7 +28,9 @@
     "remark-gfm": "^4.0.1",
     "resend": "^6.33.0",
     "stripe": "^23.1.0",
-    "@synapxlab/qrcode": "^1.0.0"
+    "@synapxlab/qrcode": "^1.0.0",
+    "@aws-sdk/client-s3": "^3.850.0",
+    "@aws-sdk/s3-request-presigner": "^3.850.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
