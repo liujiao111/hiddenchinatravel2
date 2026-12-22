@@ -14,7 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/lib/site-config";
 import { getTravelerStoryPage, type TravelerStory } from "@/lib/traveler-stories";
 import { TravelerStoryCard, SaraTravelerStoryCard } from "@/components/related-traveler-stories";
-import { getFeaturedJournals } from "@/lib/travel-journals";
+import { getTravelJournals } from "@/lib/travel-journals";
 import styles from "./stories.module.css";
 
 const path = "/traveler-stories";
@@ -122,7 +122,7 @@ export default function TravelerStoriesPage() {
         </div>
         <div className="shell">
             <div className="traveler-story-grid">
-            {getFeaturedJournals(locale).map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={locale} />)}
+            {getTravelJournals(locale).map(journal => <TravelerStoryCard key={journal.slug} journal={journal} locale={locale} />)}
             <SaraTravelerStoryCard locale={locale} />
           </div>
         </div>
