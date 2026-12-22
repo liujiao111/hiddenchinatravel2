@@ -7,7 +7,18 @@ export const IMAGE_TYPES = ["image/jpeg","image/png","image/webp","image/avif"];
 export const ATTACHMENT_TYPES = [...IMAGE_TYPES,"application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","text/plain","text/csv"];
 export const extensions: Record<string,string> = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","application/pdf":"pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"xlsx","text/plain":"txt","text/csv":"csv"};
 export class CrmFileError extends Error {}
-export type FileTicket = {id:string; actor:string; kind:"media"|"attachment"; leadId:string|null; name:string; type:string; size:number; sha256:string; category:string; alt:string; expires:number; namespace:string};
+export const MEDIA_PRESETS={standard:{edge:1600,target:200*1024,ceiling:250*1024,minEdge:800},high:{edge:2400,target:400*1024,ceiling:500*1024,minEdge:1200},small:{edge:1000,target:80*1024,ceiling:120*1024,minEdge:480}} as const;
+export type MediaPreset=keyof typeof MEDIA_PRESETS|"original";
+// Public object keys are immutable; reserve p1 for application-managed paths.
+export function validateMediaFolder(value:unknown):string{
+  if(value===undefined||value==="")return "";
+  if(typeof value!=="string"||Buffer.byteLength(value,"utf8")>400)throw new CrmFileError("文件夹路径过长或无效");
+  const segments=value.replace(/\/$/,"").split("/");
+  if(segments.length>10||segments.some(s=>!s||s!==s.trim()||s.length>80||!/^[\p{L}\p{N}_]/u.test(s)||!/^[-\p{L}\p{M}\p{N}_. ]+$/u.test(s)||s==="."||s===".."))throw new CrmFileError("文件夹路径无效：请使用字母、数字、中文、空格、下划线或短横线");
+  if(segments[0].toLowerCase()==="p1")throw new CrmFileError("p1 是系统目录，请选择业务文件夹");
+  return segments.join("/");
+}
+export type FileTicket = {id:string; actor:string; kind:"media"|"attachment"; leadId:string|null; name:string; type:string; size:number; sha256:string; category:string; alt:string; expires:number; namespace:string;folder?:string;mediaPreset?:MediaPreset};
 export function validateFileInput(data:Record<string,unknown>) {
   const kind=data.kind;
   if(kind!=="media"&&kind!=="attachment")throw new CrmFileError("文件用途无效");
@@ -20,7 +31,11 @@ export function validateFileInput(data:Record<string,unknown>) {
   const category=typeof data.category==="string"?data.category.trim().slice(0,60):"";
   if(kind==="attachment"&&!["general","finance"].includes(category))throw new CrmFileError("请选择附件权限");
   const alt=kind==="media"&&typeof data.alt==="string"?data.alt.trim().slice(0,250):"";
-  return {kind,leadId,name,type,size,sha256:data.sha256,category,alt} as const;
+  const folder=kind==="media"?validateMediaFolder(data.folder):"";
+  const mediaPreset=kind==="media"&&data.mediaPreset!==undefined?data.mediaPreset:undefined;
+  if(mediaPreset!==undefined&&(typeof mediaPreset!=="string"||(mediaPreset!=="original"&&!Object.hasOwn(MEDIA_PRESETS,mediaPreset))))throw new CrmFileError("图片压缩模式无效");
+  if(kind==="attachment"&&(data.folder!==undefined||data.mediaPreset!==undefined))throw new CrmFileError("附件不能设置公开文件夹");
+  return {kind,leadId,name,type,size,sha256:data.sha256,category,alt,...(folder?{folder}:{}),...(mediaPreset?{mediaPreset:mediaPreset as MediaPreset}:{})} as const;
 }
 export function signTicket(t:FileTicket,secret:string){
   const payload=Buffer.from(JSON.stringify(t)).toString("base64url");
@@ -73,3 +88,4 @@ export function validateDocument(bytes:Buffer,type:string){
   }
   return false;
 }
+
