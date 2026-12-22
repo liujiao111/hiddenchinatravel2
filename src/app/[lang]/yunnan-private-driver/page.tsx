@@ -21,6 +21,7 @@ type Pair = [string, string];
 
 const waText = "Hello, I need a private driver in Yunnan.\n\nTravel date:\nRoute:\nPickup location:\nDrop-off location:\nPassengers:\nLarge suitcases:\nPlanned stops:\nNumber of days:";
 const whatsapp = buildWhatsAppMessageUrl(waText);
+const heroImage = "https://img.hiddenchinatravel.com/destinations/yunnan/111.webp";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -29,10 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = zh
     ? "云南私人包车与司机服务：昆明、大理、丽江、香格里拉机场接送、跨城包车、一日游及多日包车。查看5座、7座美元报价，在线预订或定制路线。"
     : "Hire a private driver in Yunnan for Kunming, Dali, Lijiang and Shangri-La. Compare car prices, book private transfers or plan flexible multi-day journeys with local support.";
+  const imageAlt = zh ? "云南湖畔公路上的私人包车商务车" : "Private MPV on a lakeside road in Yunnan";
   return localizedStaticMetadata(lang, "/yunnan-private-driver", {
     title, description,
-    openGraph: { title, description, type: "website", images: [{ url: "/assets/partners/vehicles/7_seats_mpv_private_car_front.webp", alt: "Seven-seat MPV for private driver service in Yunnan" }] },
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/partners/vehicles/7_seats_mpv_private_car_front.webp"] }
+    openGraph: { title, description, type: "website", images: [{ url: heroImage, alt: imageAlt }] },
+    twitter: { card: "summary_large_image", title, description, images: [heroImage] }
   });
 }
 
@@ -109,8 +111,8 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
     <JourneyHero
       title={T("Yunnan Private Driver & Car Hire — Multi-Day Journeys & Full-Day Hire", "云南私人包车｜多日自由行与一日观光包车")}
       eyebrow={T("PRIVATE CAR & DRIVER SERVICE", "云南私人交通服务")}
-      image="/assets/destinations/yunnan/lijiang-shangri-la/private-transfer-mpv-exterior.webp"
-      imageAlt={T("Private transfer MPV for a road trip in Yunnan", "云南私人包车接送商务车实景")}
+      image={heroImage}
+      imageAlt={T("Private MPV on a lakeside road in Yunnan", "云南湖畔公路上的私人包车商务车")}
       description={T("Hire your own driver for multi-day journeys and full-day sightseeing around Kunming, Dali, Lijiang and Shangri-La. Intercity and arrival transfers are also available. Review USD vehicle prices and route options, with English-language coordination from Joy.", "从昆明、大理、丽江到香格里拉，安排5座或7座多日自由行包车、一日观光用车，也提供跨城及机场车站接送。查看美元报价，Joy 与专业旅行顾问共同协助英文沟通与接送安排。")}
       primary={{ href: "#multi-day-private-driver", label: T("Explore Multi-Day Drivers", "查看多日包车") }}
       secondary={{ href: "#private-car-by-day", label: T("Explore Full-Day Car Hire", "查看一日包车") }}
