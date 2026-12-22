@@ -73,6 +73,14 @@ export const guestReviews: GuestReview[] = [
     receivedBeforeDeparture: true,
   },
   {
+    id: "lance-lee-driver",
+    topic: ["Lance Lee · Private driver", "Lance Lee · 私人包车"],
+    quote: "The car was clean and comfortable, and the driver was punctual, drove safely, and was very respectful. One small hiccup: he didn’t realize we needed to buy admission tickets for Tiger Leaping Gorge, so we had to circle back — no big deal at all. Overall, great service.",
+    translation: "车辆干净舒适，司机准时、驾驶安全，也非常尊重乘客。只有一个小插曲：司机没意识到我们需要购买虎跳峡门票，所以我们不得不折返回去——完全不是什么大问题。总的来说，服务很棒。",
+    source: "WhatsApp",
+    href: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/IMG_6741.png",
+  },
+  {
     id: "trip-planning",
     topic: ["Planning the trip", "行前沟通"],
     quote: "Just want to tell you that I really appreciate your service!",
