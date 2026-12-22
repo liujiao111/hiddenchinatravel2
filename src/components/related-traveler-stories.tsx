@@ -45,14 +45,14 @@ export function SaraTravelerStoryCard({ locale }: { locale: Locale }) {
   );
 }
 
-export function RelatedTravelerStories({ locale, context, focus, limit = 2, compact = false, similarRoute = false, showArchive = true }: { locale: Locale; context: StoryContext; focus?: Focus; limit?: number; compact?: boolean; similarRoute?: boolean; showArchive?: boolean }) {
-  // Sara's dedicated page is outside the journal collection. Reserve the
-  // second slot on broad recommendations without displacing country matches.
-  const includeSara = context.featured || context.country === "spain" ||
+export function RelatedTravelerStories({ locale, context, focus, limit = 2, compact = false, similarRoute = false, showArchive = true }: { locale: Locale; context: StoryContext; focus?: Focus; limit?: number | "all"; compact?: boolean; similarRoute?: boolean; showArchive?: boolean }) {
+  const storyLimit = limit === "all" ? Number.POSITIVE_INFINITY : limit;
+  // Sara's dedicated story is outside the journal collection.
+  const includeSara = context.featured || context.country === "spain" || context.services?.includes("private-driver") ||
     (!context.country && !context.services?.length && !context.styles?.length &&
       context.destinations?.some(place => ["yunnan", "dali", "shaxi", "lijiang"].includes(place)));
-  const showSara = Boolean(includeSara && (limit >= 2 || (limit === 1 && context.country === "spain")));
-  const stories = selectTravelerStories(locale, context, showSara ? limit - 1 : limit);
+  const showSara = Boolean(includeSara && (storyLimit >= 2 || (storyLimit === 1 && context.country === "spain")));
+  const stories = selectTravelerStories(locale, context, showSara ? storyLimit - 1 : storyLimit);
   const count = stories.length + Number(showSara);
   if (!count) return null;
   const zh = locale === "zh";
