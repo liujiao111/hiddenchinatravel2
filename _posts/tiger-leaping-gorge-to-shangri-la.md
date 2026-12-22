@@ -5,10 +5,10 @@ title: "Tiger Leaping Gorge to Shangri-La: Bus, Private Transfer & Travel Tips"
 seoTitle: "Tiger Leaping Gorge to Shangri-La: Bus & Private Transfer"
 metaDescription: "Compare transport from Qiaotou, Upper Tiger Leaping Gorge and nearby guesthouses to Shangri-La, with pickup, luggage and safety tips."
 excerpt: "Compare onward transport from Qiaotou, Upper Gorge and guesthouses, and confirm your exact pickup point before travelling."
-coverImage: "/assets/destinations/yunnan/tiger-leaping.webp"
-coverAlt: "Jinsha River and viewing path at Upper Tiger Leaping Gorge"
+coverImage: "https://img.hiddenchinatravel.com/destinations/yunnan/tiger-leaping-gorge/5b655284-7ad9-4c40-b1eb-1fcca21fb8d4.webp"
+coverAlt: "Tiger Leaping Gorge’s stone tiger statue beside the Jinsha River"
 date: "2026-12-21"
-dateModified: "2026-12-21"
+dateModified: "2026-12-22"
 canonical: "https://hiddenchinatravel.com/tiger-leaping-gorge-to-shangri-la"
 section: "China Itinerary Planning"
 author:
@@ -46,6 +46,9 @@ Your options may include an intercity bus that stops in town, a vehicle arranged
 - **Tina's Guesthouse / Middle Gorge area:** guesthouses farther along the gorge road. Ask about vehicles, road access and the precise pickup point.
 
 The Shangri-La and Lijiang scenic areas lie on opposite sides of the Jinsha River. Send your driver the scenic area's full name, your accommodation address and a map pin rather than saying only “Tiger Leaping Gorge”.
+
+![A view through the steep cliffs of Tiger Leaping Gorge](https://img.hiddenchinatravel.com/destinations/yunnan/tiger-leaping-gorge/29a31bc3-c5c1-4f36-9533-e5189c51548c.webp)
+
 
 Journey time depends on the actual pickup point, route, weather and road conditions. Qiaotou is generally closer to the northbound main road than guesthouses deeper in the gorge, but road restrictions can change a route. For a flight or train connection, ask your driver for an estimate and leave a generous buffer.
 
