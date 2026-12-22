@@ -59,6 +59,46 @@ const stoneForest = "/assets/blog/kunming-travel-guide/cover-stone-forest.webp";
 export const travelJournals: TravelJournal[] = [
   melissaJournalEn,
   {
+    slug: "lance-lee-shangri-la-to-lijiang",
+    category: "Travel Story",
+    featured: false,
+    matching: { country: "canada", services: ["private-driver"], styles: ["couple", "independent"], destinations: ["yunnan", "shangri-la", "tiger-leaping-gorge", "lijiang"] },
+    traveler: "Lance Lee and partner",
+    country: "Canada",
+    travelStyle: "Private couple's journey",
+    theme: "A winter transfer with thoughtful details",
+    readingTime: "4 min",
+    title: "A Winter Drive from Shangri-La to Lijiang, with Care at Every Turn",
+    subtitle: "An early hotel pickup, a Tiger Leaping Gorge hike and a small keepsake found after the drive",
+    description: "On December 20, 2026, Lance and his partner travelled from Shangri-La to Lijiang with a stop for a short hike at Tiger Leaping Gorge. A driver who had travelled from Dali the night before made the winter pickup, and the team followed up when a keepsake was found in the car.",
+    route: "Dukezong Ancient Town → Tiger Leaping Gorge → Lijiang Old Town",
+    heroImage: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/15.jpeg",
+    heroAlt: "Guest-provided photo of a guesthouse sign from Lance Lee's Yunnan journey",
+    sections: [
+      { id: "the-winter-pickup", title: "A Winter Pickup Planned the Night Before", blocks: [
+        { type: "paragraph", text: "On December 20, 2026, Lance and his partner set out from Dukezong Ancient Town in Shangri-La for their hotel in Lijiang Old Town, with about two hours for a hike at Tiger Leaping Gorge along the way." },
+        { type: "paragraph", text: "Because the driver was travelling from Dali, he came to Shangri-La the night before and stayed locally. We reminded him of the next day's itinerary in advance. On a cold winter morning, he arrived early and waited outside the hotel so the couple could start without a long drive still ahead for the driver." },
+        { type: "evidence", src: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/IMG_6761.png", alt: "WeChat messages showing the driver telling Lance he was six minutes away and Lance acknowledging", caption: "A quick pickup update on the winter morning." }
+      ] },
+      { id: "a-steady-road", title: "A Steady Drive Through the Mountains", blocks: [
+        { type: "paragraph", text: "The couple travelled in a clean white five-seat car. The driver handled the mountain road steadily and safely as they continued towards Tiger Leaping Gorge and then Lijiang." },
+        { type: "paragraph", text: "There was one small hiccup. The driver had not realised the guests needed to buy admission tickets for Tiger Leaping Gorge, so they had to circle back. Lance later said it was no big deal and described the overall service as great. We take the feedback seriously and use it to reinforce pre-trip checks about attraction tickets." },
+        { type: "quote", text: "The car was clean and comfortable, and the driver was punctual, drove safely, and was very respectful. One small hiccup: he didn't realize we needed to buy admission tickets for Tiger Leaping Gorge, so we had to circle back — no big deal at all. Overall, great service." },
+        { type: "evidence", src: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/IMG_6741.png", alt: "WhatsApp conversation containing Lance Lee's feedback about the car and driver", caption: "Lance's feedback after the drive." }
+      ] },
+      { id: "after-the-dropoff", title: "A Small Keepsake, and a Follow-up", blocks: [
+        { type: "paragraph", text: "After the couple had reached their Lijiang hotel, the driver found a small photo they had left in the car while washing it. We contacted Lance promptly and offered to bring it during their later travels or send it to their hotel. He replied that it was not necessary." },
+        { type: "photo", src: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/15.jpeg", alt: "Guest-provided photo of a guesthouse sign in Yunnan", caption: "One of the guest-provided images from the journey.", width: 1080, height: 1920 },
+        { type: "paragraph", text: "The early wait in the winter cold, a steady mountain drive and a prompt message about the forgotten photo were small details that helped the journey feel looked after." }
+      ] }
+    ],
+    related: [
+      { title: "Shangri-La", href: "/shangri-la-travel-guide", image: "/assets/destinations/yunnan/shangri-la.webp", alt: "A highland lake and forested hills near Shangri-La", note: "The highland start to the day" },
+      { title: "Tiger Leaping Gorge", href: "/tiger-leaping-gorge-travel-guide", image: "/assets/destinations/yunnan/tiger-leaping-gorge.webp", alt: "Tiger Leaping Gorge", note: "A short hike along the route" },
+      { title: "Lijiang", href: "/lijiang-travel-guide", image: "/assets/destinations/yunnan/lijiang.webp", alt: "Lijiang Old Town", note: "The day's final stop" }
+    ]
+  },
+  {
     slug: "from-chinas-cities-to-yunnans-landscapes",
     category: "Travel Journal",
     featured: true,
