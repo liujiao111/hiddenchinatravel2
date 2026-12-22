@@ -4,7 +4,7 @@ import { DriverVehicleGallery } from "@/components/driver-vehicle-gallery";
 import { setRequestLocale } from "next-intl/server";
 import { LocaleLink as Link } from "@/components/locale-link";
 import { SiteHeader } from "@/components/site-header";
-import { JourneyFactCards, JourneyHero } from "@/components/journey-landing";
+import { JourneyFactCards } from "@/components/journey-landing";
 import { ContentFooter } from "@/components/content-footer";
 import { RelatedTravelerStories } from "@/components/related-traveler-stories";
 import { Testimonials } from "@/components/testimonials";
@@ -13,6 +13,8 @@ import { JsonLd } from "@/components/json-ld";
 import { localizedStaticMetadata, localeUrl, type AppLocale } from "@/lib/i18n-seo";
 import { licensedOperator } from "@/lib/journey-trust";
 import { buildWhatsAppMessageUrl } from "@/lib/whatsapp";
+import { driverDirectPrices } from "@/lib/driver-direct-prices";
+import { driverUsd } from "@/lib/driver-usd-prices";
 import { StandardTransferSection } from "@/components/yunnan-private-driver-booking";
 import "./yunnan-private-driver.css";
 
@@ -105,19 +107,64 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
     T("Overtime beyond the complimentary 30 minutes", "超过免费延时30分钟的费用")
   ];
   const questions = faqs.map(([en,cn],i)=>({question:T(en,cn),answer:T(faqAnswers[i][0],faqAnswers[i][1])}));
+  const selectedScenicTransferCny = driverDirectPrices["dali-lijiang-shaxi"]?.five;
+  const selectedScenicTransferUsd = selectedScenicTransferCny === undefined ? undefined : driverUsd(selectedScenicTransferCny);
 
   return <main className="driver-page">
     <SiteHeader cta={{href:"#standard-transfers",label:T("View Driver Services","查看包车服务"),location:"driver_header"}} searchPlaceholder="Yunnan private driver" />
-    <JourneyHero
-      title={T("Yunnan Private Driver & Car Hire — Multi-Day Journeys & Full-Day Hire", "云南私人包车｜多日自由行与一日观光包车")}
-      eyebrow={T("PRIVATE CAR & DRIVER SERVICE", "云南私人交通服务")}
-      image={heroImage}
-      imageAlt={T("Private MPV on a lakeside road in Yunnan", "云南湖畔公路上的私人包车商务车")}
-      description={T("Hire your own driver for multi-day journeys and full-day sightseeing around Kunming, Dali, Lijiang and Shangri-La. Intercity and arrival transfers are also available. Review USD vehicle prices and route options, with English-language coordination from Joy.", "从昆明、大理、丽江到香格里拉，安排5座或7座多日自由行包车、一日观光用车，也提供跨城及机场车站接送。查看美元报价，Joy 与专业旅行顾问共同协助英文沟通与接送安排。")}
-      primary={{ href: "#multi-day-private-driver", label: T("Explore Multi-Day Drivers", "查看多日包车") }}
-      secondary={{ href: "#private-car-by-day", label: T("Explore Full-Day Car Hire", "查看一日包车") }}
-      note={T("Standard services can be paid online; vehicle allocation is confirmed after payment. Complex routes are quoted first.", "标准服务可在线付款，付款后确认派车；复杂路线先提供报价。")}
-    />
+    <section className="driver-service-hero" aria-labelledby="driver-service-hero-title">
+      <div className="shell">
+        <nav className="breadcrumbs driver-service-hero-breadcrumbs" aria-label={T("Breadcrumb", "面包屑导航")}>
+          <Link href="/">{T("Home", "首页")}</Link>
+          <span aria-hidden="true">›</span>
+          <Link href="/yunnan-tour-packages">{T("Journeys", "旅程")}</Link>
+          <span aria-hidden="true">›</span>
+          <span>{T("Yunnan Private Driver", "云南私人包车")}</span>
+        </nav>
+        <div className="driver-service-hero-grid">
+          <div className="driver-service-hero-copy">
+            <p className="kicker">{T("PRIVATE DRIVER · YUNNAN", "云南私人包车服务")}</p>
+            <h1 id="driver-service-hero-title">{T("Yunnan Private Driver & Car Hire", "云南私人包车与用车服务")}</h1>
+            <p className="driver-service-hero-description">
+              {T(
+                "Explore Yunnan your way with private transfers, flexible day trips and multi-day drivers. Travel between Dali, Lijiang, Shangri-La and beyond, with local support and clear pricing.",
+                "以自己的节奏探索云南，安排私人接送、灵活的一日游和多日包车。往返大理、丽江、香格里拉及更多目的地，提供当地协助与清晰报价。"
+              )}
+            </p>
+            {selectedScenicTransferUsd !== undefined ? (
+              <p className="driver-service-hero-price">
+                <strong>
+                  {T(
+                    `From US$${selectedScenicTransferUsd} per vehicle for selected 5-seat scenic transfers`,
+                    "部分5座观景跨城路线 US$" + selectedScenicTransferUsd + "/车起"
+                  )}
+                </strong>
+                <small>{T("Route-specific prices are listed below.", "具体路线价格见下方服务列表。")}</small>
+              </p>
+            ) : null}
+            <ul className="driver-service-hero-benefits">
+              <li>{T("Hotel pickup", "酒店接送")}</li>
+              <li>{T("Flexible routes", "灵活路线")}</li>
+              <li>{T("English support via our team", "英文团队沟通支持")}</li>
+            </ul>
+            <div className="driver-service-hero-actions">
+              <a className="button button-primary" href="#standard-transfers">{T("Find Your Private Car", "查找包车服务")}</a>
+              <a className="button button-outline" href="#driver-quote-form" data-custom-driver-quote>{T("Get a Custom Quote", "获取定制报价")}</a>
+            </div>
+          </div>
+          <figure className="driver-service-hero-media">
+            <Image
+              src={heroImage}
+              alt={T("Private MPV on a lakeside road in Yunnan", "云南湖畔公路上的私人包车商务车")}
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1220px) 600px, (min-width: 901px) 48vw, 100vw"
+            />
+          </figure>
+        </div>
+      </div>
+    </section>
 
     <nav className="driver-desktop-nav" aria-label={T("Private driver page navigation", "包车页面导航")}>
       <div className="shell driver-desktop-nav-inner">
