@@ -79,6 +79,8 @@ export const guestReviews: GuestReview[] = [
     translation: "车辆干净舒适，司机准时、驾驶安全，也非常尊重乘客。只有一个小插曲：司机没意识到我们需要购买虎跳峡门票，所以我们不得不折返回去——完全不是什么大问题。总的来说，服务很棒。",
     source: "WhatsApp",
     href: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/IMG_6741.png",
+    storySlug: "lance-lee-shangri-la-to-lijiang",
+    storyFocus: "driver",
   },
   {
     id: "trip-planning",
