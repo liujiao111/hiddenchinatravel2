@@ -3,10 +3,10 @@ import { GetObjectCommand, PutObjectCommand, ListObjectsV2Command } from "@aws-s
 import sharp from "sharp";
 import { getR2Client,getR2BucketName,getR2PublicUrl,createR2PrivateDownloadUrl,deleteR2Object } from "./r2-storage";
 import { buildR2ObjectKey,isR2Uuid } from "./r2-storage-policy";
-import { CHUNK_BYTES,CrmFileError,validateFileInput,signTicket,readTicket,checkChunk,validateDocument,extensions,type FileTicket } from "./crm-files-policy";
+import { CHUNK_BYTES,CrmFileError,validateFileInput,signTicket,readTicket,checkChunk,validateDocument,extensions,validateMediaFolder,MEDIA_PRESETS,type MediaPreset,type FileTicket } from "./crm-files-policy";
 
 type Context={actor:string;admin:boolean;finance:boolean;secret:string;allowedLead:(id:string)=>Promise<unknown>};
-type Manifest={id:string;kind:FileTicket["kind"];leadId:string|null;name:string;type:string;size:number;originalSize:number;category:string;alt:string;actor:string;createdAt:string;key:string;width?:number;height?:number};
+type Manifest={id:string;kind:FileTicket["kind"];leadId:string|null;name:string;type:string;size:number;originalSize:number;category:string;alt:string;actor:string;createdAt:string;key:string;folder?:string;mediaPreset?:MediaPreset;width?:number;height?:number};
 const namespace=()=>process.env.VERCEL_ENV==="production"?"p1/production":process.env.VERCEL_ENV==="preview"?"p1/preview":"p1/development";
 const bucket=()=>getR2BucketName("private");
 const s3=()=>getR2Client("private");
@@ -33,21 +33,50 @@ async function readManifest(key:string):Promise<Manifest|null>{
   catch(e){if((e as {$metadata?:{httpStatusCode?:number}}).$metadata?.httpStatusCode===404)return null;throw e;}
 }
 function view(m:Manifest){
-  return {id:m.id,name:m.name,type:m.type,size:m.size,originalSize:m.originalSize,category:m.category,alt:m.alt,actor:m.actor,createdAt:m.createdAt,width:m.width,height:m.height,url:m.kind==="media"?getR2PublicUrl(m.key):null};
+  return {id:m.id,name:m.name,type:m.type,size:m.size,originalSize:m.originalSize,category:m.category,alt:m.alt,actor:m.actor,createdAt:m.createdAt,folder:m.folder??"",mediaPreset:m.mediaPreset,width:m.width,height:m.height,url:m.kind==="media"?getR2PublicUrl(m.key):null};
 }
 async function cleanup(t:FileTicket){
   await Promise.allSettled(Array.from({length:Math.ceil(t.size/CHUNK_BYTES)},(_,i)=>deleteR2Object("private",chunkKey(t,i))));
 }
-async function imageBytes(bytes:Buffer,type:string,compress:boolean){
+async function imageBytes(bytes:Buffer,type:string,compress:boolean,preset?:MediaPreset){
   const source=sharp(bytes,{limitInputPixels:40_000_000,failOn:"warning"});
   const meta=await source.metadata();
   const expected=type==="image/avif"?"heif":type.slice(6);
   if(meta.format!==expected||(type==="image/avif"&&meta.compression!=="av1")||!meta.width||!meta.height||(meta.pages??1)>1)throw new CrmFileError("图片格式不符或为动图");
+  if(compress&&preset){
+    const config=MEDIA_PRESETS[preset];let edge:number=config.edge;
+    // Decode once; resize from the decoded buffer; keep the original out of permanent storage.
+    const resized=await source.rotate().resize({width:edge,height:edge,fit:"inside",withoutEnlargement:true}).raw().toBuffer({resolveWithObject:true});
+    let last: {data:Buffer;info:{width:number;height:number}}|undefined;
+    for(let attempt=0;attempt<5;attempt++){
+      for(const quality of [82,70,58]){
+        const output=await sharp(resized.data,{raw:{width:resized.info.width,height:resized.info.height,channels:resized.info.channels}}).resize({width:edge,height:edge,fit:"inside",withoutEnlargement:true}).webp({quality,alphaQuality:75}).toBuffer({resolveWithObject:true});
+        if(!last||output.data.length<last.data.length)last=output;
+        if(output.data.length<=config.target)return {bytes:output.data,width:output.info.width,height:output.info.height};
+      }
+      if(edge<=config.minEdge)break;
+      edge=Math.max(config.minEdge,Math.floor(edge*0.8));
+    }
+    if(last&&last.data.length<=config.ceiling)return {bytes:last.data,width:last.info.width,height:last.info.height};
+    throw new CrmFileError("图片无法在画质限制内达到目标大小，请选其他压缩模式或缩小原图");
+  }
   const output=await source.rotate().resize({width:compress?2400:1,height:compress?2400:1,fit:"inside",withoutEnlargement:true}).webp({quality:82}).toBuffer({resolveWithObject:true});
   return {bytes:compress?output.data:bytes,width:compress?output.info.width:meta.width,height:compress?output.info.height:meta.height};
 }
 export async function handleCrmFiles(data:Record<string,unknown>,ctx:Context){
   const action=data.action;
+  if(action==="files_folders"){
+    await authorize(ctx,"media",null);
+    const folder=validateMediaFolder(data.folder),base=folder?folder+"/":"";
+    // Read existing public folder names only; preview writes still stay under p1/preview.
+    const folders=new Set<string>();let continuation:string|undefined;
+    for(let page=0;page<5;page++){
+      const response=await getR2Client("public").send(new ListObjectsV2Command({Bucket:getR2BucketName("public"),Prefix:base,Delimiter:"/",MaxKeys:1000,ContinuationToken:continuation}));
+      for(const entry of response.CommonPrefixes??[]){const path=entry.Prefix?.replace(/\/$/,"");if(!path||!path.startsWith(base))continue;try{folders.add(validateMediaFolder(path));}catch{/* Ignore reserved or unsupported legacy keys. */}}
+      continuation=response.NextContinuationToken;if(!continuation)break;
+    }
+    return {folders:[...folders].sort((a,b)=>a.localeCompare(b)),truncated:!!continuation};
+  }
   if(action==="files_begin"){
     const input=validateFileInput(data);await authorize(ctx,input.kind,input.leadId,input.category);
     const t:FileTicket={...input,id:randomUUID(),actor:ctx.actor,namespace:namespace(),expires:Date.now()+30*60*1000};
@@ -84,16 +113,18 @@ export async function handleCrmFiles(data:Record<string,unknown>,ctx:Context){
     if(original.length!==t.size||createHash("sha256").update(original).digest("hex")!==t.sha256)throw new CrmFileError("文件校验失败，请重新上传");
     let bytes:Buffer=original,type=t.type,width:number|undefined,height:number|undefined;
     if(t.type.startsWith("image/")){
-      let image;try{image=await imageBytes(original,t.type,t.kind==="media");}catch{throw new CrmFileError("图片损坏、格式不符、过大或为动图");}
+      let image;try{image=await imageBytes(original,t.type,t.kind==="media",t.mediaPreset);}catch(e){if(e instanceof CrmFileError)throw e;throw new CrmFileError("图片损坏、格式不符、过大或为动图");}
       bytes=image.bytes;width=image.width;height=image.height;if(t.kind==="media")type="image/webp";
     }else if(!validateDocument(original,t.type))throw new CrmFileError("文件内容与格式不符或包含不支持的内容");
     // Re-check record access before publishing, after potentially long processing.
     await authorize(ctx,t.kind,t.leadId,t.category);
     const visibility=t.kind==="media"?"public":"private";
-    const key=namespace()+"/"+buildR2ObjectKey(visibility,t.id,extensions[type],new Date(t.expires-30*60*1000),t.leadId);
-    const m:Manifest={id:t.id,kind:t.kind,leadId:t.leadId,name:t.name,type,size:bytes.length,originalSize:t.size,category:t.category,alt:t.alt,actor:t.actor,createdAt:new Date().toISOString(),key,width,height};
+    const folder=t.kind==="media"?validateMediaFolder(t.folder):"";
+    const key=folder?(namespace()==="p1/production"?"":namespace()+"/site/")+folder+"/"+t.id+".webp":namespace()+"/"+buildR2ObjectKey(visibility,t.id,extensions[type],new Date(t.expires-30*60*1000),t.leadId);
+    const m:Manifest={id:t.id,kind:t.kind,leadId:t.leadId,name:t.name,type,size:bytes.length,originalSize:t.size,category:t.category,alt:t.alt,actor:t.actor,createdAt:new Date().toISOString(),key,folder,mediaPreset:t.mediaPreset,width,height};
     await getR2Client(visibility).send(new PutObjectCommand({Bucket:getR2BucketName(visibility),Key:key,Body:bytes,ContentType:type,CacheControl:visibility==="public"?"public, max-age=31536000, immutable":"private, no-store"}));
     await putPrivate(mk,Buffer.from(JSON.stringify(m)),"application/json");
     return {item:view(m)};
   }finally{await cleanup(t);}
 }
+

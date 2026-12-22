@@ -28,11 +28,15 @@ const mock={
  createR2PrivateDownloadUrl:async(k,name)=>"https://private.example/"+k+"?name="+name,
  deleteR2Object:async(v,k)=>{objects.delete(v+"/"+k);},
  getR2Client:()=>({send:async command=>{
-  const {Bucket,Key,Body,Prefix}=command.input,k=Bucket+"/"+Key;
+  const {Bucket,Key,Body,Prefix,Delimiter}=command.input,k=Bucket+"/"+Key;
   switch(command.constructor.name){
    case "GetObjectCommand":{const b=objects.get(k);if(!b)throw missing();return {ContentLength:b.length,Body:(async function*(){yield b;})()};}
    case "PutObjectCommand":objects.set(k,Buffer.from(Body));return {};
-   case "ListObjectsV2Command":return {Contents:[...objects.keys()].filter(x=>x.startsWith(Bucket+"/"+Prefix)).map(x=>({Key:x.slice(Bucket.length+1)}))};
+   case "ListObjectsV2Command":{
+    const keys=[...objects.keys()].filter(x=>x.startsWith(Bucket+"/"+Prefix)).map(x=>x.slice(Bucket.length+1));
+    if(Delimiter)return {CommonPrefixes:[...new Set(keys.map(k=>k.slice(Prefix.length)).filter(k=>k.includes(Delimiter)).map(k=>Prefix+k.split(Delimiter)[0]+Delimiter))].map(Prefix=>({Prefix}))};
+    return {Contents:keys.map(Key=>({Key}))};
+   }
    default:throw Error("unexpected "+command.constructor.name);
   }
  }})
@@ -63,4 +67,36 @@ test("real image is re-encoded, private files remain private, permissions rechec
  process.env.VERCEL_ENV="production";
  assert.equal((await handleCrmFiles({action:"files_list",kind:"attachment",leadId},admin)).items.length,0);
  delete process.env.VERCEL_ENV;
+});
+
+
+test("public target paths and compression presets are validated",()=>{
+ assert.equal(policy.validateMediaFolder("destinations/大理/古城/"),"destinations/大理/古城");
+ for(const folder of ["../private","destinations/../x","p1/preview","P1","destinations//x","/foo","a%2Fb","a\\b"])assert.throws(()=>policy.validateMediaFolder(folder),folder);
+ const bytes=Buffer.from("x");
+ assert.throws(()=>validateFileInput({...input("media",bytes,"image/png"),mediaPreset:"unknown"}));
+ assert.throws(()=>validateFileInput({...input("attachment",bytes,"text/plain"),folder:"business"}));
+ assert.throws(()=>validateFileInput({...input("attachment",bytes,"text/plain"),mediaPreset:"standard"}));
+});
+test("folder browsing, bounded image compression, one permanent image and preview isolation",async()=>{
+ const sharp=require("sharp");
+ const old=Buffer.from("old");objects.set("public/destinations/dali/old.webp",old);objects.set("public/business/logo.webp",old);
+ process.env.VERCEL_ENV="production";
+ try {
+  assert.deepEqual((await handleCrmFiles({action:"files_folders",folder:""},admin)).folders,["business","destinations"]);
+  assert.deepEqual((await handleCrmFiles({action:"files_folders",folder:"destinations"},admin)).folders,["destinations/dali"]);
+  await assert.rejects(handleCrmFiles({action:"files_folders",folder:""},staff));
+  const jpeg=await sharp(crypto.randomBytes(1700*1200*3),{raw:{width:1700,height:1200,channels:3}}).jpeg({quality:95}).toBuffer();
+  const data={...input("media",jpeg,"image/jpeg"),folder:"destinations/dali/古城",mediaPreset:"standard"};
+  const count=()=>[...objects.keys()].filter(k=>k.startsWith("public/")).length;
+  const before=count(),prod=(await upload(admin,data,jpeg)).item;
+  assert.equal(count(),before+1);assert.equal(prod.folder,data.folder);assert.equal(prod.mediaPreset,"standard");assert.ok(prod.size<=250*1024);assert.ok(Math.max(prod.width,prod.height)<=1600);
+  const key="public/"+data.folder+"/"+prod.id+".webp";assert.ok(objects.has(key));assert.deepEqual(objects.get("public/destinations/dali/old.webp"),old);
+  assert.equal((await sharp(objects.get(key)).metadata()).format,"webp");
+  process.env.VERCEL_ENV="preview";
+  const preview=(await upload(admin,{...data,mediaPreset:"small"},jpeg)).item;
+  assert.ok(preview.size<=120*1024);assert.ok(preview.url.includes("/p1/preview/site/"));assert.ok(objects.has("public/p1/preview/site/"+data.folder+"/"+preview.id+".webp"));
+  assert.equal(objects.has("public/"+data.folder+"/"+preview.id+".webp"),false);
+  assert.equal([...objects.keys()].some(k=>k.includes("/staging/")),false);
+ } finally {delete process.env.VERCEL_ENV;}
 });
