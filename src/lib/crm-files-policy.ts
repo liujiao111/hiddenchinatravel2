@@ -8,7 +8,7 @@ export const ATTACHMENT_TYPES = [...IMAGE_TYPES,"application/pdf","application/v
 export const extensions: Record<string,string> = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","application/pdf":"pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"xlsx","text/plain":"txt","text/csv":"csv"};
 export class CrmFileError extends Error {}
 export const MEDIA_PRESETS={standard:{edge:1600,target:200*1024,ceiling:250*1024,minEdge:800},high:{edge:2400,target:400*1024,ceiling:500*1024,minEdge:1200},small:{edge:1000,target:80*1024,ceiling:120*1024,minEdge:480}} as const;
-export type MediaPreset=keyof typeof MEDIA_PRESETS;
+export type MediaPreset=keyof typeof MEDIA_PRESETS|"original";
 // Public object keys are immutable; reserve p1 for application-managed paths.
 export function validateMediaFolder(value:unknown):string{
   if(value===undefined||value==="")return "";
@@ -33,7 +33,7 @@ export function validateFileInput(data:Record<string,unknown>) {
   const alt=kind==="media"&&typeof data.alt==="string"?data.alt.trim().slice(0,250):"";
   const folder=kind==="media"?validateMediaFolder(data.folder):"";
   const mediaPreset=kind==="media"&&data.mediaPreset!==undefined?data.mediaPreset:undefined;
-  if(mediaPreset!==undefined&&(typeof mediaPreset!=="string"||!Object.hasOwn(MEDIA_PRESETS,mediaPreset)))throw new CrmFileError("图片压缩模式无效");
+  if(mediaPreset!==undefined&&(typeof mediaPreset!=="string"||(mediaPreset!=="original"&&!Object.hasOwn(MEDIA_PRESETS,mediaPreset))))throw new CrmFileError("图片压缩模式无效");
   if(kind==="attachment"&&(data.folder!==undefined||data.mediaPreset!==undefined))throw new CrmFileError("附件不能设置公开文件夹");
   return {kind,leadId,name,type,size,sha256:data.sha256,category,alt,...(folder?{folder}:{}),...(mediaPreset?{mediaPreset:mediaPreset as MediaPreset}:{})} as const;
 }

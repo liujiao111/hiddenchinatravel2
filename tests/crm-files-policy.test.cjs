@@ -100,3 +100,23 @@ test("folder browsing, bounded image compression, one permanent image and previe
   assert.equal([...objects.keys()].some(k=>k.includes("/staging/")),false);
  } finally {delete process.env.VERCEL_ENV;}
 });
+test("original upload keeps exact bytes, dimensions, MIME and file extension",async()=>{
+ const sharp=require("sharp");
+ process.env.VERCEL_ENV="production";
+ try{
+  const raw=sharp({create:{width:1800,height:1100,channels:3,background:"blue"}});
+  for(const [type,ext,bytes] of [["image/jpeg","jpg",await raw.clone().jpeg().toBuffer()],["image/png","png",await raw.clone().png().toBuffer()],["image/webp","webp",await raw.clone().webp().toBuffer()],["image/avif","avif",await raw.clone().avif().toBuffer()]]){
+   const before=[...objects.keys()].filter(k=>k.startsWith("public/")).length;
+   const {item}=await upload(admin,{...input("media",bytes,type),mediaPreset:"original",folder:"business/raw"},bytes);
+   assert.equal(item.type,type);assert.equal(item.originalSize,bytes.length);assert.equal(item.size,bytes.length);assert.equal(item.width,1800);assert.equal(item.height,1100);assert.equal(item.mediaPreset,"original");
+   assert.ok(item.url.endsWith("."+ext));assert.deepEqual(objects.get("public/business/raw/"+item.id+"."+ext),bytes);
+   assert.equal([...objects.keys()].filter(k=>k.startsWith("public/")).length,before+1);
+  }
+  const png=await raw.clone().png().toBuffer();
+  const {item}=await upload(admin,{...input("media",png,"image/png"),mediaPreset:"original"},png);
+  assert.ok(item.url.endsWith(".png"));assert.deepEqual(objects.get("public/"+item.url.split("https://img.hiddenchinatravel.com/")[1]),png);
+  await assert.rejects(upload(admin,{...input("media",png,"image/jpeg"),mediaPreset:"original",folder:"business/raw"},png));
+  const bad=Buffer.from("fake image");await assert.rejects(upload(admin,{...input("media",bad,"image/png"),mediaPreset:"original",folder:"business/raw"},bad));
+  assert.equal([...objects.keys()].some(k=>k.includes("/staging/")),false);
+ }finally{delete process.env.VERCEL_ENV;}
+});

@@ -223,3 +223,14 @@ test("P2 folder selection preserves nested paths and retries only failed images"
   assert.deepEqual(f.errors,[]);
  }finally{f.dom.window.close();}
 });
+test("P2 original option applies to the whole selected batch",async()=>{
+ const f=fixture();try{
+  await until(()=>!f.$("app").hidden);f.d.querySelector('[data-tab="media"]').click();
+  assert.equal(f.$("mediaPreset").value,"standard");f.change("mediaPreset","original");
+  const file=(name,type)=>({name,type,size:4,arrayBuffer:async()=>new Uint8Array([1,2,3,4]).buffer});
+  Object.defineProperty(f.$("mediaInput"),"files",{value:[file("a.jpg","image/jpeg"),file("b.webp","image/webp")],configurable:true});
+  f.$("mediaInput").dispatchEvent(new f.dom.window.Event("change"));
+  f.$("mediaUpload").click();await until(()=>f.$("mediaStatus").textContent.startsWith("成功 2/2"));
+  const requests=f.calls.filter(x=>x.action==="files_begin");assert.deepEqual(requests.map(x=>[x.type,x.mediaPreset]),[["image/jpeg","original"],["image/webp","original"]]);assert.deepEqual(f.errors,[]);
+ }finally{f.dom.window.close();}
+});

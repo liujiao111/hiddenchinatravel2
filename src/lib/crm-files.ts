@@ -43,7 +43,12 @@ async function imageBytes(bytes:Buffer,type:string,compress:boolean,preset?:Medi
   const meta=await source.metadata();
   const expected=type==="image/avif"?"heif":type.slice(6);
   if(meta.format!==expected||(type==="image/avif"&&meta.compression!=="av1")||!meta.width||!meta.height||(meta.pages??1)>1)throw new CrmFileError("图片格式不符或为动图");
-  if(compress&&preset){
+  if(compress&&preset==="original"){
+    // Decode for integrity and pixel-limit validation without writing a new image.
+    await source.stats();
+    return {bytes,width:meta.width,height:meta.height};
+  }
+  if(compress&&preset&&preset!=="original"){
     const config=MEDIA_PRESETS[preset];let edge:number=config.edge;
     // Decode once; resize from the decoded buffer; keep the original out of permanent storage.
     const resized=await source.rotate().resize({width:edge,height:edge,fit:"inside",withoutEnlargement:true}).raw().toBuffer({resolveWithObject:true});
@@ -114,13 +119,13 @@ export async function handleCrmFiles(data:Record<string,unknown>,ctx:Context){
     let bytes:Buffer=original,type=t.type,width:number|undefined,height:number|undefined;
     if(t.type.startsWith("image/")){
       let image;try{image=await imageBytes(original,t.type,t.kind==="media",t.mediaPreset);}catch(e){if(e instanceof CrmFileError)throw e;throw new CrmFileError("图片损坏、格式不符、过大或为动图");}
-      bytes=image.bytes;width=image.width;height=image.height;if(t.kind==="media")type="image/webp";
+      bytes=image.bytes;width=image.width;height=image.height;if(t.kind==="media"&&t.mediaPreset!=="original")type="image/webp";
     }else if(!validateDocument(original,t.type))throw new CrmFileError("文件内容与格式不符或包含不支持的内容");
     // Re-check record access before publishing, after potentially long processing.
     await authorize(ctx,t.kind,t.leadId,t.category);
     const visibility=t.kind==="media"?"public":"private";
     const folder=t.kind==="media"?validateMediaFolder(t.folder):"";
-    const key=folder?(namespace()==="p1/production"?"":namespace()+"/site/")+folder+"/"+t.id+".webp":namespace()+"/"+buildR2ObjectKey(visibility,t.id,extensions[type],new Date(t.expires-30*60*1000),t.leadId);
+    const key=folder?(namespace()==="p1/production"?"":namespace()+"/site/")+folder+"/"+t.id+"."+extensions[type]:namespace()+"/"+buildR2ObjectKey(visibility,t.id,extensions[type],new Date(t.expires-30*60*1000),t.leadId);
     const m:Manifest={id:t.id,kind:t.kind,leadId:t.leadId,name:t.name,type,size:bytes.length,originalSize:t.size,category:t.category,alt:t.alt,actor:t.actor,createdAt:new Date().toISOString(),key,folder,mediaPreset:t.mediaPreset,width,height};
     await getR2Client(visibility).send(new PutObjectCommand({Bucket:getR2BucketName(visibility),Key:key,Body:bytes,ContentType:type,CacheControl:visibility==="public"?"public, max-age=31536000, immutable":"private, no-store"}));
     await putPrivate(mk,Buffer.from(JSON.stringify(m)),"application/json");
