@@ -6,6 +6,46 @@ const stoneForest = "/assets/blog/kunming-travel-guide/cover-stone-forest.webp";
 export const travelJournalsZh: TravelJournal[] = [
   melissaJournalZh,
   {
+    slug: "lance-lee-shangri-la-to-lijiang",
+    category: "旅行故事",
+    featured: false,
+    matching: { country: "canada", services: ["private-driver"], styles: ["couple", "independent"], destinations: ["yunnan", "shangri-la", "tiger-leaping-gorge", "lijiang"] },
+    traveler: "Lance Lee 与伴侣",
+    country: "加拿大",
+    travelStyle: "情侣私人旅行",
+    theme: "冬日接送中的细致安排",
+    readingTime: "4 分钟",
+    title: "冬日从香格里拉前往丽江，一路细心照应",
+    subtitle: "提前到酒店等候、虎跳峡徒步，以及行程结束后找回的一张小照片",
+    description: "2026 年 12 月 20 日，Lance 和伴侣从香格里拉前往丽江，中途在虎跳峡短途徒步。司机前一晚从大理抵达香格里拉，团队在出发前再次确认行程。送达后，司机还发现并及时联系客人，告知车内遗落了一张小照片。",
+    route: "独克宗古城 → 虎跳峡 → 丽江古城",
+    heroImage: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/15.jpeg",
+    heroAlt: "Lance 此次云南行程提供的客栈招牌照片",
+    sections: [
+      { id: "the-winter-pickup", title: "前一晚抵达，为冬日清晨做好准备", blocks: [
+        { type: "paragraph", text: "2026 年 12 月 20 日，Lance 和伴侣从香格里拉独克宗古城出发，前往丽江古城酒店，途中计划在虎跳峡徒步约两小时。" },
+        { type: "paragraph", text: "司机从大理赶来接客，因此前一晚就抵达香格里拉并在当地住宿。我们也提前提醒师傅第二天的行程。冬日清晨天气寒冷，司机仍提前到达酒店门口等候，让客人可以按计划出发。" },
+        { type: "evidence", src: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/IMG_6761.png", alt: "微信沟通截图显示司机告知 Lance 六分钟后到达上车点，Lance 回复点赞", caption: "冬日清晨，司机提前告知到达时间。" }
+      ] },
+      { id: "a-steady-road", title: "平稳驶过山路，中途有一个小插曲", blocks: [
+        { type: "paragraph", text: "当天安排的是一辆白色五座车，车内干净整洁。司机驾驶平稳、安全，载着两位客人前往虎跳峡，再继续送往丽江。" },
+        { type: "paragraph", text: "途中有一个小插曲：司机起初没有意识到客人需要购买虎跳峡门票，因此车辆需要折返回去。Lance 后来在反馈中提到了这件事，同时表示这不是什么大问题，并认可整体服务。我们会根据反馈加强出发前的门票确认提醒。" },
+        { type: "quote", text: "车辆干净舒适，司机准时、驾驶安全，也非常尊重乘客。只有一个小插曲：司机没意识到我们需要购买虎跳峡的门票，所以我们不得不折返回去——完全不是什么大问题。总的来说，服务很棒。" },
+        { type: "evidence", src: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/IMG_6741.png", alt: "WhatsApp 对话截图，Lance 评价车辆和司机服务", caption: "Lance 对车辆与司机服务的反馈。" }
+      ] },
+      { id: "after-the-dropoff", title: "送达之后，继续留意一张小照片", blocks: [
+        { type: "paragraph", text: "两位客人抵达丽江酒店后，司机洗车时发现他们遗落了一张小合照。我们及时联系 Lance，提出可以在后续行程中送还，或寄到酒店。Lance 回复说不需要了。" },
+        { type: "photo", src: "https://img.hiddenchinatravel.com/travel-strories/Lance-Lee/15.jpeg", alt: "客人提供的云南客栈招牌照片", caption: "客人提供的旅途照片之一。", width: 1080, height: 1920 },
+        { type: "paragraph", text: "寒冷清晨提前等候、山路上平稳驾驶，以及发现遗落物品后及时联系，这些细节让这段旅程从接客到送达都得到了照应。" }
+      ] }
+    ],
+    related: [
+      { title: "香格里拉", href: "/shangri-la-travel-guide", image: "/assets/destinations/yunnan/shangri-la.webp", alt: "香格里拉附近的高原湖泊与山林", note: "旅程从高原开始" },
+      { title: "虎跳峡", href: "/tiger-leaping-gorge-travel-guide", image: "/assets/destinations/yunnan/tiger-leaping-gorge.webp", alt: "虎跳峡", note: "沿途安排短途徒步" },
+      { title: "丽江", href: "/lijiang-travel-guide", image: "/assets/destinations/yunnan/lijiang.webp", alt: "丽江古城", note: "当天行程的终点" }
+    ]
+  },
+  {
     slug: "from-chinas-cities-to-yunnans-landscapes",
     category: "旅行手记",
     featured: true,
