@@ -107,8 +107,20 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
     T("Overtime beyond the complimentary 30 minutes", "超过免费延时30分钟的费用")
   ];
   const questions = faqs.map(([en,cn],i)=>({question:T(en,cn),answer:T(faqAnswers[i][0],faqAnswers[i][1])}));
-  const selectedScenicTransferCny = driverDirectPrices["dali-lijiang-shaxi"]?.five;
-  const selectedScenicTransferUsd = selectedScenicTransferCny === undefined ? undefined : driverUsd(selectedScenicTransferCny);
+  const fiveSeatUsd = (id: "dali-lijiang-direct" | "lijiang-shangri-la" | "dali-day") => {
+    const cny = driverDirectPrices[id]?.five;
+    return cny === undefined ? undefined : driverUsd(cny);
+  };
+  const daliLijiangUsd = fiveSeatUsd("dali-lijiang-direct");
+  const lijiangShangriLaUsd = fiveSeatUsd("lijiang-shangri-la");
+  const dayHireUsd = fiveSeatUsd("dali-day");
+  const heroRoutePrices = [daliLijiangUsd, lijiangShangriLaUsd].filter((value): value is number => value !== undefined);
+  const heroFromUsd = heroRoutePrices.length ? Math.min(...heroRoutePrices) : undefined;
+  const heroPriceCapsules = [
+    daliLijiangUsd === undefined ? null : { key: "dali-lijiang", route: T("Dali → Lijiang", "大理 → 丽江"), note: T("5-seat · hotel to hotel", "5座 · 酒店到酒店"), price: `US$${daliLijiangUsd}` },
+    lijiangShangriLaUsd === undefined ? null : { key: "lijiang-shangri-la", route: T("Lijiang → Shangri-La", "丽江 → 香格里拉"), note: T("5-seat · hotel to hotel", "5座 · 酒店到酒店"), price: `US$${lijiangShangriLaUsd}` },
+    dayHireUsd === undefined ? null : { key: "day-hire", route: T("Day hire", "一日包车"), note: T("from · 5-seat · per day", "起 · 5座 · 每天"), price: `US$${dayHireUsd}` },
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return <main className="driver-page">
     <SiteHeader minimal searchPlaceholder="Yunnan private driver" />
@@ -124,33 +136,43 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
         <div className="driver-service-hero-grid">
           <div className="driver-service-hero-copy">
             <p className="kicker">{T("PRIVATE DRIVER · YUNNAN", "云南私人包车服务")}</p>
-            <h1 id="driver-service-hero-title">{T("Yunnan Private Driver & Car Hire", "云南私人包车与用车服务")}</h1>
+            <h1 id="driver-service-hero-title">
+              {heroFromUsd === undefined
+                ? T("Private driver in Yunnan", "云南私人包车")
+                : T("Private driver in Yunnan — from ", "云南私人包车 — 每车 ")}
+              {heroFromUsd === undefined ? null : (
+                <span className="driver-service-hero-price-lead">
+                  {T(`US$${heroFromUsd} per car`, `US$${heroFromUsd} 起`)}
+                </span>
+              )}
+            </h1>
             <p className="driver-service-hero-description">
               {T(
-                "Explore Yunnan your way with private transfers, flexible day trips and multi-day drivers. Travel between Dali, Lijiang, Shangri-La and beyond, with local support and clear pricing.",
-                "以自己的节奏探索云南，安排私人接送、灵活的一日游和多日包车。往返大理、丽江、香格里拉及更多目的地，提供当地协助与清晰报价。"
+                "Private transfers, day trips and multi-day drivers across Dali, Lijiang, Shangri-La and Kunming. Hotel pickup, fuel, tolls and parking included.",
+                "大理、丽江、香格里拉与昆明之间的私人接送、一日游与多日包车。含酒店接送、油费、高速费与停车费。"
               )}
             </p>
-            {selectedScenicTransferUsd !== undefined ? (
-              <p className="driver-service-hero-price">
-                <strong>
-                  {T(
-                    `From US$${selectedScenicTransferUsd} per vehicle for selected 5-seat scenic transfers`,
-                    "部分5座观景跨城路线 US$" + selectedScenicTransferUsd + "/车起"
-                  )}
-                </strong>
-                <small>{T("Route-specific prices are listed below.", "具体路线价格见下方服务列表。")}</small>
-              </p>
+            {heroPriceCapsules.length ? (
+              <ul className="driver-service-hero-prices" aria-label={T("Popular route prices", "热门路线价格")}>
+                {heroPriceCapsules.map(item => (
+                  <li key={item.key}>
+                    <span>{item.route}</span>
+                    <strong>{item.price}</strong>
+                    <small>{item.note}</small>
+                  </li>
+                ))}
+              </ul>
             ) : null}
-            <ul className="driver-service-hero-benefits">
-              <li>{T("Hotel pickup", "酒店接送")}</li>
-              <li>{T("Flexible routes", "灵活路线")}</li>
-              <li>{T("English support via our team", "英文团队沟通支持")}</li>
-            </ul>
             <div className="driver-service-hero-actions">
               <a className="button button-primary" href="#standard-transfers">{T("See Routes & Prices", "查看路线与价格")}</a>
-              <a className="button button-outline" href="#driver-quote-form" data-custom-driver-quote>{T("Get a Custom Quote", "获取定制报价")}</a>
+              <a className="button button-outline" href={whatsapp} target="_blank" rel="noopener noreferrer">{T("WhatsApp us", "WhatsApp 咨询")}</a>
             </div>
+            <ul className="driver-service-hero-trust">
+              <li>{T(`Licensed travel agency ${licensedOperator.permitNumber}`, `持证旅行社 ${licensedOperator.permitNumber}`)}</li>
+              <li>{T("No hidden fees", "无隐藏费用")}</li>
+              <li>{T("Pay online in USD", "美元在线支付")}</li>
+              <li>{T("English help via WhatsApp", "WhatsApp 英文协助")}</li>
+            </ul>
           </div>
           <figure className="driver-service-hero-media">
             <Image

@@ -32,11 +32,11 @@ const serviceCities = [
 type ServiceCity = typeof serviceCities[number]["value"];
 
 const serviceFilters = [
-  { key: "popular", id: "popular-driver-routes", en: "Popular Routes", zh: "热门包车路线" },
-  { key: "multi", id: "multi-day-private-driver", en: "Multi-Day Yunnan Driver", zh: "云南自由行多日包车" },
-  { key: "day", id: "private-car-by-day", en: "Full-Day Private Car Hire", zh: "一日观光包车" },
-  { key: "intercity", id: "intercity-transfers", en: "Intercity Transfers", zh: "跨城接送" },
-  { key: "arrival", id: "airport-station-transfers", en: "Airport & Station", zh: "机场／高铁站接送" },
+  { key: "popular", id: "popular-driver-routes", en: "Popular Routes", zh: "热门包车路线", shortEn: "Popular", shortZh: "热门路线" },
+  { key: "multi", id: "multi-day-private-driver", en: "Multi-Day Yunnan Driver", zh: "云南自由行多日包车", shortEn: "Multi-day", shortZh: "多日包车" },
+  { key: "day", id: "private-car-by-day", en: "Full-Day Private Car Hire", zh: "一日观光包车", shortEn: "Day hire", shortZh: "一日观光" },
+  { key: "intercity", id: "intercity-transfers", en: "Intercity Transfers", zh: "跨城接送", shortEn: "Intercity", shortZh: "跨城接送" },
+  { key: "arrival", id: "airport-station-transfers", en: "Airport & Station", zh: "机场／高铁站接送", shortEn: "Airport", shortZh: "机场接送" },
 ] as const;
 
 // Shown first in this exact order on the default tab so travellers see a short,
@@ -684,16 +684,16 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
       <div className="driver-section-head">
         <p className="kicker">{zh ? "私人交通服务目录" : "YUNNAN DRIVER SERVICES"}</p>
         <h2>{zh ? "选择合适的接送与包车服务" : "Find Your Private Car Service"}</h2>
-        <p>{zh ? "先看精挑细选的热门包车路线，也可按类别查看多日包车、一日观光、跨城接送及机场／高铁接送。所示价格统一为美元，包含约定路线内车辆、司机、油费、高速费与停车费，无隐藏收费。" : "Start with our most-booked routes, or browse by category for multi-day drivers, day trips, intercity transfers and airport pickups. All prices are in USD; agreed routes include the car, driver, fuel, tolls and parking with no hidden fees."}</p>
+        <p>{zh ? "先看最受欢迎的热门路线，也可按类别查看多日包车、一日观光、跨城接送及机场／高铁接送。标准路线价格为每车美元价，含车辆、司机、油费、高速费与停车费，无隐藏收费。" : "Start with our most-booked routes, or browse by category for multi-day drivers, day trips, intercity transfers and airport pickups. Standard prices are per vehicle in USD and include the car, driver, fuel, tolls and parking, with no hidden fees."}</p>
       </div>
       <div ref={catalog}>
         <div className="driver-catalog-filters">
           <div className="driver-underlined-options" role="group" aria-label={zh ? "服务类别" : "Service categories"}>
-            {serviceFilters.map(filter => <button id={filter.id} type="button" key={filter.key} aria-pressed={category === filter.key} onClick={() => { setCategory(filter.key); if (filter.key === "popular") setCity(""); window.history.replaceState(null, "", `#${filter.id}`); resetCatalogScroll(); }}>
-              {zh ? filter.zh : filter.en}
+            {serviceFilters.map(filter => <button id={filter.id} type="button" key={filter.key} aria-pressed={category === filter.key} onClick={() => { setCategory(filter.key); if (filter.key !== "intercity" && filter.key !== "arrival") setCity(""); window.history.replaceState(null, "", `#${filter.id}`); resetCatalogScroll(); }}>
+              {zh ? filter.shortZh : filter.shortEn}
             </button>)}
           </div>
-          {category !== "popular" ? <div className="driver-city-filter">
+          {category === "intercity" || category === "arrival" ? <div className="driver-city-filter">
             <label htmlFor="driver-departure-city">{zh ? "出发城市" : "Departure city"}</label>
             <select id="driver-departure-city" name="departure-city" value={city} onChange={event => { setCity(event.currentTarget.value); resetCatalogScroll(); }}>
               <option value="">{zh ? "全部城市" : "All cities"}</option>
@@ -701,7 +701,15 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
             </select>
           </div> : null}
         </div>
-        <p className="driver-filter-status" aria-live="polite">{resultsLabel}</p>
+        <div className="driver-catalog-meta">
+          <p className="driver-filter-status" aria-live="polite">{resultsLabel}</p>
+          <p className="driver-catalog-basis">{category === "multi" || category === "day"
+            ? (zh ? "每天价格 · 美元 · 含司机、油费、高速费与停车费" : "Per day · USD · driver, fuel, tolls and parking included")
+            : category === "arrival"
+              ? (zh ? "每车起价 · 美元 · 机场／高铁站接送" : "From price per vehicle · USD · airport & station pickups")
+              : (zh ? "每车价格 · 美元 · 含司机、油费、高速费与停车费" : "Per vehicle · USD · driver, fuel, tolls and parking included")}</p>
+        </div>
+        {category === "multi" ? <p className="driver-catalog-note">{zh ? "多日包车可在线支付总价 20% 定金，余款按确认条款支付。" : "Multi-day driver hire: pay a 20% deposit online; the balance follows the confirmed booking terms."}</p> : null}
         <p className="sr-only" role="status">{resultsLabel}</p>
         {visibleProducts.length ? <div className="driver-product-grid">
           {visibleProducts.map(product => {
@@ -712,19 +720,18 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
             }).join(" / ");
             return <CatalogProductCard key={product.id}
               image={product.photo}
+              imageAlt={zh ? product.zh : product.en}
               meta={cities + " · " + (zh ? filter?.zh : filter?.en)}
               title={zh ? product.zh : product.en}
               description={zh ? product.detailZh : product.detailEn}
               price={<div className="catalog-product-price">
-                  <span>{product.category === "multi" ? (zh ? "每日价格 · USD" : "Price per day · USD") : (zh ? "每车价格 · USD" : "Price per vehicle · USD")}</span>
                   <dl>
                     <div><dt>{zh ? "5座" : "5-seat"}</dt><dd>{priceLabel(product, "five")}</dd></div>
                     <div><dt>{zh ? "7座" : "7-seat"}</dt><dd>{priceLabel(product, "seven")}</dd></div>
                   </dl>
-                  <small>{product.category === "multi" ? (zh ? "选择天数后按总价支付20%定金，余款按确认条款支付" : "Select days and pay a 20% deposit; balance per booking terms") : product.category === "day" ? (zh ? "周边一日游交通全包价：车辆、司机、油费、高速、停车费，无隐藏收费" : "All-inclusive nearby day trip; driver, fuel, tolls and parking included") : (zh ? "标准路线可在线支付；包含已约定路线的车辆、司机、油费、高速费及停车费" : "Standard routes can pay online; agreed car, driver, fuel, tolls and parking included")}</small>
                 </div>}
-              action={<button type="button" className="button button-blue catalog-product-action" onClick={() => pick(product.id)}>
-                  {zh ? "选择服务选项" : "Select Service Options"} <span aria-hidden="true">→</span>
+              action={<button type="button" className="button catalog-product-action" onClick={() => pick(product.id)}>
+                  {zh ? "选择" : "Select"} <span aria-hidden="true">→</span>
                 </button>}
             />;
           })}
