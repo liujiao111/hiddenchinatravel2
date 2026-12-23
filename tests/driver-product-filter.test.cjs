@@ -46,3 +46,14 @@ test("service category and departure city filters combine", () => {
 test("all cities and all categories preserve the full catalog", () => {
   assert.equal(filterDriverProducts(products, "all", "").length, products.length);
 });
+
+test("popular routes keep their curated order and still respect the departure city", () => {
+  const popularIds = ["lijiang-tiger-leaping-shangri-la", "dali-lijiang", "arrival-dali"];
+  assert.deepEqual(filterDriverProducts(products, "popular", "", popularIds).map(({ id }) => id), [
+    "lijiang-tiger-leaping-shangri-la", "dali-lijiang", "arrival-dali",
+  ]);
+  assert.deepEqual(filterDriverProducts(products, "popular", "lijiang", popularIds).map(({ id }) => id), [
+    "lijiang-tiger-leaping-shangri-la", "dali-lijiang",
+  ]);
+});
+

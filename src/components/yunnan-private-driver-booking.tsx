@@ -17,6 +17,7 @@ import type { DriverStripeTestMode } from "@/lib/stripe-test";
 
 type Locale = "en" | "zh";
 type Category = "arrival" | "intercity" | "day" | "multi";
+type CatalogTab = "popular" | Category;
 type ProductId =
   | "kunming-arrival" | "dali-arrival" | "lijiang-arrival" | "shangri-la-arrival"
   | "dali-lijiang-direct" | "dali-lijiang-shaxi" | "lijiang-shangri-la" | "lijiang-tlg-shangri-la"
@@ -31,12 +32,22 @@ const serviceCities = [
 type ServiceCity = typeof serviceCities[number]["value"];
 
 const serviceFilters = [
-  { key: "all", id: "all-driver-services", en: "All services", zh: "全部服务" },
+  { key: "popular", id: "popular-driver-routes", en: "Popular Routes", zh: "热门包车路线" },
   { key: "multi", id: "multi-day-private-driver", en: "Multi-Day Yunnan Driver", zh: "云南自由行多日包车" },
   { key: "day", id: "private-car-by-day", en: "Full-Day Private Car Hire", zh: "一日观光包车" },
   { key: "intercity", id: "intercity-transfers", en: "Intercity Transfers", zh: "跨城接送" },
   { key: "arrival", id: "airport-station-transfers", en: "Airport & Station", zh: "机场／高铁站接送" },
 ] as const;
+
+// Shown first in this exact order on the default tab so travellers see a short,
+// curated list instead of the full catalogue.
+const popularProductIds: readonly ProductId[] = [
+  "dali-lijiang-shaxi",
+  "dali-lijiang-direct",
+  "lijiang-shangri-la",
+  "lijiang-tlg-shangri-la",
+  "multi-short",
+];
 
 type FormKind = "standard" | "custom";
 type NamedOption = { value: string; en: string; zh: string };
@@ -609,10 +620,15 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
       requestAnimationFrame(() => region.scrollIntoView({ block: "start" }));
     }
   };
-  const [category, setCategory] = useState<Category | "all">("all");
+  const [category, setCategory] = useState<CatalogTab>("popular");
   const [city, setCity] = useState("");
   const order: Record<Category,number> = {multi:0,day:1,intercity:2,arrival:3};
-  const visibleProducts = filterDriverProducts(products, category, city).sort((a,b)=>order[a.category]-order[b.category]);
+  const visibleProducts = category === "popular"
+    ? filterDriverProducts(products, category, city, popularProductIds)
+    : filterDriverProducts(products, category, city).sort((a,b)=>order[a.category]-order[b.category]);
+  const resultsLabel = category === "popular"
+    ? (zh ? `为你精选 ${visibleProducts.length} 条热门路线` : `${visibleProducts.length} popular routes picked for you`)
+    : (zh ? `当前显示 ${visibleProducts.length} 项服务` : `${visibleProducts.length} services shown`);
   const [selected, setSelected] = useState<ProductId | "custom" | null>(null);
   const scrollToForm = () => requestAnimationFrame(() => document.getElementById("driver-quote-form")?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
@@ -624,6 +640,11 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
         return;
       }
       if (hash === "driver-quote-form") setSelected(current => current ?? "custom");
+      if (hash === "all-driver-services") {
+        setCategory("popular");
+        setCity("");
+        return;
+      }
       const filter = serviceFilters.find(item => item.id === hash);
       if (filter) {
         setCategory(filter.key);
@@ -663,7 +684,7 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
       <div className="driver-section-head">
         <p className="kicker">{zh ? "私人交通服务目录" : "YUNNAN DRIVER SERVICES"}</p>
         <h2>{zh ? "选择合适的接送与包车服务" : "Find Your Private Car Service"}</h2>
-        <p>{zh ? "多日自由行包车、一日观光包车、跨城接送及机场／高铁接送均可预订。所示价格统一为美元，包含约定路线内车辆、司机、油费、高速费与停车费，无隐藏收费。" : "Book multi-day private drivers, full-day car hire, intercity transfers and airport/station transfers. All prices are in USD; agreed routes include the car, driver, fuel, tolls and parking with no hidden fees."}</p>
+        <p>{zh ? "先看精挑细选的热门包车路线，也可按类别查看多日包车、一日观光、跨城接送及机场／高铁接送。所示价格统一为美元，包含约定路线内车辆、司机、油费、高速费与停车费，无隐藏收费。" : "Start with our most-booked routes, or browse by category for multi-day drivers, day trips, intercity transfers and airport pickups. All prices are in USD; agreed routes include the car, driver, fuel, tolls and parking with no hidden fees."}</p>
       </div>
       <div ref={catalog}>
         <div className="driver-catalog-filters">
@@ -680,8 +701,8 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
             </select>
           </div>
         </div>
-        <p className="driver-filter-status" aria-live="polite">{zh ? `当前显示 ${visibleProducts.length} 项服务` : `${visibleProducts.length} services shown`}</p>
-        <p className="sr-only" role="status">{zh ? `显示 ${visibleProducts.length} 项服务` : `${visibleProducts.length} services shown`}</p>
+        <p className="driver-filter-status" aria-live="polite">{resultsLabel}</p>
+        <p className="sr-only" role="status">{resultsLabel}</p>
         {visibleProducts.length ? <div className="driver-product-grid">
           {visibleProducts.map(product => {
             const filter = serviceFilters.find(item => item.key === product.category);
@@ -708,7 +729,9 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
             />;
           })}
         </div> : <div className="driver-catalog-empty">
-          <p>{zh ? "这个出发城市暂无此类标准服务。" : "There are no standard services in this category for the selected departure city."}</p>
+          <p>{category === "popular"
+            ? (zh ? "这个出发城市暂时没有热门路线，可以查看全部城市或切换其他服务类别。" : "No popular routes depart from this city. Try all cities or another service category.")
+            : (zh ? "这个出发城市暂无此类标准服务。" : "There are no standard services in this category for the selected departure city.")}</p>
           <button type="button" className="driver-text-link" onClick={() => setCity("")}>{zh ? "查看全部城市" : "View all cities"}</button>
         </div>}
         <p className="driver-product-footnote">{zh ? "标准跨城及周边一日游均以美元标价；直达路线7座加价约¥150，沙溪／虎跳峡线路及一日／多日包车7座加价约¥200（每天），均已折算为美元。跨城与市区标准路线报价已包含车辆、司机、燃油、高速费与停车费，无隐藏收费；机场／车站接送单独核价。变更路线、超时或额外服务须先确认报价。车辆照片仅为示例。" : "All standard routes and day trips are priced in USD. Seven-seat uplifts are CNY 150-equivalent on direct transfers and CNY 200-equivalent on scenic routes and per day on day/multi-day hire. Standard intercity and city hire prices include the vehicle, driver, fuel, tolls and parking, with no hidden charges. Airport/station transfers have separate terms. Any changes, overtime or extra services are quoted before agreement. Vehicle photos are examples."}</p>

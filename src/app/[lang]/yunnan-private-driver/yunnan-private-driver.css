@@ -254,7 +254,7 @@
 .driver-picker button {display:grid;place-items:center;border:1px solid var(--color-border);border-left:0;background:var(--color-surface-soft);color:var(--color-action-text);cursor:pointer}
 
 /* Service filters and borderless, image-led product cards. */
-.driver-page #standard-transfers,
+.driver-page #standard-transfers {background:var(--color-background)}
 .driver-page #vehicles {background:var(--color-surface-soft)}
 .driver-page #standard-transfers .driver-section-head,
 .driver-page #vehicles .driver-section-head {text-align:left;margin-inline:0}
@@ -413,7 +413,7 @@
     position:sticky;
     top:var(--control-height);
     z-index:12;
-    background:var(--color-surface-soft);
+    background:var(--color-background);
   }
   .driver-catalog-filters .driver-underlined-options {
     flex-wrap:nowrap;
