@@ -65,9 +65,9 @@
 .driver-service-hero-media img{object-fit:cover;object-position:68% 63%}
 /* Keep page heading colors inside driver content sections; never override the shared Footer. */
 .driver-page .driver-section h2:not(.journey-final-title),.driver-page .driver-section h3:not(.journey-card h3){color:var(--color-ink)}
-.driver-page h2:not(.journey-final-title){font-family:Georgia,serif;letter-spacing:-.035em;font-weight:400}
+.driver-page h2:not(.journey-final-title){font-family:var(--font-editorial);letter-spacing:-.035em;font-weight:400}
 .driver-page h2:not(.journey-final-title){font-size:clamp(2rem,3.3vw,3.3rem);line-height:1.18;margin:0 0 17px;text-wrap:balance}
-.driver-page h3{font-family:Georgia,serif;font-weight:400;font-size:1.38rem;line-height:1.25}
+.driver-page h3{font-family:var(--font-editorial);font-weight:400;font-size:1.38rem;line-height:1.25}
 .driver-page p{line-height:1.74}
 .driver-page .driver-section-head{text-align:center;max-width:760px;margin:0 auto 36px}
 .driver-page .driver-section-head>p:last-child:not(.kicker){color:var(--color-muted);font-size:1rem;margin:0}
@@ -228,8 +228,9 @@
     background:var(--color-surface);
     border-bottom:1px solid var(--color-border);
   }
-  .driver-desktop-nav-inner,.driver-desktop-nav-links {display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
-  .driver-desktop-nav-inner {min-height:70px}
+  .driver-desktop-nav-inner,.driver-desktop-nav-links {display:flex;align-items:center;gap:var(--space-6)}
+  .driver-desktop-nav-inner {justify-content:flex-start;gap:clamp(24px,6vw,72px);min-height:70px}
+  .driver-desktop-nav-links {justify-content:flex-start}
   .driver-desktop-nav-inner img {display:block;width:92px;height:auto}
   .driver-desktop-nav-links a {padding:12px 0;color:var(--color-action-text);text-decoration:none;font-size:.88rem}
   .driver-desktop-nav-links a:hover {text-decoration:underline;text-underline-offset:4px}
@@ -409,19 +410,38 @@
   .driver-product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:800px) {
+  /* No sticky site header on phones, so the filter bar pins to the viewport top
+     and never floats over card titles or prices. */
   .driver-catalog-filters {
     position:sticky;
-    top:var(--control-height);
+    top:0;
     z-index:12;
+    align-items:stretch;
+    flex-direction:column;
+    gap:0;
+    margin-bottom:var(--space-4);
+    border-bottom:0;
     background:var(--color-background);
   }
   .driver-catalog-filters .driver-underlined-options {
+    width:100%;
     flex-wrap:nowrap;
+    gap:0 var(--space-4);
     overflow-x:auto;
     white-space:nowrap;
-    padding-inline:4px;
+    padding-inline:0;
+    border-bottom:1px solid var(--color-border);
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    /* Fade the right edge so the next category reads as horizontally scrollable. */
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
   }
-  .driver-city-filter {width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);padding:var(--space-2) 0}
+  .driver-catalog-filters .driver-underlined-options::-webkit-scrollbar {display:none}
+  .driver-catalog-filters .driver-underlined-options button {flex:0 0 auto;min-height:44px;scroll-snap-align:start}
+  .driver-city-filter {width:100%;grid-template-columns:auto minmax(0,1fr);padding:6px 0;border-bottom:1px solid var(--color-border)}
+  .driver-city-filter select {height:38px;padding:0 36px 0 12px}
   .driver-vehicle-grid {
     grid-template-columns:minmax(0,1fr);
     grid-template-areas:"switch" "gallery" "details";
@@ -430,8 +450,6 @@
   }
 }
 @media (max-width:590px) {
-  .driver-catalog-filters {align-items:flex-start;flex-direction:column;gap:0}
-  .driver-catalog-filters .driver-underlined-options {width:100%;gap:0 var(--space-3);border-bottom:1px solid var(--color-border)}
   .driver-underlined-options button {font-size:.8rem}
   .driver-product-grid {grid-template-columns:minmax(0,1fr)}
 }
@@ -528,3 +546,7 @@
   outline-offset:-3px;
 }
 .driver-page .driver-form :is(.contact-field-row > label,.contact-field-row > .driver-picker-field,.contact-field-row > .enquiry-select) {min-width:0}
+
+/* Keep a single floating contact action on this landing page so it never competes
+   with the primary CTAs. */
+body:has(.driver-page) .wa-back-to-top {display:none !important}

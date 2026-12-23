@@ -37,7 +37,7 @@ export function ContentFooter({ reviewsInPage = false, journeyWhatsapp }: { revi
           <p className="footer-origin">{t("origin")}</p>
           <p className="footer-origin">{t("companyLine", agencyValues)}</p>
           <p className="footer-origin">{t("address", agencyValues)}</p>
-          <p className="footer-origin">{isZh ? `法定代表人：${licensedOperator.legalRepresentativeZh} · 许可业务：${licensedOperator.businessScopeZh}` : `Legal representative: ${licensedOperator.legalRepresentativeZh} · Licensed scope: ${licensedOperator.businessScopeEn}`}</p>
+          <p className="footer-origin">{isZh ? `法定代表人：${licensedOperator.legalRepresentativeZh} · 许可业务：${licensedOperator.businessScopeZh}` : `Legal representative: ${licensedOperator.legalRepresentativeEn} · Licensed scope: ${licensedOperator.businessScopeEn}`}</p>
           <p className="footer-origin">{isZh ? "旅游投诉：" : "Tourism complaints: "}<a href="tel:087112345">{licensedOperator.tourismComplaintHotline}</a> · <a href="https://www.mct.gov.cn/hdjl/12318whscjb/" target="_blank" rel="noopener noreferrer">{isZh ? "文旅投诉平台" : "Official tourism complaint portal"}</a></p>
           <p className="footer-origin"><a href={licensedOperator.creditRegistryUrl} target="_blank" rel="noopener noreferrer">{t("registry")}</a></p>
           <nav className="footer-social" aria-label="Social media">

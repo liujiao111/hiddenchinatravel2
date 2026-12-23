@@ -100,7 +100,7 @@ function HeaderMenuIcon({ open }: { open: boolean }) {
     : <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 1.5h22M1 8h22M1 14.5h22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 }
 
-export function SiteHeaderClient({ journeys, cta, alternate, searchInitialQuery, searchPlaceholder }: { journeys: HeaderJourney[]; cta?: { href: string; label: string; location?: string; mailHref?: string }; alternate?: LocaleAlternate; searchInitialQuery?: string; searchPlaceholder?: string }) {
+export function SiteHeaderClient({ journeys, cta, alternate, searchInitialQuery, searchPlaceholder, minimal }: { journeys: HeaderJourney[]; cta?: { href: string; label: string; location?: string; mailHref?: string }; alternate?: LocaleAlternate; searchInitialQuery?: string; searchPlaceholder?: string; minimal?: boolean }) {
   const [open, setOpen] = useState<MenuName | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuName | null>(null);
@@ -125,10 +125,10 @@ export function SiteHeaderClient({ journeys, cta, alternate, searchInitialQuery,
         <Image src="/brand/logo.webp" alt="" width={160} height={80} className="brand-logo" unoptimized />
         <Image src="/brand/logo-light.png" alt="" width={160} height={80} className="brand-logo-light" unoptimized />
       </Link>
-      <div className="header-contact">
+      {minimal ? null : <div className="header-contact">
         <span>{t("tagline")}</span>
         {cta ? (cta.href.startsWith("#") ? <HashLink className="button button-blue" href={cta.href} data-cta-location={cta.location || "header_journey_price"}>{cta.label}</HashLink> : <a className="button button-blue" href={cta.href} data-cta-location={cta.location || "header_journey_price"}>{cta.label}</a>) : <EnquireLink className="button button-blue" data-cta-location="header_custom"><span className="header-cta-full">{t("cta")}</span><span className="header-cta-short">{t("cta")}</span></EnquireLink>}
-      </div>
+      </div>}
       <LocaleSwitcher alternate={alternate} />
       <button type="button" className="header-menu-toggle" aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-label={mobileOpen ? t("close") : t("menu")} onClick={() => setMobileOpen((value) => !value)}>
         <HeaderMenuIcon open={mobileOpen} />
@@ -168,7 +168,7 @@ export function SiteHeaderClient({ journeys, cta, alternate, searchInitialQuery,
         <div className="nav-links">
           {menuItems.map(item=><button key={item.id} type="button" className={open===item.id?"active":""} onClick={()=>setOpen(open===item.id?null:item.id)} onMouseEnter={()=>setOpen(item.id)} aria-expanded={open===item.id}>{item.title}<span className="nav-chevron" aria-hidden="true"/></button>)}
         </div>
-        <SiteSearch initialQuery={searchInitialQuery} placeholderText={searchPlaceholder} autoOpen={Boolean(searchInitialQuery)} />
+        {minimal ? null : <SiteSearch initialQuery={searchInitialQuery} placeholderText={searchPlaceholder} autoOpen={Boolean(searchInitialQuery)} />}
       </div>
     </nav>
 

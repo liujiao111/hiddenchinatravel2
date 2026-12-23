@@ -60,7 +60,7 @@ type Product = {
 const products: Product[] = [
   {
     id: "dali-lijiang-direct", category: "intercity", cities: ["dali", "lijiang"], departureCities: ["dali", "lijiang"],
-    en: "Dali ⇄ Lijiang Direct", zh: "大理 ⇄ 丽江 · 直达",
+    en: "Dali ↔ Lijiang Direct", zh: "大理 ↔ 丽江 · 直达",
     detailEn: "Direct hotel-to-hotel service without sightseeing stops.",
     detailZh: "酒店到酒店直达，不含观光停靠。",
     photo: "/assets/partners/vehicles/7_seats_mpv_private_car_front.webp",
@@ -71,7 +71,7 @@ const products: Product[] = [
   },
   {
     id: "dali-lijiang-shaxi", category: "intercity", cities: ["dali", "lijiang"], departureCities: ["dali", "lijiang"],
-    en: "Dali ⇄ Lijiang via Shaxi", zh: "大理 ⇄ 丽江 · 途经沙溪",
+    en: "Dali ↔ Lijiang via Shaxi", zh: "大理 ↔ 丽江 · 途经沙溪",
     detailEn: "A scenic transfer with an agreed stop in Shaxi Ancient Town.",
     detailZh: "在沙溪古镇停留，观光时间需提前约定。",
     photo: "/assets/destinations/yunnan/shaxi.webp",
@@ -82,7 +82,7 @@ const products: Product[] = [
   },
   {
     id: "lijiang-shangri-la", category: "intercity", cities: ["lijiang", "shangri-la"], departureCities: ["lijiang", "shangri-la"],
-    en: "Lijiang ⇄ Shangri-La", zh: "丽江 ⇄ 香格里拉",
+    en: "Lijiang ↔ Shangri-La", zh: "丽江 ↔ 香格里拉",
     detailEn: "Private transfer between Lijiang and Shangri-La.",
     detailZh: "丽江与香格里拉之间的私人接送。",
     photo: "/assets/destinations/yunnan/shangri-la.webp",
@@ -624,7 +624,7 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
   const [city, setCity] = useState("");
   const order: Record<Category,number> = {multi:0,day:1,intercity:2,arrival:3};
   const visibleProducts = category === "popular"
-    ? filterDriverProducts(products, category, city, popularProductIds)
+    ? filterDriverProducts(products, category, "", popularProductIds)
     : filterDriverProducts(products, category, city).sort((a,b)=>order[a.category]-order[b.category]);
   const resultsLabel = category === "popular"
     ? (zh ? `为你精选 ${visibleProducts.length} 条热门路线` : `${visibleProducts.length} popular routes picked for you`)
@@ -689,17 +689,17 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
       <div ref={catalog}>
         <div className="driver-catalog-filters">
           <div className="driver-underlined-options" role="group" aria-label={zh ? "服务类别" : "Service categories"}>
-            {serviceFilters.map(filter => <button id={filter.id} type="button" key={filter.key} aria-pressed={category === filter.key} onClick={() => { setCategory(filter.key); window.history.replaceState(null, "", `#${filter.id}`); resetCatalogScroll(); }}>
+            {serviceFilters.map(filter => <button id={filter.id} type="button" key={filter.key} aria-pressed={category === filter.key} onClick={() => { setCategory(filter.key); if (filter.key === "popular") setCity(""); window.history.replaceState(null, "", `#${filter.id}`); resetCatalogScroll(); }}>
               {zh ? filter.zh : filter.en}
             </button>)}
           </div>
-          <div className="driver-city-filter">
+          {category !== "popular" ? <div className="driver-city-filter">
             <label htmlFor="driver-departure-city">{zh ? "出发城市" : "Departure city"}</label>
             <select id="driver-departure-city" name="departure-city" value={city} onChange={event => { setCity(event.currentTarget.value); resetCatalogScroll(); }}>
               <option value="">{zh ? "全部城市" : "All cities"}</option>
               {serviceCities.map(item => <option key={item.value} value={item.value}>{item[locale]}</option>)}
             </select>
-          </div>
+          </div> : null}
         </div>
         <p className="driver-filter-status" aria-live="polite">{resultsLabel}</p>
         <p className="sr-only" role="status">{resultsLabel}</p>
@@ -730,7 +730,7 @@ export function StandardTransferSection({ locale, stripeTestMode = null }: { loc
           })}
         </div> : <div className="driver-catalog-empty">
           <p>{category === "popular"
-            ? (zh ? "这个出发城市暂时没有热门路线，可以查看全部城市或切换其他服务类别。" : "No popular routes depart from this city. Try all cities or another service category.")
+            ? (zh ? "暂时没有可显示的热门路线，请切换其他服务类别。" : "No popular routes are available right now. Try another service category.")
             : (zh ? "这个出发城市暂无此类标准服务。" : "There are no standard services in this category for the selected departure city.")}</p>
           <button type="button" className="driver-text-link" onClick={() => setCity("")}>{zh ? "查看全部城市" : "View all cities"}</button>
         </div>}

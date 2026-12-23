@@ -42,9 +42,9 @@
 }
 * { box-sizing:border-box; }
 html { scroll-behavior:auto; }
-body { margin:0; background:var(--cream); color:var(--ink); font-family:var(--font-geist-sans),Arial,sans-serif; }
+body { margin:0; background:var(--cream); color:var(--ink); font-family:var(--font-geist-sans),Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif; }
 a { color:inherit; text-decoration:none; }
-h1,h2,h3,blockquote { font-family:Georgia,"Times New Roman",serif; font-weight:400; }
+h1,h2,h3,blockquote { font-family:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif CJK SC",serif; font-weight:400; }
 h2 { margin:0 0 1.25rem; font-size:clamp(2rem,3vw,3rem); line-height:1.12; }
 p { line-height:1.7; }
 .shell { width:min(1180px,calc(100% - 40px)); margin-inline:auto; }

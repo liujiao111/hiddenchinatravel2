@@ -112,7 +112,7 @@
   "localeSwitcher": {
     "label": "Language",
     "en": "EN",
-    "zh": "中文"
+    "zh": "Chinese"
   },
   "search": {
     "label": "Search tours and travel guides",
@@ -163,7 +163,7 @@
     "intro": "Your local travel partner in Yunnan, China. Explore at your own pace with private tours, flexible private drivers, local cultural experiences and practical travel support.",
     "origin": "Born in Yunnan. Shaped by experiences abroad.",
     "companyLine": "Yunnan tour operator: {agencyEn} · Permit {permit} · {credit}",
-    "address": "{addressEn} · {addressZh}",
+    "address": "{addressEn}",
     "registry": "Look up the company on gsxt.gov.cn",
     "trustHeading": "Travel and booking confidence",
     "trustLicenseLabel": "Licensed in Yunnan",
@@ -687,7 +687,7 @@
     "whyJoyAlt": "Joy Liu, travel consultant at Hidden China Travel",
     "whyMeetJoy": "Meet Joy →",
     "whyAgencyTitle": "Licensed agency",
-    "whyAgencyCopy": "{agencyEn} ({agencyZh}). Permit {permit}. Office: {address}. The contract and payments are with this agency: a 20% deposit, then the balance normally after you arrive and meet your guide.",
+    "whyAgencyCopy": "{agencyEn}. Permit {permit}. Office: {address}. The contract and payments are with this agency: a 20% deposit, then the balance normally after you arrive and meet your guide.",
     "whyInsurance": "Operator documents →",
     "experiencesHeading": "Signature experiences",
     "experiencesIntroSixDay": "The moments this route is built around: Erhai's west shore, indigo in Zhoucheng, one night in Shaxi, and a full day on Jade Dragon Snow Mountain.",
@@ -1335,7 +1335,7 @@
     "bookingRoleJoyTitle": "Your travel planning team",
     "bookingRoleJoyText": "Joy and our travel specialists work together to plan your trip. Before departure, your dedicated travel specialist works with you one-to-one to confirm your itinerary and travel details. During your trip, your dedicated trip coordinator can help with pickup changes, flight delays and last-minute itinerary adjustments.",
     "bookingAgencyTitle": "Your licensed agency: {agency}",
-    "bookingAgencyText": "For Yunnan private journeys, {agencyEn} ({agencyZh}) handles subsequent quotations, travel contracts, payments and on-the-ground arrangements. Its office is {address}; its travel agency permit number is {permit}. Confirmed services follow the written proposal and contract.",
+    "bookingAgencyText": "For Yunnan private journeys, {agencyEn} handles subsequent quotations, travel contracts, payments and on-the-ground arrangements. Its office is {address}; its travel agency permit number is {permit}. Confirmed services follow the written proposal and contract.",
     "bookingAgencyLink": "View the Yunnan operator’s company documents →",
     "checklistHeading": "Before you commit, we work through:",
     "checklist": [

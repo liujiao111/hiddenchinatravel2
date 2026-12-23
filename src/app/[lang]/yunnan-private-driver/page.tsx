@@ -111,7 +111,7 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
   const selectedScenicTransferUsd = selectedScenicTransferCny === undefined ? undefined : driverUsd(selectedScenicTransferCny);
 
   return <main className="driver-page">
-    <SiteHeader cta={{href:"#standard-transfers",label:T("View Driver Services","查看包车服务"),location:"driver_header"}} searchPlaceholder="Yunnan private driver" />
+    <SiteHeader minimal searchPlaceholder="Yunnan private driver" />
     <section className="driver-service-hero" aria-labelledby="driver-service-hero-title">
       <div className="shell">
         <nav className="breadcrumbs driver-service-hero-breadcrumbs" aria-label={T("Breadcrumb", "面包屑导航")}>
@@ -148,7 +148,7 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
               <li>{T("English support via our team", "英文团队沟通支持")}</li>
             </ul>
             <div className="driver-service-hero-actions">
-              <a className="button button-primary" href="#standard-transfers">{T("Find Your Private Car", "查找包车服务")}</a>
+              <a className="button button-primary" href="#standard-transfers">{T("See Routes & Prices", "查看路线与价格")}</a>
               <a className="button button-outline" href="#driver-quote-form" data-custom-driver-quote>{T("Get a Custom Quote", "获取定制报价")}</a>
             </div>
           </div>
@@ -175,7 +175,6 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
           <a href="#service-areas">{T("Coverage", "覆盖地区")}</a>
           <a href="#driver-faq">{T("FAQs", "常见问题")}</a>
         </div>
-        <a className="button button-blue" href="#driver-quote-form">{T("Request a Quote", "开始询价")}</a>
       </div>
     </nav>
 
@@ -343,7 +342,7 @@ export default async function YunnanPrivateDriverPage({ params }: Props) {
           <h2 className="journey-final-title">{T("Ready to Arrange Your Yunnan Private Driver?", "准备安排云南私人包车了吗？")}</h2>
           <p>{T("Share your route, travel dates and group size. We’ll check availability and send you a written quote.", "告诉我们你的路线、日期和人数，我们会核实车源并提供书面报价。")}</p>
           <div className="driver-editorial-actions">
-            <a className="button button-blue" href="#driver-quote-form">{T("Request a Private Driver Quote", "开始询价")} <span aria-hidden="true">→</span></a>
+            <a className="button button-blue" href="#driver-quote-form">{T("Get a Custom Quote", "获取定制报价")} <span aria-hidden="true">→</span></a>
             <a className="button button-outline-light" href={whatsapp} target="_blank" rel="noopener noreferrer">{T("Chat on WhatsApp", "WhatsApp 咨询")}</a>
           </div>
         </div></div>
